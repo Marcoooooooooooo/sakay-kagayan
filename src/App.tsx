@@ -32,6 +32,7 @@ import {
 import { subscribeTerrainCacheCount } from './utils/terrainCache';
 import { MotorelaIcon } from './components/icons/CustomIcons';
 import { CityMap } from './components/map/CityMap';
+import { LandingPage } from './components/pages/LandingPage';
 import { MotorelaPage } from './components/pages/MotorelaPage';
 import { CreditsModal } from './components/ui/CreditsModal';
 import { DestinationSearchBox } from './components/ui/DestinationSearchBox';
@@ -62,12 +63,17 @@ const getInitialSettings = (): AppSettings => ({
     '',
 });
 
+type ActiveView = 'landing' | 'map' | 'motorela';
+
+function getViewFromHash(): ActiveView {
+  if (typeof window === 'undefined') return 'landing';
+  if (window.location.hash === '#/map') return 'map';
+  if (window.location.hash === '#/motorela') return 'motorela';
+  return 'landing';
+}
+
 export function App() {
-  const [activeView, setActiveView] = useState<'map' | 'motorela'>(() =>
-    typeof window !== 'undefined' && window.location.hash === '#/motorela'
-      ? 'motorela'
-      : 'map'
-  );
+  const [activeView, setActiveView] = useState<ActiveView>(getViewFromHash);
   const [origin, setOrigin] = useState<OriginPoint>({
     type: 'preset',
     hub: hubs[0],
@@ -96,8 +102,25 @@ export function App() {
 
   useEffect(() => {
     if (typeof window === 'undefined') return;
-    window.location.hash = activeView === 'motorela' ? '#/motorela' : '';
+    const targetHash =
+      activeView === 'motorela'
+        ? '#/motorela'
+        : activeView === 'map'
+        ? '#/map'
+        : '';
+    if (window.location.hash !== targetHash) {
+      window.location.hash = targetHash;
+    }
   }, [activeView]);
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const onHashChange = () => {
+      setActiveView(getViewFromHash());
+    };
+    window.addEventListener('hashchange', onHashChange);
+    return () => window.removeEventListener('hashchange', onHashChange);
+  }, []);
 
   // Snap custom origins & arbitrary CDO destinations onto real streets via OSRM
   useEffect(() => {
@@ -185,6 +208,15 @@ export function App() {
     setIsSidebarCollapsed(false);
   }, []);
 
+  const handleExploreSpotOnMap = useCallback((id: string) => {
+    const found = spots.find((s) => s.id === id);
+    if (found) {
+      setDestination({ type: 'heritage', spot: found });
+      setIsSidebarCollapsed(false);
+    }
+    setActiveView('map');
+  }, []);
+
   const handleSwapOriginAndDest = useCallback(() => {
     if (!destination) return;
     const prevOrigin = origin;
@@ -259,11 +291,30 @@ export function App() {
     setIsSettingsOpen(true);
   }, []);
 
+  if (activeView === 'landing') {
+    return (
+      <>
+        <LandingPage
+          onExploreMap={() => setActiveView('map')}
+          onOpenMotorela={() => setActiveView('motorela')}
+          onExploreSpotOnMap={handleExploreSpotOnMap}
+          onOpenCredits={() => setIsCreditsOpen(true)}
+        />
+        <CreditsModal
+          isOpen={isCreditsOpen}
+          onClose={() => setIsCreditsOpen(false)}
+        />
+      </>
+    );
+  }
+
   if (activeView === 'motorela') {
     return (
       <>
         <MotorelaPage
+          onGoLanding={() => setActiveView('landing')}
           onBackToMap={() => setActiveView('map')}
+          onExploreSpotOnMap={handleExploreSpotOnMap}
           onOpenCredits={() => setIsCreditsOpen(true)}
         />
         <CreditsModal
@@ -302,6 +353,7 @@ export function App() {
         origin={origin}
         isOriginSheetOpen={isMobileSearchOpen}
         onToggleOriginSheet={() => setIsMobileSearchOpen((v) => !v)}
+        onGoLanding={() => setActiveView('landing')}
         onOpenMotorelaPage={() => setActiveView('motorela')}
         onOpenSettings={handleOpenSettings}
         onOpenCredits={() => setIsCreditsOpen(true)}
@@ -414,19 +466,24 @@ export function App() {
         >
           <div className="border-b border-slate-800 bg-espresso px-4 py-3.5 text-white">
             <div className="flex items-center justify-between gap-2">
-              <div className="flex items-center gap-2.5">
+              <button
+                type="button"
+                onClick={() => setActiveView('landing')}
+                title="Back to Sakay Kagay-an Landing Page"
+                className="flex items-center gap-2.5 text-left transition-opacity hover:opacity-85"
+              >
                 <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-amber-500 text-espresso shadow-sm">
                   <MotorelaIcon className="h-5 w-5" />
                 </div>
                 <div>
-                  <h1 className="font-display text-base font-bold tracking-tight">
-                    Sakay Kagay-an
+                  <h1 className="font-display text-lg font-medium tracking-tight">
+                    Sakay <span className="italic">Kagay-an</span>
                   </h1>
                   <p className="text-[11px] text-amber-200/90">
                     Visit CDO • Heritage &amp; Commuter Guide
                   </p>
                 </div>
-              </div>
+              </button>
 
               <div className="flex items-center gap-1">
                 <button

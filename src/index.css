@@ -10,7 +10,7 @@
   input,
   select,
   textarea {
-    font-family: 'Outfit', sans-serif;
+    font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
   }
 }
 
@@ -44,6 +44,6 @@ body,
 
 .maplibregl-ctrl-attrib {
   font-size: 10px !important;
-  background: rgba(250, 246, 240, 0.9) !important;
+  background: rgba(245, 240, 230, 0.92) !important;
   backdrop-filter: blur(4px);
 }

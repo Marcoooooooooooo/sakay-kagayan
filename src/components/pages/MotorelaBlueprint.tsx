@@ -108,21 +108,21 @@ export const MotorelaBlueprint: React.FC = () => {
     BLUEPRINT_PARTS.find((p) => p.id === activePartId) ?? BLUEPRINT_PARTS[0];
 
   return (
-    <div className="overflow-hidden rounded-3xl border border-slate-800 bg-[#0A1E3D] text-slate-100 shadow-2xl">
+    <div className="overflow-hidden border border-[#1C1917]/20 bg-[#0A1E3D] text-slate-100 shadow-2xl">
       {/* Blueprint Header */}
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-sky-300/20 bg-[#07162E] px-5 py-3.5">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-sky-300/20 bg-[#07162E] px-5 py-4">
         <div className="flex items-center gap-2.5">
           <Wrench className="h-4 w-4 text-amber-400" />
           <div>
-            <p className="font-mono text-[10px] uppercase tracking-widest text-sky-300">
+            <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-sky-300">
               DWG NO. CDO-1964-2243 • SIDE ELEVATION &amp; TOP CHASSIS PLAN
             </p>
-            <h3 className="font-display text-base font-bold text-white">
-              1964 Cagayan de Oro Motorela Architectural Blueprint
+            <h3 className="font-display text-xl font-medium text-white">
+              1964 Cagayan de Oro <span className="italic">Motorela</span> Architectural Blueprint
             </h3>
           </div>
         </div>
-        <span className="rounded-full border border-amber-400/30 bg-amber-400/10 px-3 py-1 font-mono text-[10px] font-bold text-amber-300">
+        <span className="border border-amber-400/35 bg-amber-400/10 px-3 py-1 font-mono text-[10px] font-semibold uppercase tracking-[0.16em] text-amber-300">
           PATENT NO. 2243 • 7 CALLOUTS
         </span>
       </div>
@@ -130,7 +130,7 @@ export const MotorelaBlueprint: React.FC = () => {
       {/* Main Blueprint Image + Inspector */}
       <div className="grid grid-cols-1 lg:grid-cols-12">
         <div className="relative border-b border-sky-300/20 bg-[#0A1E3D] p-3 sm:p-4 lg:col-span-8 lg:border-b-0 lg:border-r">
-          <div className="relative overflow-hidden rounded-2xl border border-sky-300/25">
+          <div className="relative overflow-hidden border border-sky-300/25">
             <img
               src="/images/motorela-blueprint.jpg"
               alt="Architectural CAD blueprint of the 1964 Cagayan de Oro Motorela showing side profile elevation and top seating plan"
@@ -221,10 +221,10 @@ export const MotorelaBlueprint: React.FC = () => {
                     key={part.id}
                     type="button"
                     onClick={() => setActivePartId(part.id)}
-                    className={`truncate rounded-xl px-2.5 py-2 text-left font-sans text-[11px] font-bold transition-colors ${
+                    className={`truncate border px-2.5 py-2 text-left font-sans text-[11px] font-semibold transition-colors ${
                       active
-                        ? 'bg-amber-500 text-slate-950 shadow-sm'
-                        : 'bg-[#0A1E3D] text-sky-200 hover:bg-sky-400/15'
+                        ? 'border-amber-400 bg-amber-500 text-slate-950'
+                        : 'border-sky-300/20 bg-[#0A1E3D] text-sky-200 hover:border-sky-300/50 hover:bg-sky-400/15'
                     }`}
                   >
                     <span className="mr-1 font-mono text-[10px] opacity-80">

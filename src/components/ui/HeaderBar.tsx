@@ -7,6 +7,7 @@ interface HeaderBarProps {
   origin: OriginPoint;
   isOriginSheetOpen: boolean;
   onToggleOriginSheet: () => void;
+  onGoLanding: () => void;
   onOpenMotorelaPage: () => void;
   onOpenSettings: () => void;
   onOpenCredits: () => void;
@@ -19,6 +20,7 @@ export const HeaderBar: React.FC<HeaderBarProps> = ({
   origin,
   isOriginSheetOpen,
   onToggleOriginSheet,
+  onGoLanding,
   onOpenMotorelaPage,
   onOpenSettings,
   onOpenCredits,
@@ -30,19 +32,24 @@ export const HeaderBar: React.FC<HeaderBarProps> = ({
     <header className="pointer-events-none fixed inset-x-0 top-0 z-30 flex flex-col gap-1.5 px-3 pt-3 md:hidden">
       {/* Row 1: Full brand title + Motorela page, Settings & Credits */}
       <div className="flex items-center justify-between gap-2">
-        <div className="pointer-events-auto flex min-w-0 flex-1 items-center gap-2 rounded-2xl border border-amber-200/80 bg-ivory/95 px-3 py-1.5 shadow-lg backdrop-blur-md">
+        <button
+          type="button"
+          onClick={onGoLanding}
+          title="Back to Landing Page"
+          className="pointer-events-auto flex min-w-0 flex-1 items-center gap-2 rounded-2xl border border-amber-200/80 bg-ivory/95 px-3 py-1.5 text-left shadow-lg backdrop-blur-md"
+        >
           <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-espresso text-amber-400">
             <MotorelaIcon className="h-4 w-4" />
           </div>
           <div className="min-w-0">
-            <h1 className="truncate font-display text-sm font-bold tracking-tight text-espresso">
-              Sakay Kagay-an
+            <h1 className="truncate font-display text-base font-medium tracking-tight text-espresso">
+              Sakay <span className="italic">Kagay-an</span>
             </h1>
             <p className="truncate text-[10px] font-medium text-slate-600">
               Visit CDO • Heritage Transit
             </p>
           </div>
-        </div>
+        </button>
 
         <div className="pointer-events-auto flex shrink-0 items-center gap-1.5">
           <button

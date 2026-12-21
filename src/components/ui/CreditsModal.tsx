@@ -29,17 +29,18 @@ export const CreditsModal: React.FC<CreditsModalProps> = ({
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          className="fixed inset-0 z-50 flex items-center justify-center bg-[#14110E]/60 p-4 backdrop-blur-sm"
+          transition={{ duration: 0.14 }}
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#14110E]/72 p-4"
           onClick={onClose}
           role="dialog"
           aria-modal="true"
           aria-labelledby="credits-modal-title"
         >
           <motion.div
-            initial={{ opacity: 0, scale: 0.97, y: 10 }}
-            animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.97, y: 10 }}
-            transition={{ duration: 0.2 }}
+            initial={{ opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: 8 }}
+            transition={{ duration: 0.14, ease: 'easeOut' }}
             onClick={(e) => e.stopPropagation()}
             className="flex max-h-[88dvh] w-full max-w-2xl flex-col overflow-hidden border border-[#1C1917]/25 bg-[#F5F0E6] text-[#1C1917] shadow-2xl"
           >
@@ -73,7 +74,7 @@ export const CreditsModal: React.FC<CreditsModalProps> = ({
             </div>
 
             {/* Body */}
-            <div className="space-y-5 overflow-y-auto px-6 py-5 text-xs leading-relaxed text-[#1C1917]/80">
+            <div className="space-y-5 overflow-y-auto overscroll-contain px-6 py-5 text-xs leading-relaxed text-[#1C1917]/80 [contain:layout_paint]">
               {/* Project Story */}
               <div className="border border-[#1C1917]/15 bg-white p-4">
                 <div className="flex items-center gap-2">

@@ -8,6 +8,7 @@ import type {
   AppSettings,
   DestinationPoint,
   LngLat,
+  MapCategoryFilter,
   MapMode,
   OriginPoint,
   TransitHub,
@@ -106,6 +107,8 @@ export function App() {
 
   // Google-Maps-style panel state & modals
   const [panelMode, setPanelMode] = useState<SidebarPanelMode>('explore');
+  const [activeCategoryFilter, setActiveCategoryFilter] =
+    useState<MapCategoryFilter | null>(null);
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState<boolean>(false);
   const [isMobileSearchOpen, setIsMobileSearchOpen] = useState<boolean>(false);
   const [mobileSearchTab, setMobileSearchTab] = useState<'from' | 'to'>('to');
@@ -181,6 +184,7 @@ export function App() {
   const handleSelectPresetHubById = useCallback((hubId: string) => {
     const found = hubs.find((h) => h.id === hubId);
     if (!found) return;
+    setActiveCategoryFilter(null);
     setDestination({ type: 'hub', hub: found });
     setPanelMode('place');
     setIsSidebarCollapsed(false);
@@ -190,6 +194,7 @@ export function App() {
   const handleSelectAttractionById = useCallback((attractionId: string) => {
     const found = attractions.find((a) => a.id === attractionId);
     if (!found) return;
+    setActiveCategoryFilter(null);
     setDestination({ type: 'attraction', attraction: found });
     setPanelMode('place');
     setIsSidebarCollapsed(false);
@@ -240,6 +245,7 @@ export function App() {
   const handleSelectSpotById = useCallback((id: string) => {
     const found = spots.find((s) => s.id === id);
     if (!found) return;
+    setActiveCategoryFilter(null);
     setDestination({ type: 'heritage', spot: found });
     setPanelMode('place');
     setIsSidebarCollapsed(false);
@@ -248,6 +254,7 @@ export function App() {
   const handleExploreSpotOnMap = useCallback((id: string) => {
     const found = spots.find((s) => s.id === id);
     if (found) {
+      setActiveCategoryFilter(null);
       setDestination({ type: 'heritage', spot: found });
       setPanelMode('directions');
       setIsSidebarCollapsed(false);
@@ -257,9 +264,24 @@ export function App() {
 
   const handleSelectDestination = useCallback(
     (dest: DestinationPoint, nextMode: SidebarPanelMode = 'place') => {
+      setActiveCategoryFilter(null);
       setDestination(dest);
       setPanelMode(nextMode);
       setIsSidebarCollapsed(false);
+    },
+    []
+  );
+
+  const handleToggleCategoryFilter = useCallback(
+    (category: MapCategoryFilter | null) => {
+      setActiveCategoryFilter((curr) => {
+        const next = category === null ? null : curr === category ? null : category;
+        if (next) {
+          setDestination(null);
+          setPanelMode('explore');
+        }
+        return next;
+      });
     },
     []
   );
@@ -412,6 +434,9 @@ export function App() {
         destination={destination}
         activeRoute={mapActiveRoute}
         settings={settings}
+        isSidebarCollapsed={isSidebarCollapsed}
+        activeCategoryFilter={activeCategoryFilter}
+        onToggleCategoryFilter={handleToggleCategoryFilter}
         isPickingOrigin={isPickingOrigin}
         onCancelPickOrigin={handleCancelPickOrigin}
         onPickCustomOrigin={handlePickCustomOrigin}
@@ -528,6 +553,8 @@ export function App() {
       <MapSidebar
         panelMode={panelMode}
         isCollapsed={isSidebarCollapsed}
+        activeCategoryFilter={activeCategoryFilter}
+        onChangeCategoryFilter={handleToggleCategoryFilter}
         onToggleCollapse={() => setIsSidebarCollapsed((v) => !v)}
         onChangePanelMode={setPanelMode}
         onGoLanding={() => setActiveView('landing')}

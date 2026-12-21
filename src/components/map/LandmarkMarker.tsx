@@ -20,9 +20,11 @@ import type {
   CommercialAttraction,
   HeritageSpot,
   HubKind,
+  OperatingHours,
   SpotCategory,
   TransitHub,
 } from '../../types';
+import { evaluateOpenStatus } from '../../utils/openHours';
 
 export const CATEGORY_COLORS: Record<SpotCategory, string> = {
   museum: '#B45309',
@@ -41,6 +43,31 @@ export const HUB_KIND_COLORS: Record<HubKind, string> = {
   seaport: '#0369A1',
   airport: '#4F46E5',
 };
+
+function MiniMapPopup({
+  label,
+  hours,
+}: {
+  label: string;
+  hours: OperatingHours;
+}) {
+  const status = evaluateOpenStatus(hours);
+  return (
+    <div className="pointer-events-none mb-1.5 flex flex-col items-center">
+      <div className="flex items-center gap-1.5 whitespace-nowrap rounded-md border border-[#1C1917]/25 bg-[#F5F0E6]/95 px-2.5 py-1 shadow-lg backdrop-blur-sm">
+        <span
+          className={`h-1.5 w-1.5 shrink-0 rounded-full ${
+            status.isOpen ? 'bg-emerald-600' : 'bg-rose-600'
+          }`}
+        />
+        <span className="max-w-[140px] truncate text-[11px] font-semibold tracking-tight text-[#1C1917]">
+          {label}
+        </span>
+      </div>
+      <div className="-mt-1 h-2 w-2 rotate-45 border-b border-r border-[#1C1917]/25 bg-[#F5F0E6]" />
+    </div>
+  );
+}
 
 function SpotIcon({ iconKey }: { iconKey: HeritageSpot['iconKey'] }) {
   const cls = 'h-4 w-4 text-white';
@@ -96,6 +123,8 @@ function HubIcon({ kind }: { kind: HubKind }) {
 interface LandmarkMarkerProps {
   spot: HeritageSpot;
   isSelected: boolean;
+  showMiniPopup?: boolean;
+  dimmed?: boolean;
   onSelect: (spotId: string) => void;
   onFocusPoint?: () => void;
   onBlurPoint?: () => void;
@@ -104,6 +133,8 @@ interface LandmarkMarkerProps {
 export const LandmarkMarker: React.FC<LandmarkMarkerProps> = ({
   spot,
   isSelected,
+  showMiniPopup = false,
+  dimmed = false,
   onSelect,
   onFocusPoint,
   onBlurPoint,
@@ -120,8 +151,12 @@ export const LandmarkMarker: React.FC<LandmarkMarkerProps> = ({
       onMouseEnter={onFocusPoint}
       onMouseLeave={onBlurPoint}
       aria-label={`Inspect ${spot.name}`}
-      className="group relative flex flex-col items-center focus:outline-none"
+      className={`group relative flex flex-col items-center transition-all duration-200 focus:outline-none ${
+        dimmed ? 'scale-90 opacity-25' : 'opacity-100'
+      }`}
     >
+      {showMiniPopup && <MiniMapPopup label={spot.name} hours={spot.hours} />}
+
       {isSelected && (
         <span
           className="absolute -inset-2 animate-ping rounded-full opacity-35"
@@ -145,15 +180,17 @@ export const LandmarkMarker: React.FC<LandmarkMarkerProps> = ({
         style={{ backgroundColor: color }}
       />
 
-      <span
-        className={`mt-1 whitespace-nowrap rounded-md px-2 py-0.5 text-[11px] font-semibold tracking-tight shadow-sm transition-all ${
-          isSelected
-            ? 'bg-[#1C1917] text-[#F5F0E6]'
-            : 'bg-white/95 text-[#1C1917] opacity-0 group-hover:opacity-100'
-        }`}
-      >
-        {spot.name}
-      </span>
+      {!showMiniPopup && (
+        <span
+          className={`mt-1 whitespace-nowrap rounded-md px-2 py-0.5 text-[11px] font-semibold tracking-tight shadow-sm transition-all ${
+            isSelected
+              ? 'bg-[#1C1917] text-[#F5F0E6]'
+              : 'bg-white/95 text-[#1C1917] opacity-0 group-hover:opacity-100'
+          }`}
+        >
+          {spot.name}
+        </span>
+      )}
     </button>
   );
 };
@@ -161,6 +198,8 @@ export const LandmarkMarker: React.FC<LandmarkMarkerProps> = ({
 interface AttractionMarkerProps {
   attraction: CommercialAttraction;
   isSelected: boolean;
+  showMiniPopup?: boolean;
+  dimmed?: boolean;
   onSelect: (attractionId: string) => void;
   onFocusPoint?: () => void;
   onBlurPoint?: () => void;
@@ -169,6 +208,8 @@ interface AttractionMarkerProps {
 export const AttractionMarker: React.FC<AttractionMarkerProps> = ({
   attraction,
   isSelected,
+  showMiniPopup = false,
+  dimmed = false,
   onSelect,
   onFocusPoint,
   onBlurPoint,
@@ -183,8 +224,14 @@ export const AttractionMarker: React.FC<AttractionMarkerProps> = ({
       onMouseEnter={onFocusPoint}
       onMouseLeave={onBlurPoint}
       aria-label={`Inspect ${attraction.name}`}
-      className="group relative flex flex-col items-center focus:outline-none"
+      className={`group relative flex flex-col items-center transition-all duration-200 focus:outline-none ${
+        dimmed ? 'scale-90 opacity-25' : 'opacity-100'
+      }`}
     >
+      {showMiniPopup && (
+        <MiniMapPopup label={attraction.name} hours={attraction.hours} />
+      )}
+
       {isSelected && (
         <span
           className="absolute -inset-2 animate-ping rounded-full opacity-35"
@@ -208,15 +255,17 @@ export const AttractionMarker: React.FC<AttractionMarkerProps> = ({
         style={{ backgroundColor: ATTRACTION_COLOR }}
       />
 
-      <span
-        className={`mt-1 whitespace-nowrap rounded-md px-2 py-0.5 text-[11px] font-semibold tracking-tight shadow-sm transition-all ${
-          isSelected
-            ? 'bg-[#881337] text-white'
-            : 'bg-white/95 text-[#1C1917] opacity-0 group-hover:opacity-100'
-        }`}
-      >
-        {attraction.name}
-      </span>
+      {!showMiniPopup && (
+        <span
+          className={`mt-1 whitespace-nowrap rounded-md px-2 py-0.5 text-[11px] font-semibold tracking-tight shadow-sm transition-all ${
+            isSelected
+              ? 'bg-[#881337] text-white'
+              : 'bg-white/95 text-[#1C1917] opacity-0 group-hover:opacity-100'
+          }`}
+        >
+          {attraction.name}
+        </span>
+      )}
     </button>
   );
 };
@@ -225,6 +274,8 @@ interface HubMarkerProps {
   hub: TransitHub;
   isActive: boolean;
   isSelected?: boolean;
+  showMiniPopup?: boolean;
+  dimmed?: boolean;
   onSelect: (hubId: string) => void;
   onFocusPoint?: () => void;
   onBlurPoint?: () => void;
@@ -234,6 +285,8 @@ export const HubMarker: React.FC<HubMarkerProps> = ({
   hub,
   isActive,
   isSelected = false,
+  showMiniPopup = false,
+  dimmed = false,
   onSelect,
   onFocusPoint,
   onBlurPoint,
@@ -251,9 +304,14 @@ export const HubMarker: React.FC<HubMarkerProps> = ({
       onMouseLeave={onBlurPoint}
       title={`${hub.name} — Click to inspect or route`}
       aria-label={`Inspect or start from ${hub.name}`}
-      className="group flex flex-col items-center focus:outline-none"
+      className={`group flex flex-col items-center transition-all duration-200 focus:outline-none ${
+        dimmed ? 'scale-90 opacity-25' : 'opacity-100'
+      }`}
     >
-      {isActive && (
+      {showMiniPopup && (
+        <MiniMapPopup label={hub.shortName} hours={hub.hours} />
+      )}
+      {isActive && !showMiniPopup && (
         <span className="mb-1 rounded-full bg-[#1C1917] px-2 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-[#E6B84C] shadow-md">
           START: {hub.shortName}
         </span>
@@ -270,15 +328,17 @@ export const HubMarker: React.FC<HubMarkerProps> = ({
       >
         <HubIcon kind={hub.kind} />
       </div>
-      <span
-        className={`mt-1 whitespace-nowrap rounded px-1.5 py-0.5 text-[10px] font-semibold shadow-sm transition-opacity ${
-          isSelected
-            ? 'bg-[#1C1917] text-[#F5F0E6] opacity-100'
-            : 'bg-white/95 text-[#1C1917] opacity-0 group-hover:opacity-100'
-        }`}
-      >
-        {hub.shortName}
-      </span>
+      {!showMiniPopup && (
+        <span
+          className={`mt-1 whitespace-nowrap rounded px-1.5 py-0.5 text-[10px] font-semibold shadow-sm transition-opacity ${
+            isSelected
+              ? 'bg-[#1C1917] text-[#F5F0E6] opacity-100'
+              : 'bg-white/95 text-[#1C1917] opacity-0 group-hover:opacity-100'
+          }`}
+        >
+          {hub.shortName}
+        </span>
+      )}
     </button>
   );
 };

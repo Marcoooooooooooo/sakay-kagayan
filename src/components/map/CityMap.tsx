@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import maplibregl from 'maplibre-gl';
-import { AlertTriangle, Crosshair, X } from 'lucide-react';
+import { AlertTriangle, Bus, Compass, Crosshair, Landmark, ShoppingBag, X } from 'lucide-react';
 import type {
   AppSettings,
   CityConfig,
@@ -10,6 +10,7 @@ import type {
   DestinationPoint,
   HeritageSpot,
   LngLat,
+  MapCategoryFilter,
   MapMode,
   OriginPoint,
   TransitHub,
@@ -74,6 +75,9 @@ interface CityMapProps {
   destination: DestinationPoint | null;
   activeRoute: CommuteRoute | null;
   settings: AppSettings;
+  isSidebarCollapsed: boolean;
+  activeCategoryFilter: MapCategoryFilter | null;
+  onToggleCategoryFilter: (category: MapCategoryFilter | null) => void;
   isPickingOrigin: boolean;
   onCancelPickOrigin: () => void;
   onPickCustomOrigin: (coords: LngLat) => void;
@@ -114,6 +118,9 @@ export const CityMap: React.FC<CityMapProps> = ({
   destination,
   activeRoute,
   settings,
+  isSidebarCollapsed,
+  activeCategoryFilter,
+  onToggleCategoryFilter,
   isPickingOrigin,
   onCancelPickOrigin,
   onPickCustomOrigin,
@@ -148,6 +155,7 @@ export const CityMap: React.FC<CityMapProps> = ({
   const activeRouteRef = useRef<CommuteRoute | null>(activeRoute);
   const settingsRef = useRef<AppSettings>(settings);
   const isPickingRef = useRef<boolean>(isPickingOrigin);
+  const isSidebarCollapsedRef = useRef<boolean>(isSidebarCollapsed);
   const onPickCustomOriginRef = useRef(onPickCustomOrigin);
   const spotsRef = useRef(spots);
   const attractionsRef = useRef(attractions);
@@ -156,6 +164,7 @@ export const CityMap: React.FC<CityMapProps> = ({
   activeRouteRef.current = activeRoute;
   settingsRef.current = settings;
   isPickingRef.current = isPickingOrigin;
+  isSidebarCollapsedRef.current = isSidebarCollapsed;
   onPickCustomOriginRef.current = onPickCustomOrigin;
   spotsRef.current = spots;
   attractionsRef.current = attractions;
@@ -658,6 +667,15 @@ export const CityMap: React.FC<CityMapProps> = ({
     map.on('load', () => {
       isLoadedRef.current = true;
       captureOriginalPaints(map);
+
+      if (typeof window !== 'undefined' && window.innerWidth >= 768 && !isSidebarCollapsedRef.current) {
+        map.easeTo({
+          center: cityConfig.center,
+          zoom: cityConfig.defaultZoom,
+          padding: { left: 390, top: 48, right: 24, bottom: 24 },
+          duration: 0,
+        });
+      }
 
       map.addSource('traffic-corridors', {
         type: 'geojson',
@@ -1166,6 +1184,45 @@ export const CityMap: React.FC<CityMapProps> = ({
     return () => window.clearInterval(intervalId);
   }, [settings.showTraffic, settings.tomtomApiKey, syncTrafficLayers]);
 
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map || !isLoadedRef.current || !activeCategoryFilter) return;
+
+    const coordsList: LngLat[] =
+      activeCategoryFilter === 'heritage'
+        ? spots.map((s) => s.coordinates)
+        : activeCategoryFilter === 'attractions'
+          ? attractions.map((a) => a.coordinates)
+          : activeCategoryFilter === 'commercial'
+            ? hubs
+                .filter((h) => h.kind === 'mall' || h.kind === 'market')
+                .map((h) => h.coordinates)
+            : hubs
+                .filter(
+                  (h) =>
+                    h.kind === 'terminal' ||
+                    h.kind === 'seaport' ||
+                    h.kind === 'airport'
+                )
+                .map((h) => h.coordinates);
+
+    if (coordsList.length === 0) return;
+
+    const bounds = new maplibregl.LngLatBounds(coordsList[0], coordsList[0]);
+    for (const c of coordsList) bounds.extend(c);
+
+    const desktopPad =
+      typeof window !== 'undefined' && window.innerWidth >= 768 && !isSidebarCollapsed
+        ? 420
+        : 32;
+
+    map.fitBounds(bounds, {
+      padding: { top: 124, bottom: 64, left: desktopPad, right: 80 },
+      maxZoom: 14.3,
+      duration: 700,
+    });
+  }, [activeCategoryFilter, attractions, hubs, isSidebarCollapsed, spots]);
+
   const handleZoomIn = useCallback(() => {
     mapRef.current?.zoomIn({ duration: 250 });
   }, []);
@@ -1177,6 +1234,9 @@ export const CityMap: React.FC<CityMapProps> = ({
   const handleRecenter = useCallback(() => {
     const map = mapRef.current;
     if (!map) return;
+    if (activeCategoryFilter) {
+      onToggleCategoryFilter(null);
+    }
     if (destCoords) {
       fitActiveRouteCamera(
         map,
@@ -1186,15 +1246,22 @@ export const CityMap: React.FC<CityMapProps> = ({
         activeRoute
       );
     } else {
+      const desktopPad =
+        typeof window !== 'undefined' && window.innerWidth >= 768 && !isSidebarCollapsed
+          ? 390
+          : 20;
       map.flyTo({
         center: cityConfig.center,
         zoom: cityConfig.defaultZoom,
         pitch: settings.mapMode === '2d' ? 0 : cityConfig.defaultPitch,
         bearing: settings.mapMode === '2d' ? 0 : cityConfig.defaultBearing,
-        duration: 750,
+        padding: { left: desktopPad, top: 48, right: 24, bottom: 24 },
+        duration: 650,
+        essential: true,
       });
     }
   }, [
+    activeCategoryFilter,
     activeRoute,
     cityConfig.center,
     cityConfig.defaultBearing,
@@ -1202,6 +1269,8 @@ export const CityMap: React.FC<CityMapProps> = ({
     cityConfig.defaultZoom,
     destCoords,
     fitActiveRouteCamera,
+    isSidebarCollapsed,
+    onToggleCategoryFilter,
     originCoords,
     selectedSpot,
     settings.mapMode,
@@ -1275,6 +1344,71 @@ export const CityMap: React.FC<CityMapProps> = ({
         </div>
       )}
 
+      {/* Floating Google-Maps-Style Top Category Bar */}
+      <div
+        className={`pointer-events-auto fixed top-4 z-20 hidden flex-wrap items-center gap-1.5 transition-all duration-300 md:flex ${
+          isSidebarCollapsed
+            ? 'left-14 right-[24.5rem]'
+            : 'left-[23.25rem] right-[24.5rem] lg:left-[26.25rem] lg:right-[24.5rem]'
+        }`}
+        role="toolbar"
+        aria-label="Quick map category filters"
+      >
+        {(
+          [
+            {
+              id: 'heritage',
+              label: 'Heritage',
+              icon: <Landmark className="h-3.5 w-3.5" />,
+            },
+            {
+              id: 'attractions',
+              label: 'Spots',
+              icon: <Compass className="h-3.5 w-3.5" />,
+            },
+            {
+              id: 'commercial',
+              label: 'Malls & Mkt',
+              icon: <ShoppingBag className="h-3.5 w-3.5" />,
+            },
+            {
+              id: 'transit',
+              label: 'Hubs & Ports',
+              icon: <Bus className="h-3.5 w-3.5" />,
+            },
+          ] as const
+        ).map((cat) => {
+          const active = activeCategoryFilter === cat.id;
+          return (
+            <button
+              key={cat.id}
+              type="button"
+              onClick={() => onToggleCategoryFilter(cat.id)}
+              aria-pressed={active}
+              className={`inline-flex items-center gap-1.5 whitespace-nowrap border px-2.5 py-1.5 font-mono text-[11px] font-semibold uppercase tracking-[0.06em] shadow-md backdrop-blur-md transition-colors ${
+                active
+                  ? 'border-[#1C1917] bg-[#1C1917] text-[#E7C68E]'
+                  : 'border-[#1C1917]/20 bg-[#F5F0E6]/95 text-[#1C1917] hover:bg-white'
+              }`}
+            >
+              {cat.icon}
+              <span>{cat.label}</span>
+            </button>
+          );
+        })}
+
+        {activeCategoryFilter && (
+          <button
+            type="button"
+            onClick={() => onToggleCategoryFilter(null)}
+            className="inline-flex items-center gap-1 whitespace-nowrap border border-[#8B2635]/30 bg-white/95 px-2.5 py-1.5 font-mono text-[11px] font-semibold uppercase tracking-[0.06em] text-[#8B2635] shadow-md hover:bg-rose-50"
+          >
+            <X className="h-3 w-3" />
+            <span>Clear</span>
+          </button>
+        )}
+      </div>
+
       <MapControls
         mapMode={settings.mapMode}
         showTraffic={settings.showTraffic}
@@ -1293,10 +1427,15 @@ export const CityMap: React.FC<CityMapProps> = ({
         spots.map((spot) => {
           const container = spotContainersRef.current[spot.id];
           if (!container) return null;
+          const isCatMatch = activeCategoryFilter === 'heritage';
+          const isDimmed =
+            activeCategoryFilter !== null && !isCatMatch;
           return createPortal(
             <LandmarkMarker
               spot={spot}
               isSelected={spot.id === selectedSpotId}
+              showMiniPopup={isCatMatch}
+              dimmed={isDimmed}
               onFocusPoint={() => scheduleFocusPoint({ kind: 'spot', spot })}
               onBlurPoint={cancelHoverFocus}
               onSelect={(id) => {
@@ -1318,10 +1457,15 @@ export const CityMap: React.FC<CityMapProps> = ({
         attractions.map((attraction) => {
           const container = attractionContainersRef.current[attraction.id];
           if (!container) return null;
+          const isCatMatch = activeCategoryFilter === 'attractions';
+          const isDimmed =
+            activeCategoryFilter !== null && !isCatMatch;
           return createPortal(
             <AttractionMarker
               attraction={attraction}
               isSelected={attraction.id === selectedAttractionId}
+              showMiniPopup={isCatMatch}
+              dimmed={isDimmed}
               onFocusPoint={() => scheduleFocusPoint({ kind: 'attraction', attraction })}
               onBlurPoint={cancelHoverFocus}
               onSelect={(id) => {
@@ -1344,12 +1488,24 @@ export const CityMap: React.FC<CityMapProps> = ({
           const container = hubContainersRef.current[hub.id];
           if (!container) return null;
           const isActive = origin.type === 'preset' && origin.hub.id === hub.id;
-          if (!settings.showOriginPins && !isActive) return null;
+          const isCommercial = hub.kind === 'mall' || hub.kind === 'market';
+          const isTransit =
+            hub.kind === 'terminal' ||
+            hub.kind === 'seaport' ||
+            hub.kind === 'airport';
+          const isCatMatch =
+            (activeCategoryFilter === 'commercial' && isCommercial) ||
+            (activeCategoryFilter === 'transit' && isTransit);
+          const isDimmed =
+            activeCategoryFilter !== null && !isCatMatch;
+          if (!settings.showOriginPins && !isActive && !isCatMatch) return null;
           return createPortal(
             <HubMarker
               hub={hub}
               isActive={isActive}
               isSelected={hub.id === selectedHubDestId}
+              showMiniPopup={isCatMatch}
+              dimmed={isDimmed}
               onFocusPoint={() => scheduleFocusPoint({ kind: 'hub', hub })}
               onBlurPoint={cancelHoverFocus}
               onSelect={(id) => {

@@ -226,7 +226,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
               </div>
               <figcaption className="mt-3 flex items-baseline justify-between gap-4 border-b border-[#1C1917]/15 pb-3">
                 <span className="font-display text-lg italic text-[#1C1917]">
-                  Frontispiece — Gaston Park, Cagayan de Misamis
+                  Gaston Park, Cagayan de Misamis
                 </span>
                 <span className="font-mono text-xs uppercase tracking-[0.16em] text-[#1C1917]/55">
                   ₱10 from Cogon

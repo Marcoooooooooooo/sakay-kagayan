@@ -1,5 +1,5 @@
 import React from 'react';
-import { Activity, Compass, Minus, Plus, Settings2 } from 'lucide-react';
+import { Activity, LocateFixed, Minus, Plus, Settings2 } from 'lucide-react';
 import type { MapMode } from '../../types';
 
 interface MapControlsProps {
@@ -131,11 +131,11 @@ export const MapControls: React.FC<MapControlsProps> = ({
           <button
             type="button"
             onClick={onRecenter}
-            aria-label="Recenter map"
-            title="Recenter map"
+            aria-label="Reset to Cagayan de Oro City view"
+            title="Reset to Cagayan de Oro City view"
             className="flex h-9 w-9 items-center justify-center text-[#1C1917] transition-colors hover:bg-white active:bg-[#EFE8DA]"
           >
-            <Compass className="h-4 w-4" />
+            <LocateFixed className="h-4 w-4" />
           </button>
         </div>
       </div>

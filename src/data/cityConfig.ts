@@ -4,8 +4,8 @@ export const cityConfig: CityConfig = {
   id: 'cdo',
   name: 'Cagayan de Oro',
   province: 'Misamis Oriental',
-  center: [124.6459, 8.4772],
-  defaultZoom: 15.2,
+  center: [124.645, 8.481],
+  defaultZoom: 12.8,
   defaultPitch: 55,
   defaultBearing: -15,
   maxBounds: [

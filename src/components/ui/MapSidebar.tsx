@@ -9,6 +9,7 @@ import {
   ChevronRight,
   Clock,
   Compass,
+  CornerUpRight,
   Crosshair,
   ExternalLink,
   Globe,
@@ -36,6 +37,7 @@ import type {
   FareProfile,
   HeritageSpot,
   HubKind,
+  MapCategoryFilter,
   OperatingHours,
   OriginPoint,
   TransitHub,
@@ -52,6 +54,8 @@ export type SidebarPanelMode = 'explore' | 'place' | 'directions';
 interface MapSidebarProps {
   panelMode: SidebarPanelMode;
   isCollapsed: boolean;
+  activeCategoryFilter?: MapCategoryFilter | null;
+  onChangeCategoryFilter?: (cat: MapCategoryFilter | null) => void;
   onToggleCollapse: () => void;
   onChangePanelMode: (mode: SidebarPanelMode) => void;
   onGoLanding: () => void;
@@ -114,6 +118,7 @@ function OpenStatusPill({ hours, compact = false }: { hours: OperatingHours; com
 export const MapSidebar: React.FC<MapSidebarProps> = ({
   panelMode,
   isCollapsed,
+  activeCategoryFilter,
   onToggleCollapse,
   onChangePanelMode,
   onGoLanding,
@@ -161,6 +166,12 @@ export const MapSidebar: React.FC<MapSidebarProps> = ({
         : destination?.type === 'hub'
           ? destination.hub.id
           : destination?.id ?? null;
+
+  useEffect(() => {
+    if (activeCategoryFilter) {
+      setExploreCategory(activeCategoryFilter);
+    }
+  }, [activeCategoryFilter]);
 
   useEffect(() => {
     setPlaceTab('overview');
@@ -479,12 +490,12 @@ export const MapSidebar: React.FC<MapSidebarProps> = ({
                     onChangePanelMode('directions');
                     setEditingField(destination ? null : 'to');
                   }}
-                  title="Directions"
+                  title="Get commute directions"
                   aria-label="Open Directions"
-                  className="flex h-full items-center gap-1 border-l border-[#1C1917]/15 bg-[#1C1917] px-3 py-2.5 font-mono text-xs font-semibold uppercase tracking-[0.12em] text-[#E7C68E] transition-colors hover:bg-[#9A6B2F] hover:text-white"
+                  className="flex h-full shrink-0 items-center gap-1.5 border-l border-[#1C1917]/15 bg-[#1C1917] px-3 py-2.5 font-mono text-[11px] font-semibold uppercase tracking-[0.1em] text-[#E7C68E] transition-colors hover:bg-[#9A6B2F] hover:text-white"
                 >
-                  <Navigation className="h-3.5 w-3.5" />
-                  <span>Go</span>
+                  <CornerUpRight className="h-3.5 w-3.5" />
+                  <span>Directions</span>
                 </button>
               </div>
             </div>
@@ -640,7 +651,7 @@ export const MapSidebar: React.FC<MapSidebarProps> = ({
 
                 <div className="min-h-0 flex-1 overflow-y-auto divide-y divide-[#1C1917]/10">
                   {exploreCategory === 'heritage'
-                    ? spots.map((spot, idx) => (
+                    ? spots.map((spot) => (
                         <button
                           key={spot.id}
                           type="button"
@@ -658,7 +669,7 @@ export const MapSidebar: React.FC<MapSidebarProps> = ({
                           <div className="min-w-0 flex-1">
                             <div className="flex items-center justify-between gap-1.5">
                               <p className="font-mono text-[11px] uppercase tracking-[0.1em] text-[#7A501C]">
-                                FIG. {String(idx + 1).padStart(2, '0')} • {spot.category}
+                                {spot.category}
                               </p>
                               <OpenStatusPill hours={spot.hours} compact />
                             </div>

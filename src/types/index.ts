@@ -4,6 +4,8 @@ export type TransitMode = 'motorela' | 'jeepney' | 'shuttle' | 'walk';
 
 export type SpotCategory = 'museum' | 'park' | 'religious' | 'historic' | 'nature';
 
+export type MapCategoryFilter = 'heritage' | 'attractions' | 'commercial' | 'transit';
+
 export type HubKind = 'terminal' | 'market' | 'mall' | 'seaport' | 'airport';
 
 export type AttractionCategory = 'mountain-view' | 'resort' | 'waterpark' | 'riverfront' | 'shrine';

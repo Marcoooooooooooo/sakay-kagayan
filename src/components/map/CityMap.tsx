@@ -807,7 +807,12 @@ export const CityMap: React.FC<CityMapProps> = ({
         const delayNote = String(props.delayNote ?? '');
         const color = String(props.color ?? '#16A34A');
         const isLive = props.source === 'tomtom';
-        const badgeText = isLive ? 'Live TomTom' : 'PHT Estimate';
+        const isCalibrated = props.source === 'interpolated';
+        const badgeText = isLive
+          ? 'Live TomTom'
+          : isCalibrated
+            ? 'Live-Calibrated'
+            : 'PHT Estimate';
 
         trafficPopupRef.current?.remove();
         const container = document.createElement('div');

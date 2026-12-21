@@ -28,7 +28,7 @@ export const attractions: CommercialAttraction[] = [
       'Paragliding launch site & Hugo Sky Lounge',
     ],
     imageUrl:
-      'https://thumb.wikimedia.org/wikipedia/commons/thumb/0/02/CAG_Skyline_Aug_2020_as_seen_from_Upper_Puerto.jpg/960px-CAG_Skyline_Aug_2020_as_seen_from_Upper_Puerto.jpg',
+      '/images/places/attr-amaya-view.jpg',
     externalLinks: [
       {
         label: 'Amaya View Official Page',
@@ -69,7 +69,7 @@ export const attractions: CommercialAttraction[] = [
       'Cool highland climate 25 minutes from downtown',
     ],
     imageUrl:
-      'https://thumb.wikimedia.org/wikipedia/commons/thumb/0/03/Cagayan_De_Oro_skyline_%28Misamis_Oriental%3B_11-27-2021%29.jpg/960px-Cagayan_De_Oro_skyline_%28Misamis_Oriental%3B_11-27-2021%29.jpg',
+      '/images/places/attr-ultra-winds.jpg',
     externalLinks: [
       {
         label: 'Ultra Winds Mountain Resort',
@@ -110,7 +110,7 @@ export const attractions: CommercialAttraction[] = [
       'Only 15 minutes uphill from Divisoria',
     ],
     imageUrl:
-      'https://thumb.wikimedia.org/wikipedia/commons/thumb/0/03/Cagayan_De_Oro_skyline_%28Misamis_Oriental%3B_11-27-2021%29.jpg/960px-Cagayan_De_Oro_skyline_%28Misamis_Oriental%3B_11-27-2021%29.jpg',
+      '/images/places/attr-high-ridge.jpg',
     externalLinks: [
       {
         label: 'High Ridge CDO Official Site',
@@ -151,7 +151,7 @@ export const attractions: CommercialAttraction[] = [
       '15–20 minutes west of downtown CDO via National Highway',
     ],
     imageUrl:
-      'https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5a/CDO_CM_Recto_Avenue%2C_Bulua_%28Cagayan_De_Oro_City%3B_12-08-2023%29.jpg/960px-CDO_CM_Recto_Avenue%2C_Bulua_%28Cagayan_De_Oro_City%3B_12-08-2023%29.jpg',
+      '/images/places/attr-seven-seas.jpg',
     externalLinks: [
       {
         label: 'Seven Seas Waterpark Official Site',
@@ -171,7 +171,7 @@ export const attractions: CommercialAttraction[] = [
     subtitle: 'Riverfront Esplanade & Sunset Walk',
     category: 'riverfront',
     area: 'Poblacion Riverfront',
-    coordinates: [124.64165, 8.48008],
+    coordinates: [124.64125, 8.48146],
     description:
       'Scenic landscaped esplanade hugging the eastern bank of the Cagayan de Oro River beside City Hall and Ysalina Bridge—popular for jogging, street food, and golden-hour strolls.',
     address: 'Rio de Oro Blvd., Brgy. 1–6, Poblacion, Cagayan de Oro 9000',
@@ -190,7 +190,7 @@ export const attractions: CommercialAttraction[] = [
       'Car-friendly jogging & evening food-stall promenade',
     ],
     imageUrl:
-      'https://thumb.wikimedia.org/wikipedia/commons/thumb/d/de/Gaston_Park_fountain_sunset_%28Capistrano%2C_Cagayan_De_Oro_City%3B_12-06-2023%29.jpg/960px-Gaston_Park_fountain_sunset_%28Capistrano%2C_Cagayan_De_Oro_City%3B_12-06-2023%29.jpg',
+      '/images/places/attr-rio-de-oro.jpg',
     externalLinks: [
       {
         label: 'View on OpenStreetMap',
@@ -226,7 +226,7 @@ export const attractions: CommercialAttraction[] = [
       'Major Northern Mindanao pilgrimage & heritage stop',
     ],
     imageUrl:
-      'https://thumb.wikimedia.org/wikipedia/commons/thumb/4/41/Saint_Agustine_Cathedral_%28Capistrano%2C_Cagayan_De_Oro_City%3B_12-08-2023%29.jpg/960px-Saint_Agustine_Cathedral_%28Capistrano%2C_Cagayan_De_Oro_City%3B_12-08-2023%29.jpg',
+      '/images/places/attr-divine-mercy.jpg',
     externalLinks: [
       {
         label: 'View on OpenStreetMap',

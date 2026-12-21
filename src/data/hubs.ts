@@ -7,7 +7,7 @@ export const hubs: TransitHub[] = [
     shortName: 'Cogon Market',
     kind: 'market',
     area: 'Downtown East',
-    coordinates: [124.6486, 8.4765],
+    coordinates: [124.65153, 8.47743],
     description:
       'Primary central public market and jeepney/motorela interchange along J.R. Borja & Osmeña St., serving downtown and eastern barangays.',
     address: 'J.R. Borja St. cor. Sergio Osmeña St., Brgy. 34, Cagayan de Oro 9000',
@@ -22,7 +22,7 @@ export const hubs: TransitHub[] = [
     routesNote: 'Central terminal for Rela-1/2/3/4, Lapasan, Bugo, and Puerto jeepneys.',
     aliases: ['cogon', 'cogon market', 'osmena', 'jr borja'],
     imageUrl:
-      'https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2d/Cogon%2C_Cagayan_de_Oro_viewed_left.jpg/960px-Cogon%2C_Cagayan_de_Oro_viewed_left.jpg',
+      '/images/places/hub-cogon.jpg',
   },
   {
     id: 'hub-divisoria',
@@ -30,7 +30,7 @@ export const hubs: TransitHub[] = [
     shortName: 'Divisoria',
     kind: 'terminal',
     area: 'Historic Core',
-    coordinates: [124.6458, 8.4776],
+    coordinates: [124.64465, 8.4775],
     description:
       'Downtown civic plaza and flagship motorela corridor connecting Gaston Park, Cathedral, and Museo de Oro.',
     address: 'R.N. Abejuela St. & Tirso Neri St., Plaza Divisoria, Cagayan de Oro 9000',
@@ -44,7 +44,7 @@ export const hubs: TransitHub[] = [
     routesNote: 'Flagship motorela hub for Poblacion, Xavier University, Gaston Park, and Macasandig.',
     aliases: ['divisoria', 'kiosko', 'velez', 'pabayo'],
     imageUrl:
-      'https://thumb.wikimedia.org/wikipedia/commons/thumb/8/87/CDO_city_proper%2C_A._Velez_Street-JR_Borja_%28Cagayan_De_Oro_City%3B_12-08-2023%29.jpg/960px-CDO_city_proper%2C_A._Velez_Street-JR_Borja_%28Cagayan_De_Oro_City%3B_12-08-2023%29.jpg',
+      '/images/places/hub-divisoria.jpg',
   },
   {
     id: 'hub-carmen',
@@ -52,7 +52,7 @@ export const hubs: TransitHub[] = [
     shortName: 'Carmen',
     kind: 'terminal',
     area: 'West Bank',
-    coordinates: [124.6368, 8.4812],
+    coordinates: [124.63671, 8.47923],
     description:
       'Major west-bank transit staging point beside Carmen Public Market with high-frequency motorelas crossing Ysalina Bridge.',
     address: 'Vamenta Blvd. & Max Suniel St., Brgy. Carmen, Cagayan de Oro 9000',
@@ -67,7 +67,7 @@ export const hubs: TransitHub[] = [
     routesNote: 'Direct motorelas across Ysalina Bridge to City Hall, Gaston Park, and Divisoria.',
     aliases: ['carmen', 'vamenta', 'ysalina'],
     imageUrl:
-      'https://thumb.wikimedia.org/wikipedia/commons/thumb/0/03/Cagayan_De_Oro_skyline_%28Misamis_Oriental%3B_11-27-2021%29.jpg/960px-Cagayan_De_Oro_skyline_%28Misamis_Oriental%3B_11-27-2021%29.jpg',
+      '/images/places/hub-carmen.jpg',
   },
   {
     id: 'hub-carmen-market',
@@ -75,7 +75,7 @@ export const hubs: TransitHub[] = [
     shortName: 'Carmen Market',
     kind: 'market',
     area: 'Brgy. Carmen',
-    coordinates: [124.63672, 8.47981],
+    coordinates: [124.63686, 8.48018],
     description:
       'Bustling west-bank public market serving Barangay Carmen, Patag, and Upper Carmen households with fresh produce, dry goods, and street-level motorela bays.',
     address: 'Castro St. cor. V. Neri St., Brgy. Carmen, Cagayan de Oro 9000',
@@ -90,7 +90,7 @@ export const hubs: TransitHub[] = [
     routesNote: 'Served by Carmen motorelas, Patag/Bulua jeepneys, and Uptown multicabs.',
     aliases: ['carmen public market', 'mercado sa carmen', 'castro st', 'v neri'],
     imageUrl:
-      'https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2d/Cogon%2C_Cagayan_de_Oro_viewed_left.jpg/960px-Cogon%2C_Cagayan_de_Oro_viewed_left.jpg',
+      '/images/places/hub-carmen-market.jpg',
   },
   {
     id: 'hub-agora',
@@ -112,7 +112,7 @@ export const hubs: TransitHub[] = [
     routesNote: 'Board Lapasan/Agora jeepneys or motorelas to Limketkai, Cogon, and Divisoria.',
     aliases: ['agora', 'agora terminal', 'eastbound terminal', 'agora market', 'lapasan terminal'],
     imageUrl:
-      'https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3b/North_Concourse%2C_Limketkai_Center.jpg/960px-North_Concourse%2C_Limketkai_Center.jpg',
+      '/images/places/hub-agora.jpg',
   },
   {
     id: 'hub-bulua-terminal',
@@ -120,7 +120,7 @@ export const hubs: TransitHub[] = [
     shortName: 'Bulua Terminal',
     kind: 'terminal',
     area: 'Bulua',
-    coordinates: [124.62353, 8.51211],
+    coordinates: [124.62354, 8.51206],
     description:
       'Western inter-provincial bus and UV Express terminal serving Iligan, Marawi, Pagadian, Ozamiz, Dipolog, Zamboanga, and Laguindingan corridors.',
     address: 'National Highway (C.M. Recto Ave.), Brgy. Bulua, Cagayan de Oro 9000',
@@ -134,7 +134,7 @@ export const hubs: TransitHub[] = [
     routesNote: 'Board Bulua–Cogon or Iponan jeepneys along National Highway into downtown CDO.',
     aliases: ['bulua', 'bulua terminal', 'westbound terminal', 'westbound'],
     imageUrl:
-      'https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5a/CDO_CM_Recto_Avenue%2C_Bulua_%28Cagayan_De_Oro_City%3B_12-08-2023%29.jpg/960px-CDO_CM_Recto_Avenue%2C_Bulua_%28Cagayan_De_Oro_City%3B_12-08-2023%29.jpg',
+      '/images/places/hub-bulua-terminal.jpg',
   },
   {
     id: 'hub-limketkai',
@@ -142,7 +142,7 @@ export const hubs: TransitHub[] = [
     shortName: 'Limketkai',
     kind: 'mall',
     area: 'Lapasan',
-    coordinates: [124.6564, 8.4814],
+    coordinates: [124.65637, 8.48139],
     description:
       'Expansive commercial complex in Lapasan and primary downtown drop-off for Magnum Express airport shuttles.',
     address: 'Limketkai Drive, Brgy. Lapasan, Cagayan de Oro 9000',
@@ -157,7 +157,7 @@ export const hubs: TransitHub[] = [
     routesNote: 'Magnum Express Airport Shuttle hub; Rela-2 and Lapasan jeepneys pass Rosario Arcade.',
     aliases: ['limketkai', 'ketkai', 'lkks', 'magnum'],
     imageUrl:
-      'https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3b/North_Concourse%2C_Limketkai_Center.jpg/960px-North_Concourse%2C_Limketkai_Center.jpg',
+      '/images/places/hub-limketkai.jpg',
   },
   {
     id: 'hub-centrio',
@@ -165,7 +165,7 @@ export const hubs: TransitHub[] = [
     shortName: 'Ayala Centrio',
     kind: 'mall',
     area: 'C.M. Recto',
-    coordinates: [124.6499, 8.4848],
+    coordinates: [124.65179, 8.48447],
     description:
       'Major Ayala mall along C.M. Recto Ave. & Corrales Ave., served by Cogon, Lapasan, and Bugo jeepney corridors.',
     address: 'C.M. Recto Ave. cor. Corrales Ave., Brgy. 24, Cagayan de Oro 9000',
@@ -180,7 +180,7 @@ export const hubs: TransitHub[] = [
     routesNote: 'Direct jeepneys along C.M. Recto Ave. and motorelas along Corrales Ave.',
     aliases: ['ayala', 'centrio', 'ayala centrio'],
     imageUrl:
-      'https://thumb.wikimedia.org/wikipedia/commons/thumb/a/ad/CDO_Poblacion%2C_CM_Recto_Avenue-A._Velez%2C_Misamis_Oriental_Provincial_Capitol_drone_%28Cagayan_De_Oro_City%3B_03-21-2026%29.jpg/960px-CDO_Poblacion%2C_CM_Recto_Avenue-A._Velez%2C_Misamis_Oriental_Provincial_Capitol_drone_%28Cagayan_De_Oro_City%3B_03-21-2026%29.jpg',
+      '/images/places/hub-centrio.jpg',
   },
   {
     id: 'hub-sm-downtown',
@@ -188,7 +188,7 @@ export const hubs: TransitHub[] = [
     shortName: 'SM Downtown',
     kind: 'mall',
     area: 'C.M. Recto',
-    coordinates: [124.6542, 8.4842],
+    coordinates: [124.65467, 8.48434],
     description:
       'Flagship downtown SM mall at C.M. Recto Ave. & Osmeña St. with direct access to eastbound and downtown jeepneys.',
     address: 'C.M. Recto Ave. cor. Osmeña St., Brgy. 24, Cagayan de Oro 9000',
@@ -203,7 +203,7 @@ export const hubs: TransitHub[] = [
     routesNote: 'Served by C.M. Recto trunk jeepneys (Bugo, Puerto, Bulua, Cogon) and Osmeña motorelas.',
     aliases: ['sm downtown', 'sm premier', 'sm cdo downtown'],
     imageUrl:
-      'https://thumb.wikimedia.org/wikipedia/commons/thumb/0/03/Cagayan_De_Oro_skyline_%28Misamis_Oriental%3B_11-27-2021%29.jpg/960px-Cagayan_De_Oro_skyline_%28Misamis_Oriental%3B_11-27-2021%29.jpg',
+      '/images/places/hub-sm-downtown.jpg',
   },
   {
     id: 'hub-sm-uptown',
@@ -211,7 +211,7 @@ export const hubs: TransitHub[] = [
     shortName: 'SM Uptown',
     kind: 'mall',
     area: 'Upper Carmen',
-    coordinates: [124.6231, 8.4581],
+    coordinates: [124.62336, 8.45614],
     description:
       'Uptown commercial center along Masterson Ave., gateway for Xavier Estates, Lumbia, and Macahambus Hill routes.',
     address: 'Masterson Ave. cor. Gran Via St., Pueblo de Oro, Upper Carmen, CDO 9000',
@@ -226,7 +226,7 @@ export const hubs: TransitHub[] = [
     routesNote: 'Uptown / Xavier Estates / Lumbia (R1) jeepneys & multicabs to Divisoria and Carmen.',
     aliases: ['sm uptown', 'pueblo', 'masterson', 'upper carmen'],
     imageUrl:
-      'https://thumb.wikimedia.org/wikipedia/commons/thumb/0/02/CAG_Skyline_Aug_2020_as_seen_from_Upper_Puerto.jpg/960px-CAG_Skyline_Aug_2020_as_seen_from_Upper_Puerto.jpg',
+      '/images/places/hub-sm-uptown.jpg',
   },
   {
     id: 'hub-gaisano-city',
@@ -234,7 +234,7 @@ export const hubs: TransitHub[] = [
     shortName: 'Gaisano City',
     kind: 'mall',
     area: 'C.M. Recto',
-    coordinates: [124.6484, 8.4859],
+    coordinates: [124.65078, 8.48646],
     description:
       'Classic downtown shopping mall at C.M. Recto Ave. & Corrales Ext., a major jeepney transfer stop.',
     address: 'C.M. Recto Ave. cor. Corrales Ext., Brgy. 22, Cagayan de Oro 9000',
@@ -249,7 +249,7 @@ export const hubs: TransitHub[] = [
     routesNote: 'Key transfer stop for Bulua, Patag, Iponan, and Bugo–Cogon jeepneys.',
     aliases: ['gaisano city', 'gaisano mall', 'gaisano'],
     imageUrl:
-      'https://thumb.wikimedia.org/wikipedia/commons/thumb/a/ad/CDO_Poblacion%2C_CM_Recto_Avenue-A._Velez%2C_Misamis_Oriental_Provincial_Capitol_drone_%28Cagayan_De_Oro_City%3B_03-21-2026%29.jpg/960px-CDO_Poblacion%2C_CM_Recto_Avenue-A._Velez%2C_Misamis_Oriental_Provincial_Capitol_drone_%28Cagayan_De_Oro_City%3B_03-21-2026%29.jpg',
+      '/images/places/hub-gaisano-city.jpg',
   },
   {
     id: 'hub-gaisano-carmen',
@@ -257,7 +257,7 @@ export const hubs: TransitHub[] = [
     shortName: 'Gaisano Carmen',
     kind: 'mall',
     area: 'Brgy. Carmen',
-    coordinates: [124.6373, 8.4805],
+    coordinates: [124.63605, 8.47963],
     description:
       'Neighborhood mall beside Carmen Public Market and primary west-bank motorela boarding corner.',
     address: 'Vamenta Blvd. cor. Max Suniel St., Brgy. Carmen, Cagayan de Oro 9000',
@@ -272,7 +272,7 @@ export const hubs: TransitHub[] = [
     routesNote: 'Board Carmen–Divisoria motorelas directly outside Vamenta Blvd. entrance.',
     aliases: ['gaisano carmen'],
     imageUrl:
-      'https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5a/CDO_CM_Recto_Avenue%2C_Bulua_%28Cagayan_De_Oro_City%3B_12-08-2023%29.jpg/960px-CDO_CM_Recto_Avenue%2C_Bulua_%28Cagayan_De_Oro_City%3B_12-08-2023%29.jpg',
+      '/images/places/hub-gaisano-carmen.jpg',
   },
   {
     id: 'hub-gaisano-puerto',
@@ -280,7 +280,7 @@ export const hubs: TransitHub[] = [
     shortName: 'Gaisano Puerto',
     kind: 'mall',
     area: 'Puerto (East)',
-    coordinates: [124.7163, 8.4841],
+    coordinates: [124.75176, 8.50056],
     description:
       'Eastern highway mall in Barangay Puerto connecting Bugo, Agusan, and Sayre Highway commuters to downtown.',
     address: 'National Highway, Brgy. Puerto, Cagayan de Oro 9000',
@@ -295,7 +295,7 @@ export const hubs: TransitHub[] = [
     routesNote: 'Board Puerto–Cogon or Bugo–Divisoria jeepneys westbound along National Highway.',
     aliases: ['gaisano puerto', 'puerto'],
     imageUrl:
-      'https://thumb.wikimedia.org/wikipedia/commons/thumb/0/02/CAG_Skyline_Aug_2020_as_seen_from_Upper_Puerto.jpg/960px-CAG_Skyline_Aug_2020_as_seen_from_Upper_Puerto.jpg',
+      '/images/places/hub-gaisano-puerto.jpg',
   },
   {
     id: 'hub-gaisano-bulua',
@@ -303,7 +303,7 @@ export const hubs: TransitHub[] = [
     shortName: 'Gaisano Bulua',
     kind: 'mall',
     area: 'Bulua (West)',
-    coordinates: [124.6197, 8.5142],
+    coordinates: [124.61293, 8.50402],
     description:
       'Western highway commercial hub near Bulua Westbound Terminal serving Iponan, Opol, and Bulua commuters.',
     address: 'National Highway, Brgy. Bulua, Cagayan de Oro 9000',
@@ -318,7 +318,7 @@ export const hubs: TransitHub[] = [
     routesNote: 'Served by Bulua–Cogon, Iponan, and Opol–Divisoria jeepneys.',
     aliases: ['gaisano bulua', 'bulua'],
     imageUrl:
-      'https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5a/CDO_CM_Recto_Avenue%2C_Bulua_%28Cagayan_De_Oro_City%3B_12-08-2023%29.jpg/960px-CDO_CM_Recto_Avenue%2C_Bulua_%28Cagayan_De_Oro_City%3B_12-08-2023%29.jpg',
+      '/images/places/hub-gaisano-bulua.webp',
   },
   {
     id: 'hub-macabalan-port',
@@ -326,7 +326,7 @@ export const hubs: TransitHub[] = [
     shortName: 'Macabalan Port',
     kind: 'seaport',
     area: 'Macabalan Pier',
-    coordinates: [124.6615, 8.5015],
+    coordinates: [124.66324, 8.49862],
     description:
       'PPA Passenger Terminal serving 2GO, Trans-Asia, and Cokaliong ferries from Cebu, Manila, Iloilo, and Bohol.',
     address: 'Port Area, Brgy. Macabalan, Cagayan de Oro 9000',
@@ -340,7 +340,7 @@ export const hubs: TransitHub[] = [
     routesNote: 'Board Pier/Macabalan jeepneys or motorelas from Port Gate to Cogon, Agora, and Divisoria.',
     aliases: ['macabalan', 'pier', 'seaport', 'port of cdo', 'ppa'],
     imageUrl:
-      'https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a5/Cagayan_de_Oro_International_Port.jpg/960px-Cagayan_de_Oro_International_Port.jpg',
+      '/images/places/hub-macabalan-port.jpg',
   },
   {
     id: 'hub-laguindingan',
@@ -348,7 +348,7 @@ export const hubs: TransitHub[] = [
     shortName: 'Laguindingan Airport',
     kind: 'airport',
     area: 'Laguindingan (~46 km W)',
-    coordinates: [124.4565, 8.6122],
+    coordinates: [124.45847, 8.60841],
     description:
       'Northern Mindanao’s primary air gateway (~46 km west of downtown CDO) served by Magnum Express shuttles & Airport vans.',
     address: 'Airport Access Rd., Brgy. Moog, Laguindingan, Misamis Oriental 9019',
@@ -362,6 +362,6 @@ export const hubs: TransitHub[] = [
     routesNote: 'Take Magnum Express Shuttle (₱199) to Limketkai Center or Airport Van to Agora/Divisoria.',
     aliases: ['laguindingan', 'airport', 'cgy'],
     imageUrl:
-      'https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2e/Laguindingan_International_Airport_main_building_2.JPG/960px-Laguindingan_International_Airport_main_building_2.JPG',
+      '/images/places/hub-laguindingan.jpg',
   },
 ];

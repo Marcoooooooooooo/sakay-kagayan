@@ -4,7 +4,22 @@ export type TransitMode = 'motorela' | 'jeepney' | 'shuttle' | 'walk';
 
 export type SpotCategory = 'museum' | 'park' | 'religious' | 'historic' | 'nature';
 
-export type HubKind = 'hub' | 'mall' | 'seaport' | 'airport';
+export type HubKind = 'terminal' | 'market' | 'mall' | 'seaport' | 'airport';
+
+export type AttractionCategory = 'mountain-view' | 'resort' | 'waterpark' | 'riverfront' | 'shrine';
+
+export interface OperatingHours {
+  is24Hours?: boolean;
+  /** Default daily schedule in 24h "HH:MM" (Asia/Manila PHT) */
+  open?: string;
+  close?: string;
+  /** 0 = Sun, 1 = Mon, ..., 6 = Sat */
+  closedDays?: number[];
+  /** Optional per-day override (0..6 -> { open, close } | null if closed) */
+  overrides?: Partial<Record<number, { open: string; close: string } | null>>;
+  displayHours: string;
+  notes?: string;
+}
 
 export type MapMode = '2d' | '2.5d' | '3d-terrain';
 
@@ -32,8 +47,32 @@ export interface TransitHub {
   area: string;
   coordinates: LngLat;
   description: string;
+  address: string;
+  phone?: string;
+  website?: string;
+  hours: OperatingHours;
+  routesNote?: string;
   aliases?: string[];
   imageUrl?: string;
+}
+
+export interface CommercialAttraction {
+  id: string;
+  name: string;
+  subtitle: string;
+  category: AttractionCategory;
+  area: string;
+  coordinates: LngLat;
+  description: string;
+  address: string;
+  phone?: string;
+  website?: string;
+  hours: OperatingHours;
+  admissionNote?: string;
+  commuteNote: string;
+  highlights?: string[];
+  imageUrl?: string;
+  externalLinks?: ExternalLink[];
 }
 
 export type OriginPoint =
@@ -48,6 +87,8 @@ export type OriginPoint =
 
 export type DestinationPoint =
   | { type: 'heritage'; spot: HeritageSpot }
+  | { type: 'attraction'; attraction: CommercialAttraction }
+  | { type: 'hub'; hub: TransitHub }
   | {
       type: 'place';
       id: string;
@@ -92,6 +133,9 @@ export interface HeritageSpot {
   yearEstablished?: string;
   address?: string;
   visitingInfo?: string;
+  hours: OperatingHours;
+  phone?: string;
+  website?: string;
   historyParagraphs?: string[];
   highlights?: string[];
   timelineMilestones?: { year: string; event: string }[];

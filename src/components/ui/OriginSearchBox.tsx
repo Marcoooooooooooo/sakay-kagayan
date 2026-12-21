@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import {
   Anchor,
+  Bus,
   Check,
   Crosshair,
   Loader2,
@@ -9,6 +10,7 @@ import {
   Plane,
   Search,
   ShoppingBag,
+  Store,
   X,
 } from 'lucide-react';
 import type { HubKind, OriginPoint, TransitHub } from '../../types';
@@ -27,7 +29,8 @@ interface OriginSearchBoxProps {
 
 const KIND_FILTERS: { id: 'all' | HubKind; label: string }[] = [
   { id: 'all', label: 'All' },
-  { id: 'hub', label: 'Hubs' },
+  { id: 'terminal', label: 'Terminals' },
+  { id: 'market', label: 'Markets' },
   { id: 'mall', label: 'Malls' },
   { id: 'seaport', label: 'Seaport' },
   { id: 'airport', label: 'Airport' },
@@ -139,9 +142,11 @@ export const OriginSearchBox: React.FC<OriginSearchBoxProps> = ({
   };
 
   const renderKindIcon = (kind: HubKind) => {
-    if (kind === 'seaport') return <Anchor className="h-3.5 w-3.5 text-cyan-600" />;
-    if (kind === 'airport') return <Plane className="h-3.5 w-3.5 text-violet-600" />;
-    if (kind === 'mall') return <ShoppingBag className="h-3.5 w-3.5 text-sky-600" />;
+    if (kind === 'seaport') return <Anchor className="h-3.5 w-3.5 text-sky-700" />;
+    if (kind === 'airport') return <Plane className="h-3.5 w-3.5 text-indigo-600" />;
+    if (kind === 'mall') return <ShoppingBag className="h-3.5 w-3.5 text-blue-600" />;
+    if (kind === 'market') return <Store className="h-3.5 w-3.5 text-amber-600" />;
+    if (kind === 'terminal') return <Bus className="h-3.5 w-3.5 text-teal-700" />;
     return <MotorelaIcon className="h-3.5 w-3.5 text-amber-600" />;
   };
 
@@ -326,7 +331,9 @@ export const OriginSearchBox: React.FC<OriginSearchBoxProps> = ({
                         ? 'Airport Shuttle'
                         : hub.kind === 'mall'
                         ? 'Mall'
-                        : 'Transit Hub'}
+                        : hub.kind === 'market'
+                        ? 'Public Market'
+                        : 'Transit Terminal'}
                     </p>
                   </div>
                 </div>

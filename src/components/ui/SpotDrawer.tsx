@@ -57,7 +57,11 @@ export const SpotDrawer: React.FC<SpotDrawerProps> = ({
   const destId =
     destination?.type === 'heritage'
       ? destination.spot.id
-      : destination?.id ?? null;
+      : destination?.type === 'attraction'
+        ? destination.attraction.id
+        : destination?.type === 'hub'
+          ? destination.hub.id
+          : destination?.id ?? null;
 
   useEffect(() => {
     setActiveTab('commute');
@@ -67,12 +71,41 @@ export const SpotDrawer: React.FC<SpotDrawerProps> = ({
   if (!destination) return null;
 
   const isHeritage = destination.type === 'heritage';
-  const title = isHeritage ? destination.spot.name : destination.name;
-  const subtitle = isHeritage ? destination.spot.subtitle : destination.subtitle;
-  const categoryLabel = isHeritage ? destination.spot.category : 'CDO Place';
+  const title = isHeritage
+    ? destination.spot.name
+    : destination.type === 'attraction'
+      ? destination.attraction.name
+      : destination.type === 'hub'
+        ? destination.hub.name
+        : destination.name;
+  const subtitle = isHeritage
+    ? destination.spot.subtitle
+    : destination.type === 'attraction'
+      ? destination.attraction.subtitle
+      : destination.type === 'hub'
+        ? destination.hub.area
+        : destination.subtitle;
+  const categoryLabel = isHeritage
+    ? destination.spot.category
+    : destination.type === 'attraction'
+      ? 'Attraction'
+      : destination.type === 'hub'
+        ? destination.hub.kind
+        : 'CDO Place';
   const destCoords = isHeritage
     ? destination.spot.coordinates
-    : destination.coordinates;
+    : destination.type === 'attraction'
+      ? destination.attraction.coordinates
+      : destination.type === 'hub'
+        ? destination.hub.coordinates
+        : destination.coordinates;
+  const heroImageUrl = isHeritage
+    ? destination.spot.imageUrl
+    : destination.type === 'attraction'
+      ? destination.attraction.imageUrl
+      : destination.type === 'hub'
+        ? destination.hub.imageUrl
+        : undefined;
 
   const originShortLabel =
     origin.type === 'preset' ? origin.hub.shortName : origin.shortLabel;
@@ -98,14 +131,22 @@ export const SpotDrawer: React.FC<SpotDrawerProps> = ({
       )}
 
       {/* Header */}
-      {isHeritage ? (
+      {isHeritage || heroImageUrl ? (
         <div className="relative shrink-0">
-          <SpotThumbnail
-            imageUrl={destination.spot.imageUrl}
-            alt={title}
-            spot={destination.spot}
-            className="h-28 w-full sm:h-32"
-          />
+          {isHeritage ? (
+            <SpotThumbnail
+              imageUrl={destination.spot.imageUrl}
+              alt={title}
+              spot={destination.spot}
+              className="h-28 w-full sm:h-32"
+            />
+          ) : (
+            <img
+              src={heroImageUrl}
+              alt={title}
+              className="h-28 w-full object-cover sm:h-32"
+            />
+          )}
           <div
             aria-hidden="true"
             className="absolute inset-0 bg-gradient-to-t from-espresso/90 via-espresso/40 to-transparent"

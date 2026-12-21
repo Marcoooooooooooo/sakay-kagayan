@@ -3,6 +3,15 @@ import type { HeritageSpot } from '../types';
 export const spots: HeritageSpot[] = [
   {
     id: 'spot-city-museum',
+    hours: {
+      open: '08:00',
+      close: '17:00',
+      closedDays: [0, 6],
+      displayHours: 'Mon–Fri 8:00 AM – 5:00 PM',
+      notes: 'Closed on weekends and public holidays; free admission.',
+    },
+    phone: '(088) 857-3139',
+    website: 'https://cagayandeoro.gov.ph/',
     name: 'City Museum of CDO (Old Water Tower)',
     subtitle: '1922 Historic Reservoir & Heritage Studies Center',
     category: 'museum',
@@ -68,6 +77,12 @@ export const spots: HeritageSpot[] = [
   },
   {
     id: 'spot-gaston-park',
+    hours: {
+      is24Hours: true,
+      displayHours: 'Open 24 hours (Musical fountain 6:00 PM – 9:00 PM)',
+      notes: 'Public plaza open day and night; illuminated fountain shows at dusk.',
+    },
+    website: 'https://cagayandeoro.gov.ph/',
     name: 'Gaston Park',
     subtitle: 'Historic Civic Plaza & Riverfront Commons',
     category: 'park',
@@ -133,6 +148,14 @@ export const spots: HeritageSpot[] = [
   },
   {
     id: 'spot-cathedral',
+    hours: {
+      open: '05:30',
+      close: '19:30',
+      displayHours: 'Daily 5:30 AM – 7:30 PM',
+      notes: 'Daily Masses from 6:00 AM; evening Masses until 6:30 PM.',
+    },
+    phone: '(088) 857-1280',
+    website: 'https://www.facebook.com/StAugustineMetropolitanCathedralCDO/',
     name: 'St. Augustine Metropolitan Cathedral',
     subtitle: 'Seat of the Archdiocese of Cagayan de Oro',
     category: 'religious',
@@ -208,6 +231,15 @@ export const spots: HeritageSpot[] = [
   },
   {
     id: 'spot-museo-de-oro',
+    hours: {
+      open: '08:00',
+      close: '17:00',
+      closedDays: [0, 1],
+      displayHours: 'Tue–Sat 8:00 AM – 5:00 PM',
+      notes: 'Closed Sundays, Mondays, and Xavier University holidays.',
+    },
+    phone: '(088) 853-9800',
+    website: 'https://www.xu.edu.ph/museo-de-oro',
     name: 'Museo de Oro (Xavier University)',
     subtitle: 'Mindanao Ethnohistory & Archaeology Collection',
     category: 'museum',
@@ -278,6 +310,15 @@ export const spots: HeritageSpot[] = [
   },
   {
     id: 'spot-three-cultures',
+    hours: {
+      open: '09:00',
+      close: '17:00',
+      closedDays: [0],
+      displayHours: 'Mon–Sat 9:00 AM – 5:00 PM',
+      notes: 'Closed Sundays; guided group tours by Capitol University appointment.',
+    },
+    phone: '(088) 856-1305',
+    website: 'https://www.cu.edu.ph/',
     name: 'Museum of Three Cultures (Capitol Univ.)',
     subtitle: 'Northern Mindanao Tri-People Heritage Gallery',
     category: 'museum',
@@ -342,6 +383,13 @@ export const spots: HeritageSpot[] = [
   },
   {
     id: 'spot-macahambus',
+    hours: {
+      open: '07:00',
+      close: '17:00',
+      displayHours: 'Daily 7:00 AM – 5:00 PM',
+      notes: 'Best visited before 4:00 PM with sturdy footwear for limestone cave steps.',
+    },
+    website: 'https://cagayandeoro.gov.ph/',
     name: 'Macahambus Cave & Gorge',
     subtitle: '1900 Battle of Makahambus Hill & Limestone Gorge',
     category: 'nature',
@@ -400,6 +448,221 @@ export const spots: HeritageSpot[] = [
       {
         label: 'View Exact Location on OpenStreetMap',
         url: 'https://www.openstreetmap.org/?mlat=8.3788&mlon=124.6098#map=17/8.3788/124.6098',
+        sourceType: 'map',
+      },
+    ],
+  },
+  {
+    id: 'spot-plaza-divisoria',
+    hours: {
+      is24Hours: true,
+      displayHours: 'Open 24 hours (Night Cafe Fri–Sat 6:00 PM – 12:00 AM)',
+      notes: 'Historic civic promenade & monument park open round-the-clock.',
+    },
+    website: 'https://cagayandeoro.gov.ph/',
+    name: 'Plaza Divisoria (Golden Friendship Park)',
+    subtitle: '1901 Civic Promenade & Hero Monuments',
+    category: 'park',
+    iconKey: 'plaza',
+    coordinates: [124.6458, 8.4776],
+    yearEstablished: '1901',
+    address: 'R.N. Abejuela St. & Tirso Neri St., Poblacion, Cagayan de Oro 9000',
+    visitingInfo: 'Open 24 hours • Free public access • Night Cafe on Fri–Sat evenings',
+    heritageBlurb:
+      'Laid out in 1901 as a firebreak dividing downtown Cagayan de Oro into northern and southern districts, Plaza Divisoria evolved into the city’s premier civic promenade anchored by Kiosko Kagawasan and monuments to José Rizal, Ramon Magsaysay, and Justiniano Borja.',
+    advocacyNote:
+      'Divisoria serves as Cagayan de Oro’s flagship motorela spine, allowing car-free visitors to step directly between historic monuments, street eateries, and nearby heritage museums.',
+    historyParagraphs: [
+      'Following a devastating town fire at the turn of the twentieth century, municipal planners carved a wide east-west boulevard between Tirso Neri Street and R.N. Abejuela Street to serve as a permanent civic firebreak—giving rise to the name "Divisoria."',
+      'Over the decades, the landscaped median became Cagayan de Oro’s living room: hosting town band concerts at Kiosko Kagawasan, Independence Day parades, and the monuments of José Rizal, President Ramon Magsaysay, and Mayor Justiniano Borja.',
+      'Today, Plaza Divisoria anchors the city’s weekend Night Cafe and remains the primary downtown transfer point for four-wheeled motorelas.',
+    ],
+    highlights: [
+      'Kiosko Kagawasan bandstand at the heart of Poblacion',
+      'Monuments to Dr. José Rizal, Ramon Magsaysay, and Mayor Justiniano Borja',
+      'Historic 1901 urban firebreak turned tree-lined pedestrian promenade',
+    ],
+    timelineMilestones: [
+      { year: '1901', event: 'Established as a wide urban firebreak dividing Poblacion into north and south blocks.' },
+      { year: '1917', event: 'José Rizal monument erected at the western plaza bay.' },
+      { year: '1964', event: 'Became the main downtown staging corridor for Rafael Floirendo Sr.’s motorelas.' },
+    ],
+    sources: [
+      'Cagayan de Oro City Historical Commission',
+      'Heritage Conservation Society — Mindanao Civic Plazas',
+    ],
+    imageUrl:
+      'https://thumb.wikimedia.org/wikipedia/commons/thumb/8/87/CDO_city_proper%2C_A._Velez_Street-JR_Borja_%28Cagayan_De_Oro_City%3B_12-08-2023%29.jpg/960px-CDO_city_proper%2C_A._Velez_Street-JR_Borja_%28Cagayan_De_Oro_City%3B_12-08-2023%29.jpg',
+    externalLinks: [
+      {
+        label: 'City Government of Cagayan de Oro',
+        url: 'https://cagayandeoro.gov.ph/',
+        sourceType: 'official',
+      },
+      {
+        label: 'View Exact Location on OpenStreetMap',
+        url: 'https://www.openstreetmap.org/?mlat=8.4776&mlon=124.6458#map=17/8.4776/124.6458',
+        sourceType: 'map',
+      },
+    ],
+  },
+  {
+    id: 'spot-provincial-capitol',
+    hours: {
+      open: '08:00',
+      close: '17:00',
+      closedDays: [0, 6],
+      displayHours: 'Mon–Fri 8:00 AM – 5:00 PM (Park open daily)',
+      notes: 'Vicente de Lara Park grounds are open daily 5:00 AM – 9:00 PM; Capitol building open Mon–Fri.',
+    },
+    phone: '(088) 856-3122',
+    website: 'https://misamisoriental.gov.ph/',
+    name: 'Misamis Oriental Provincial Capitol & Vicente de Lara Park',
+    subtitle: 'Neoclassical Seat of Province & Heritage Grove',
+    category: 'historic',
+    iconKey: 'plaza',
+    coordinates: [124.64847, 8.48495],
+    yearEstablished: '1938',
+    address: 'Don Apolinar Velez St., Brgy. 27, Cagayan de Oro 9000',
+    visitingInfo: 'Capitol Mon–Fri 8 AM – 5 PM • Vicente de Lara Park open daily',
+    heritageBlurb:
+      'Constructed in the late Commonwealth era, the neoclassical Misamis Oriental Provincial Capitol presides over the century-old acacia trees of Vicente de Lara Park, preserving the monumental civic axis along Don Apolinar Velez Street.',
+    advocacyNote:
+      'Directly served by C.M. Recto trunk jeepneys and Velez motorelas, the Capitol grounds offer shaded pedestrian benches and green relief in the middle of downtown traffic.',
+    historyParagraphs: [
+      'Designed during the Philippine Commonwealth period, the Misamis Oriental Provincial Capitol features classical columns, symmetrical wings, and a stately portico facing Vicente de Lara Park.',
+      'During World War II, the capitol compound witnessed fierce urban fighting during the 1945 liberation of Cagayan de Misamis before being restored as the seat of provincial governance.',
+      'Its front lawn, Vicente de Lara Park, remains one of downtown CDO’s last mature urban tree canopies and a daily gathering spot for students, joggers, and commuters.',
+    ],
+    highlights: [
+      'Commonwealth-era neoclassical Capitol facade along Velez St.',
+      'Vicente de Lara Park’s heritage acacia & mahogany canopy',
+      'Provincial Press Freedom Monument & Press Corner',
+    ],
+    timelineMilestones: [
+      { year: '1938', event: 'Commonwealth-era neoclassical Provincial Capitol constructed.' },
+      { year: '1945', event: 'Damaged during WWII liberation and rebuilt post-war.' },
+      { year: '2000s', event: 'Vicente de Lara Park rehabilitated as a heritage civic grove.' },
+    ],
+    sources: [
+      'Provincial Government of Misamis Oriental',
+      'National Historical Commission of the Philippines (NHCP) Registry',
+    ],
+    imageUrl:
+      'https://thumb.wikimedia.org/wikipedia/commons/thumb/a/ad/CDO_Poblacion%2C_CM_Recto_Avenue-A._Velez%2C_Misamis_Oriental_Provincial_Capitol_drone_%28Cagayan_De_Oro_City%3B_03-21-2026%29.jpg/960px-CDO_Poblacion%2C_CM_Recto_Avenue-A._Velez%2C_Misamis_Oriental_Provincial_Capitol_drone_%28Cagayan_De_Oro_City%3B_03-21-2026%29.jpg',
+    externalLinks: [
+      {
+        label: 'Misamis Oriental Provincial Government',
+        url: 'https://misamisoriental.gov.ph/',
+        sourceType: 'official',
+      },
+      {
+        label: 'View Exact Location on OpenStreetMap',
+        url: 'https://www.openstreetmap.org/?mlat=8.48495&mlon=124.64847#map=17/8.48495/124.64847',
+        sourceType: 'map',
+      },
+    ],
+  },
+  {
+    id: 'spot-city-hall',
+    hours: {
+      open: '08:00',
+      close: '17:00',
+      closedDays: [0, 6],
+      displayHours: 'Mon–Fri 8:00 AM – 5:00 PM',
+      notes: 'Executive building open Mon–Fri; surrounding riverfront grounds open daily.',
+    },
+    phone: '(088) 857-2258',
+    website: 'https://cagayandeoro.gov.ph/',
+    name: 'Cagayan de Oro City Hall',
+    subtitle: 'Historic Riverfront Municipal Seat',
+    category: 'historic',
+    iconKey: 'museum',
+    coordinates: [124.64117, 8.47695],
+    yearEstablished: '1950',
+    address: 'Capistrano St. & Burgos St., Brgy. 1, Cagayan de Oro 9000',
+    visitingInfo: 'Mon–Fri 8:00 AM – 5:00 PM • Steps from Gaston Park & Ysalina Bridge',
+    heritageBlurb:
+      'Standing at the foot of Ysalina Bridge beside Gaston Park and St. Augustine Cathedral, the Cagayan de Oro City Hall anchors the historic Poblacion civic quadrangle where local governance has operated since the city’s 1950 charter.',
+    advocacyNote:
+      'Positioned right along the Divisoria–Carmen motorela loop, City Hall forms a seamless walkable triangle with Gaston Park, the Cathedral, and Rio de Oro Boulevard.',
+    historyParagraphs: [
+      'Cagayan de Oro was elevated to a chartered city on June 15, 1950 under Republic Act No. 521, signed by President Elpidio Quirino.',
+      'The City Hall complex along Capistrano and Burgos Streets anchors the historic Poblacion civic core overlooking the Cagayan de Oro River.',
+      'Its front steps host annual Higalaay Festival civic ceremonies, flag raisings, and heritage walking tours.',
+    ],
+    highlights: [
+      'Historic riverfront seat of CDO’s 1950 City Charter',
+      'Direct pedestrian link to Gaston Park, Cathedral & Rio de Oro Blvd.',
+      'Gateway to Ysalina Bridge crossing toward Carmen',
+    ],
+    timelineMilestones: [
+      { year: '1950', event: 'Cagayan de Oro chartered as a city via Republic Act No. 521.' },
+      { year: '1965', event: 'City Hall quadrangle linked with Poblacion’s first motorela routes.' },
+    ],
+    sources: [
+      'City Government of Cagayan de Oro — City Charter Archives',
+      'Republic Act No. 521 (Charter of the City of Cagayan de Oro)',
+    ],
+    imageUrl:
+      'https://thumb.wikimedia.org/wikipedia/commons/thumb/d/de/Gaston_Park_fountain_sunset_%28Capistrano%2C_Cagayan_De_Oro_City%3B_12-06-2023%29.jpg/960px-Gaston_Park_fountain_sunset_%28Capistrano%2C_Cagayan_De_Oro_City%3B_12-06-2023%29.jpg',
+    externalLinks: [
+      {
+        label: 'City Government of Cagayan de Oro',
+        url: 'https://cagayandeoro.gov.ph/',
+        sourceType: 'official',
+      },
+      {
+        label: 'View Exact Location on OpenStreetMap',
+        url: 'https://www.openstreetmap.org/?mlat=8.47695&mlon=124.64117#map=17/8.47695/124.64117',
+        sourceType: 'map',
+      },
+    ],
+  },
+  {
+    id: 'spot-macarthur-marker',
+    hours: {
+      is24Hours: true,
+      displayHours: 'Open 24 hours (Public shoreline marker)',
+      notes: 'Open coastal monument near Macabalan Port gate; daytime visits recommended.',
+    },
+    website: 'https://cagayandeoro.gov.ph/',
+    name: 'General MacArthur Memorial Marker',
+    subtitle: '1942 WWII Coastal Departure Landmark',
+    category: 'historic',
+    iconKey: 'plaza',
+    coordinates: [124.6622, 8.49982],
+    yearEstablished: '1942',
+    address: 'Macabalan Port Road, Brgy. Macabalan, Cagayan de Oro 9000',
+    visitingInfo: 'Open daily • Free public access beside Macabalan Seaport',
+    heritageBlurb:
+      'Set along the Macabalan shoreline, this WWII memorial marks the historic Cagayan de Oro coastal landing and transfer point where Gen. Douglas MacArthur and family arrived by PT-41 in March 1942 en route to Del Monte Airfield.',
+    advocacyNote:
+      'Located steps from Macabalan Seaport, ferry arrivals can visit this WWII landmark immediately before boarding a motorela or Pier jeepney into downtown.',
+    historyParagraphs: [
+      'On March 13, 1942, after a perilous voyage from Corregidor aboard PT-41 commanded by Lt. John D. Bulkeley, General Douglas MacArthur, Manuel L. Quezon’s party, and senior officers landed at Macabalan Wharf in Cagayan de Misamis.',
+      'From Macabalan, the convoy traveled south up the Sayre Highway to Del Monte Airfield in Bukidnon, where B-17 bombers evacuated them to Australia—setting the stage for MacArthur’s famous "I shall return" pledge.',
+      'Today, the coastal memorial plaque preserves Macabalan’s pivotal place in Pacific War history.',
+    ],
+    highlights: [
+      'Commemorates the March 13, 1942 PT-41 landing at Macabalan',
+      'Directly adjacent to Cagayan de Oro International Seaport',
+      'Key stop on Mindanao WWII Heritage Trail',
+    ],
+    timelineMilestones: [
+      { year: '1942', event: 'Gen. Douglas MacArthur and PT-41 crew landed at Macabalan Wharf on March 13.' },
+      { year: '1970s', event: 'Memorial marker erected along Macabalan Port approach.' },
+    ],
+    sources: [
+      'National Historical Commission of the Philippines (NHCP)',
+      'MacArthur Memorial Archives — Mindanao Evacuation Records',
+    ],
+    imageUrl:
+      'https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a5/Cagayan_de_Oro_International_Port.jpg/960px-Cagayan_de_Oro_International_Port.jpg',
+    externalLinks: [
+      {
+        label: 'View Exact Location on OpenStreetMap',
+        url: 'https://www.openstreetmap.org/?mlat=8.49982&mlon=124.66220#map=17/8.49982/124.66220',
         sourceType: 'map',
       },
     ],

@@ -1,16 +1,18 @@
 import React from 'react';
-import { ArrowRight, Clock, MapPin, Route, Wallet, X } from 'lucide-react';
+import { ArrowRight, Clock, Navigation, Route, Ticket, X } from 'lucide-react';
 import type {
+  CommercialAttraction,
   CommuteRoute,
   FareProfile,
   HeritageSpot,
   TransitHub,
 } from '../../types';
-import { SpotThumbnail } from '../ui/SpotThumbnail';
+import { evaluateOpenStatus } from '../../utils/openHours';
 
 interface CommutePopupProps {
-  kind: 'spot' | 'hub';
+  kind: 'spot' | 'attraction' | 'hub';
   spot?: HeritageSpot;
+  attraction?: CommercialAttraction;
   hub?: TransitHub;
   route?: CommuteRoute | null;
   fareProfile: FareProfile;
@@ -23,6 +25,7 @@ interface CommutePopupProps {
 export const CommutePopup: React.FC<CommutePopupProps> = ({
   kind,
   spot,
+  attraction,
   hub,
   route,
   fareProfile,
@@ -31,115 +34,165 @@ export const CommutePopup: React.FC<CommutePopupProps> = ({
   onAction,
   onClose,
 }) => {
-  const title = kind === 'spot' ? spot?.name : hub?.name;
+  const title =
+    kind === 'spot'
+      ? spot?.name ?? ''
+      : kind === 'attraction'
+        ? attraction?.name ?? ''
+        : hub?.name ?? '';
   const subtitle =
     kind === 'spot'
-      ? spot?.subtitle
-      : hub
-      ? `${hub.area} • ${
-          hub.kind === 'seaport'
-            ? 'Seaport'
-            : hub.kind === 'airport'
-            ? 'Airport'
-            : hub.kind === 'mall'
-            ? 'Mall'
-            : 'Transit Hub'
-        }`
-      : '';
+      ? spot?.subtitle ?? ''
+      : kind === 'attraction'
+        ? attraction?.subtitle ?? ''
+        : hub
+          ? `${hub.area} · ${hub.kind.toUpperCase()}`
+          : '';
+  const imageUrl =
+    kind === 'spot'
+      ? spot?.imageUrl
+      : kind === 'attraction'
+        ? attraction?.imageUrl
+        : hub?.imageUrl;
+  const tag =
+    kind === 'spot'
+      ? spot?.category ?? 'HERITAGE'
+      : kind === 'attraction'
+        ? 'ATTRACTION'
+        : hub?.kind ?? 'HUB';
+  const hours =
+    kind === 'spot'
+      ? spot?.hours
+      : kind === 'attraction'
+        ? attraction?.hours
+        : hub?.hours;
+  const openStatus = hours ? evaluateOpenStatus(hours) : null;
 
   return (
     <div
-      className="pointer-events-auto w-72 overflow-hidden border border-[#1C1917]/25 bg-[#F5F0E6] text-left text-[#1C1917] shadow-2xl sm:w-80"
       onClick={(e) => e.stopPropagation()}
-      role="dialog"
-      aria-label={`${title ?? 'Location'} preview`}
+      className="w-72 overflow-hidden rounded-xl border border-[#D8CEBE] bg-[#F5F0E6] shadow-2xl sm:w-80"
     >
-      {/* Photo + Close */}
-      <div className="relative border-b border-[#1C1917]/15">
-        <SpotThumbnail
-          imageUrl={kind === 'spot' ? spot?.imageUrl : hub?.imageUrl}
-          alt={title ?? 'Cagayan de Oro landmark'}
-          spot={spot}
-          hub={hub}
-          className="h-32 w-full rounded-none"
-        />
-        <button
-          type="button"
-          onClick={onClose}
-          aria-label="Close popup"
-          className="absolute right-2.5 top-2.5 flex h-7 w-7 items-center justify-center bg-[#1C1917]/85 text-[#F5F0E6] backdrop-blur-sm transition-colors hover:bg-[#1C1917]"
-        >
-          <X className="h-4 w-4" />
-        </button>
-        <span className="absolute bottom-2.5 left-2.5 bg-[#1C1917]/90 px-2.5 py-0.5 font-mono text-xs font-medium uppercase tracking-[0.14em] text-[#E7C68E] backdrop-blur-sm">
-          {kind === 'spot' ? spot?.category : hub?.kind}
-        </span>
-      </div>
-
-      {/* Info + Metrics */}
-      <div className="p-4">
-        <h3 className="font-display text-2xl font-medium leading-tight text-[#1C1917]">
-          {title}
-        </h3>
-        <p className="mt-0.5 font-display text-base italic leading-snug text-[#1C1917]/75">
-          {subtitle}
-        </p>
-
-        {kind === 'spot' && route ? (
-          <div className="mt-3 space-y-2 border-t border-[#1C1917]/15 pt-3">
-            <p className="text-xs text-[#1C1917]/70">
-              From{' '}
-              <span className="font-semibold text-[#1C1917]">
-                {originLabel}
+      {imageUrl && (
+        <div className="relative h-28 w-full overflow-hidden bg-[#1C1917]">
+          <img
+            src={imageUrl}
+            alt={title}
+            className="h-full w-full object-cover"
+            loading="lazy"
+          />
+          <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#1C1917]/80 via-transparent to-transparent" />
+          <div className="absolute left-3 top-2.5 flex items-center gap-1.5">
+            <span className="rounded bg-[#1C1917]/85 px-2 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-[#E6B84C] backdrop-blur-sm">
+              {tag}
+            </span>
+            {openStatus && (
+              <span
+                className={`rounded px-2 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wider backdrop-blur-sm ${
+                  openStatus.isOpen
+                    ? 'bg-emerald-950/85 text-emerald-300'
+                    : 'bg-rose-950/85 text-rose-200'
+                }`}
+              >
+                {openStatus.isOpen ? 'Open' : 'Closed'}
               </span>
-            </p>
-            <div className="grid grid-cols-3 border border-[#1C1917]/15 bg-white text-center text-xs font-semibold text-[#1C1917]">
-              <span className="flex items-center justify-center gap-1 py-1.5">
-                <Wallet className="h-3.5 w-3.5 text-[#9A6B2F]" />
-                {route.totalFareRangePhp}
-                {fareProfile === 'discounted' && ' (−20%)'}
-              </span>
-              <span className="flex items-center justify-center gap-1 border-x border-[#1C1917]/15 py-1.5">
-                <Clock className="h-3.5 w-3.5 text-[#0284C7]" />
-                {route.totalDurationMin} min
-              </span>
-              <span className="flex items-center justify-center gap-1 py-1.5">
-                <Route className="h-3.5 w-3.5 text-[#1C1917]/65" />
-                {route.distanceKm !== undefined ? `${route.distanceKm} km` : '—'}
-              </span>
-            </div>
+            )}
           </div>
-        ) : (
-          hub && (
-            <p className="mt-2.5 line-clamp-2 border-t border-[#1C1917]/15 pt-2.5 text-xs leading-relaxed text-[#1C1917]/80">
-              {hub.description}
-            </p>
-          )
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Close preview"
+            className="absolute right-2.5 top-2.5 flex h-7 w-7 items-center justify-center rounded-full bg-[#1C1917]/80 text-[#F5F0E6] transition-colors hover:bg-[#1C1917]"
+          >
+            <X className="h-3.5 w-3.5" />
+          </button>
+        </div>
+      )}
+
+      <div className="p-3.5">
+        <div className="flex items-start justify-between gap-2">
+          <div>
+            <h4 className="font-display text-lg font-semibold leading-tight text-[#1C1917]">
+              {title}
+            </h4>
+            <p className="mt-0.5 text-xs italic text-[#5C544B]">{subtitle}</p>
+          </div>
+          {!imageUrl && (
+            <button
+              type="button"
+              onClick={onClose}
+              aria-label="Close preview"
+              className="rounded-lg p-1 text-[#5C544B] hover:bg-[#EFE8DA]"
+            >
+              <X className="h-3.5 w-3.5" />
+            </button>
+          )}
+        </div>
+
+        {openStatus && (
+          <p className="mt-2 font-mono text-[11px] font-medium text-[#5C544B]">
+            <span
+              className={
+                openStatus.isOpen
+                  ? 'font-semibold text-emerald-700'
+                  : 'font-semibold text-rose-700'
+              }
+            >
+              {openStatus.statusLabel}
+            </span>{' '}
+            · {openStatus.detailText}
+          </p>
         )}
 
-        {/* Action CTA */}
-        <button
-          type="button"
-          onClick={onAction}
-          className="mt-3.5 flex w-full items-center justify-center gap-2 bg-[#1C1917] px-4 py-2.5 font-mono text-xs font-semibold uppercase tracking-[0.14em] text-[#F5F0E6] transition-colors hover:bg-[#9A6B2F]"
-        >
-          {kind === 'spot' ? (
-            <>
-              <span>Inspect &amp; Route</span>
-              <ArrowRight className="h-3.5 w-3.5 text-[#E7C68E]" />
-            </>
-          ) : isCurrentOrigin ? (
-            <>
-              <MapPin className="h-3.5 w-3.5 text-[#E7C68E]" />
-              <span>Active Starting Point</span>
-            </>
-          ) : (
-            <>
-              <MapPin className="h-3.5 w-3.5 text-[#E7C68E]" />
-              <span>Inspect Place</span>
-            </>
-          )}
-        </button>
+        {route ? (
+          <div className="mt-2.5 space-y-2 border-t border-[#D8CEBE] pt-2.5">
+            <p className="text-xs font-medium text-[#5C544B]">
+              From <span className="font-semibold text-[#1C1917]">{originLabel}</span>
+            </p>
+            <div className="flex flex-wrap items-center gap-1.5 font-mono text-xs">
+              <span className="inline-flex items-center gap-1 rounded border border-[#D8CEBE] bg-[#EFE8DA] px-2 py-0.5 font-semibold text-[#7A501C]">
+                <Ticket className="h-3 w-3" />
+                {route.totalFareRangePhp}
+                {fareProfile === 'discounted' ? ' (-20%)' : ''}
+              </span>
+              <span className="inline-flex items-center gap-1 rounded border border-[#D8CEBE] bg-[#EFE8DA] px-2 py-0.5 font-semibold text-emerald-800">
+                <Clock className="h-3 w-3" />
+                {route.totalDurationMin} min
+              </span>
+              {route.distanceKm !== undefined && (
+                <span className="inline-flex items-center gap-1 rounded border border-[#D8CEBE] bg-[#EFE8DA] px-2 py-0.5 font-semibold text-[#5C544B]">
+                  <Route className="h-3 w-3" />
+                  {route.distanceKm} km
+                </span>
+              )}
+            </div>
+
+            <button
+              type="button"
+              onClick={onAction}
+              className="mt-1 flex w-full items-center justify-center gap-1.5 rounded-lg bg-[#1C1917] px-3 py-2 font-mono text-xs font-semibold uppercase tracking-wider text-[#F5F0E6] transition-colors hover:bg-[#312B27]"
+            >
+              View Route &amp; Dossier
+              <ArrowRight className="h-3.5 w-3.5 text-[#E6B84C]" />
+            </button>
+          </div>
+        ) : (
+          <div className="mt-2.5 space-y-2 border-t border-[#D8CEBE] pt-2.5">
+            {hub && (
+              <p className="text-xs leading-relaxed text-[#5C544B] line-clamp-2">
+                {hub.description}
+              </p>
+            )}
+            <button
+              type="button"
+              onClick={onAction}
+              className="flex w-full items-center justify-center gap-1.5 rounded-lg bg-[#1C1917] px-3 py-2 font-mono text-xs font-semibold uppercase tracking-wider text-[#F5F0E6] transition-colors hover:bg-[#312B27]"
+            >
+              <Navigation className="h-3.5 w-3.5 text-[#E6B84C]" />
+              {isCurrentOrigin ? 'Inspect Active Origin' : 'Inspect & Route Here'}
+            </button>
+          </div>
+        )}
       </div>
     </div>
   );

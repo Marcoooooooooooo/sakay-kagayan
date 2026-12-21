@@ -12,6 +12,7 @@ import type {
   OriginPoint,
   TransitHub,
 } from './types';
+import { attractions } from './data/attractions';
 import { cityConfig } from './data/cityConfig';
 import { hubs } from './data/hubs';
 import { spots } from './data/spots';
@@ -118,10 +119,6 @@ export function App() {
       setSnappedPaths({});
       return;
     }
-    if (destination.type === 'heritage' && origin.type !== 'custom') {
-      setSnappedPaths({});
-      return;
-    }
     const controller = new AbortController();
     snapDestinationRouteToRoad(origin, destination, controller.signal).then(
       (res) => {
@@ -146,14 +143,16 @@ export function App() {
   const handleSelectPresetHubById = useCallback((hubId: string) => {
     const found = hubs.find((h) => h.id === hubId);
     if (!found) return;
-    setDestination({
-      type: 'place',
-      id: `hubdest-${found.id}`,
-      name: found.name,
-      shortName: found.shortName,
-      subtitle: `${found.area} • ${found.kind}`,
-      coordinates: found.coordinates,
-    });
+    setDestination({ type: 'hub', hub: found });
+    setPanelMode('place');
+    setIsSidebarCollapsed(false);
+    setIsPickingOrigin(false);
+  }, []);
+
+  const handleSelectAttractionById = useCallback((attractionId: string) => {
+    const found = attractions.find((a) => a.id === attractionId);
+    if (!found) return;
+    setDestination({ type: 'attraction', attraction: found });
     setPanelMode('place');
     setIsSidebarCollapsed(false);
     setIsPickingOrigin(false);
@@ -243,6 +242,19 @@ export function App() {
             : prevDest.spot.name,
         coordinates: prevDest.spot.coordinates,
       });
+    } else if (prevDest.type === 'attraction') {
+      setOrigin({
+        type: 'custom',
+        id: `swap-${prevDest.attraction.id}`,
+        label: prevDest.attraction.name,
+        shortLabel:
+          prevDest.attraction.name.length > 22
+            ? `${prevDest.attraction.name.slice(0, 20)}…`
+            : prevDest.attraction.name,
+        coordinates: prevDest.attraction.coordinates,
+      });
+    } else if (prevDest.type === 'hub') {
+      setOrigin({ type: 'preset', hub: prevDest.hub });
     } else {
       setOrigin({
         type: 'custom',
@@ -254,14 +266,7 @@ export function App() {
     }
 
     if (prevOrigin.type === 'preset') {
-      setDestination({
-        type: 'place',
-        id: `dest-${prevOrigin.hub.id}`,
-        name: prevOrigin.hub.name,
-        shortName: prevOrigin.hub.shortName,
-        subtitle: prevOrigin.hub.area,
-        coordinates: prevOrigin.hub.coordinates,
-      });
+      setDestination({ type: 'hub', hub: prevOrigin.hub });
     } else {
       setDestination({
         type: 'place',
@@ -343,6 +348,7 @@ export function App() {
         cityConfig={cityConfig}
         hubs={hubs}
         spots={spots}
+        attractions={attractions}
         origin={origin}
         destination={destination}
         activeRoute={mapActiveRoute}
@@ -351,6 +357,7 @@ export function App() {
         onCancelPickOrigin={handleCancelPickOrigin}
         onPickCustomOrigin={handlePickCustomOrigin}
         onSelectSpot={handleSelectSpotById}
+        onSelectAttraction={handleSelectAttractionById}
         onSelectHub={handleSelectPresetHubById}
         onChangeMapMode={handleChangeMapMode}
         onToggleTraffic={handleToggleTraffic}
@@ -415,6 +422,7 @@ export function App() {
             {mobileSearchTab === 'to' ? (
               <DestinationSearchBox
                 spots={spots}
+                attractions={attractions}
                 hubs={hubs}
                 onSelectDestination={setDestination}
                 onCloseAfterSelect={() => setIsMobileSearchOpen(false)}
@@ -468,6 +476,7 @@ export function App() {
         onOpenSettings={handleOpenSettings}
         onOpenCredits={() => setIsCreditsOpen(true)}
         spots={spots}
+        attractions={attractions}
         hubs={hubs}
         origin={origin}
         destination={destination}

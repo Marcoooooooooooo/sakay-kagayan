@@ -4,36 +4,44 @@ import {
   Anchor,
   ArrowLeft,
   ArrowLeftRight,
+  Bus,
   ChevronLeft,
   ChevronRight,
   Clock,
+  Compass,
   Crosshair,
   ExternalLink,
+  Globe,
   Info,
   Loader2,
   LocateFixed,
   MapPin,
   Megaphone,
   Navigation,
+  Phone,
   Plane,
   Route as RouteIcon,
   Search,
   Settings2,
   ShoppingBag,
   Sparkles,
+  Store,
   Wallet,
   X,
 } from 'lucide-react';
 import type {
+  CommercialAttraction,
   CommuteRoute,
   DestinationPoint,
   FareProfile,
   HeritageSpot,
   HubKind,
+  OperatingHours,
   OriginPoint,
   TransitHub,
 } from '../../types';
 import { type GeocodedPlace, searchCdoPlaces } from '../../utils/geocoder';
+import { evaluateOpenStatus } from '../../utils/openHours';
 import { resolveAnyToAnyRoute } from '../../utils/routeEngine';
 import { MotorelaIcon } from '../icons/CustomIcons';
 import { RouteStepList } from './RouteStepList';
@@ -51,6 +59,7 @@ interface MapSidebarProps {
   onOpenSettings: () => void;
   onOpenCredits: () => void;
   spots: HeritageSpot[];
+  attractions: CommercialAttraction[];
   hubs: TransitHub[];
   origin: OriginPoint;
   destination: DestinationPoint | null;
@@ -74,10 +83,32 @@ const SOURCE_BADGE_LABEL: Record<string, string> = {
 };
 
 function renderHubIcon(kind: HubKind) {
-  if (kind === 'seaport') return <Anchor className="h-3.5 w-3.5 text-[#9A6B2F]" />;
-  if (kind === 'airport') return <Plane className="h-3.5 w-3.5 text-[#9A6B2F]" />;
-  if (kind === 'mall') return <ShoppingBag className="h-3.5 w-3.5 text-[#9A6B2F]" />;
+  if (kind === 'seaport') return <Anchor className="h-3.5 w-3.5 text-sky-700" />;
+  if (kind === 'airport') return <Plane className="h-3.5 w-3.5 text-indigo-600" />;
+  if (kind === 'mall') return <ShoppingBag className="h-3.5 w-3.5 text-blue-600" />;
+  if (kind === 'market') return <Store className="h-3.5 w-3.5 text-amber-600" />;
+  if (kind === 'terminal') return <Bus className="h-3.5 w-3.5 text-teal-700" />;
   return <MotorelaIcon className="h-3.5 w-3.5 text-[#9A6B2F]" />;
+}
+
+function OpenStatusPill({ hours, compact = false }: { hours: OperatingHours; compact?: boolean }) {
+  const status = evaluateOpenStatus(hours);
+  return (
+    <span
+      className={`inline-flex items-center gap-1 rounded px-1.5 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wider ${
+        status.isOpen
+          ? 'bg-emerald-100/90 text-emerald-800'
+          : 'bg-rose-100/90 text-rose-800'
+      }`}
+    >
+      <span
+        className={`h-1.5 w-1.5 rounded-full ${
+          status.isOpen ? 'bg-emerald-600' : 'bg-rose-600'
+        }`}
+      />
+      {compact ? (status.badgeTone === 'always' ? '24h' : status.isOpen ? 'Open' : 'Closed') : status.statusLabel}
+    </span>
+  );
 }
 
 export const MapSidebar: React.FC<MapSidebarProps> = ({
@@ -90,6 +121,7 @@ export const MapSidebar: React.FC<MapSidebarProps> = ({
   onOpenSettings,
   onOpenCredits,
   spots,
+  attractions,
   hubs,
   origin,
   destination,
@@ -107,7 +139,7 @@ export const MapSidebar: React.FC<MapSidebarProps> = ({
   // Explore / Place search box state
   const [exploreQuery, setExploreQuery] = useState('');
   const [exploreCategory, setExploreCategory] = useState<
-    'heritage' | 'hubs' | 'ports'
+    'heritage' | 'attractions' | 'commercial' | 'transit'
   >('heritage');
   const [placeTab, setPlaceTab] = useState<'overview' | 'heritage'>('overview');
 
@@ -124,7 +156,11 @@ export const MapSidebar: React.FC<MapSidebarProps> = ({
   const destId =
     destination?.type === 'heritage'
       ? destination.spot.id
-      : destination?.id ?? null;
+      : destination?.type === 'attraction'
+        ? destination.attraction.id
+        : destination?.type === 'hub'
+          ? destination.hub.id
+          : destination?.id ?? null;
 
   useEffect(() => {
     setPlaceTab('overview');
@@ -163,6 +199,14 @@ export const MapSidebar: React.FC<MapSidebarProps> = ({
     );
   }, [activeQuery, spots]);
 
+  const matchingAttractions = useMemo(() => {
+    const q = activeQuery.trim().toLowerCase();
+    if (!q) return [];
+    return attractions.filter((a) =>
+      `${a.name} ${a.subtitle} ${a.area} ${a.category}`.toLowerCase().includes(q)
+    );
+  }, [activeQuery, attractions]);
+
   const matchingHubs = useMemo(() => {
     const q = activeQuery.trim().toLowerCase();
     if (!q) return [];
@@ -183,7 +227,11 @@ export const MapSidebar: React.FC<MapSidebarProps> = ({
   const destLabel = destination
     ? destination.type === 'heritage'
       ? destination.spot.name
-      : destination.name
+      : destination.type === 'attraction'
+        ? destination.attraction.name
+        : destination.type === 'hub'
+          ? destination.hub.name
+          : destination.name
     : '';
 
   const handleUseMyLocation = () => {
@@ -223,6 +271,7 @@ export const MapSidebar: React.FC<MapSidebarProps> = ({
   const handleSelectDirectionsEntry = (
     entry:
       | { kind: 'spot'; spot: HeritageSpot }
+      | { kind: 'attraction'; attraction: CommercialAttraction }
       | { kind: 'hub'; hub: TransitHub }
       | { kind: 'place'; place: GeocodedPlace }
   ) => {
@@ -240,6 +289,17 @@ export const MapSidebar: React.FC<MapSidebarProps> = ({
               : entry.spot.name,
           coordinates: entry.spot.coordinates,
         });
+      } else if (entry.kind === 'attraction') {
+        onUseCustomOrigin({
+          type: 'custom',
+          id: `from-${entry.attraction.id}`,
+          label: entry.attraction.name,
+          shortLabel:
+            entry.attraction.name.length > 24
+              ? `${entry.attraction.name.slice(0, 22)}…`
+              : entry.attraction.name,
+          coordinates: entry.attraction.coordinates,
+        });
       } else {
         onUseCustomOrigin({
           type: 'custom',
@@ -252,18 +312,13 @@ export const MapSidebar: React.FC<MapSidebarProps> = ({
     } else {
       if (entry.kind === 'spot') {
         onSelectDestination({ type: 'heritage', spot: entry.spot }, 'directions');
-      } else if (entry.kind === 'hub') {
+      } else if (entry.kind === 'attraction') {
         onSelectDestination(
-          {
-            type: 'place',
-            id: `dest-${entry.hub.id}`,
-            name: entry.hub.name,
-            shortName: entry.hub.shortName,
-            subtitle: entry.hub.area,
-            coordinates: entry.hub.coordinates,
-          },
+          { type: 'attraction', attraction: entry.attraction },
           'directions'
         );
+      } else if (entry.kind === 'hub') {
+        onSelectDestination({ type: 'hub', hub: entry.hub }, 'directions');
       } else {
         onSelectDestination(
           {
@@ -295,6 +350,19 @@ export const MapSidebar: React.FC<MapSidebarProps> = ({
             : destination.spot.name,
         coordinates: destination.spot.coordinates,
       });
+    } else if (destination.type === 'attraction') {
+      onUseCustomOrigin({
+        type: 'custom',
+        id: `from-${destination.attraction.id}`,
+        label: destination.attraction.name,
+        shortLabel:
+          destination.attraction.name.length > 24
+            ? `${destination.attraction.name.slice(0, 22)}…`
+            : destination.attraction.name,
+        coordinates: destination.attraction.coordinates,
+      });
+    } else if (destination.type === 'hub') {
+      onSelectPresetHubAsOrigin(destination.hub);
     } else {
       onUseCustomOrigin({
         type: 'custom',
@@ -315,10 +383,13 @@ export const MapSidebar: React.FC<MapSidebarProps> = ({
   }, [destination, fareProfile, origin, panelMode]);
 
   const displayedHubs = useMemo(() => {
-    if (exploreCategory === 'ports') {
-      return hubs.filter((h) => h.kind === 'seaport' || h.kind === 'airport');
+    if (exploreCategory === 'transit') {
+      return hubs.filter(
+        (h) =>
+          h.kind === 'terminal' || h.kind === 'seaport' || h.kind === 'airport'
+      );
     }
-    return hubs.filter((h) => h.kind === 'hub' || h.kind === 'mall');
+    return hubs.filter((h) => h.kind === 'mall' || h.kind === 'market');
   }, [exploreCategory, hubs]);
 
   return (
@@ -441,18 +512,38 @@ export const MapSidebar: React.FC<MapSidebarProps> = ({
                   </button>
                 ))}
 
+                {matchingAttractions.map((attraction) => (
+                  <button
+                    key={attraction.id}
+                    type="button"
+                    onClick={() =>
+                      handleSelectExplorePlace({
+                        type: 'attraction',
+                        attraction,
+                      })
+                    }
+                    className="flex w-full items-center gap-3 px-4 py-3 text-left transition-colors hover:bg-[#EFE8DA]/70"
+                  >
+                    <Compass className="h-4 w-4 shrink-0 text-[#BE123C]" />
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate text-xs font-semibold text-[#1C1917]">
+                        {attraction.name}
+                      </p>
+                      <p className="truncate text-[11px] text-[#1C1917]/65">
+                        Commercial Attraction • {attraction.subtitle}
+                      </p>
+                    </div>
+                  </button>
+                ))}
+
                 {matchingHubs.map((hub) => (
                   <button
                     key={hub.id}
                     type="button"
                     onClick={() =>
                       handleSelectExplorePlace({
-                        type: 'place',
-                        id: `hubdest-${hub.id}`,
-                        name: hub.name,
-                        shortName: hub.shortName,
-                        subtitle: `${hub.area} • ${hub.kind}`,
-                        coordinates: hub.coordinates,
+                        type: 'hub',
+                        hub,
                       })
                     }
                     className="flex w-full items-center gap-3 px-4 py-3 text-left transition-colors hover:bg-[#EFE8DA]/70"
@@ -508,6 +599,7 @@ export const MapSidebar: React.FC<MapSidebarProps> = ({
 
                 {!isSearching &&
                   matchingSpots.length === 0 &&
+                  matchingAttractions.length === 0 &&
                   matchingHubs.length === 0 &&
                   livePlaces.length === 0 && (
                     <p className="px-4 py-8 text-center text-xs text-[#1C1917]/60">
@@ -519,12 +611,13 @@ export const MapSidebar: React.FC<MapSidebarProps> = ({
             ) : (
               <>
                 {/* Category Tabs */}
-                <div className="grid grid-cols-3 border-b border-[#1C1917]/15 bg-[#F5F0E6] font-mono text-xs uppercase tracking-[0.1em]">
+                <div className="grid grid-cols-4 border-b border-[#1C1917]/15 bg-[#F5F0E6] font-mono text-[10px] uppercase tracking-[0.06em]">
                   {(
                     [
-                      { id: 'heritage', label: 'Heritage (6)' },
-                      { id: 'hubs', label: 'Hubs & Malls' },
-                      { id: 'ports', label: 'Ports & Air' },
+                      { id: 'heritage', label: `Heritage (${spots.length})` },
+                      { id: 'attractions', label: `Spots (${attractions.length})` },
+                      { id: 'commercial', label: 'Malls & Mkt' },
+                      { id: 'transit', label: 'Hubs & Ports' },
                     ] as const
                   ).map((tab) => {
                     const active = exploreCategory === tab.id;
@@ -533,7 +626,7 @@ export const MapSidebar: React.FC<MapSidebarProps> = ({
                         key={tab.id}
                         type="button"
                         onClick={() => setExploreCategory(tab.id)}
-                        className={`border-b-2 py-2.5 text-center transition-colors ${
+                        className={`border-b-2 px-1 py-2.5 text-center transition-colors ${
                           active
                             ? 'border-[#9A6B2F] font-semibold text-[#1C1917]'
                             : 'border-transparent text-[#1C1917]/55 hover:text-[#1C1917]'
@@ -563,9 +656,12 @@ export const MapSidebar: React.FC<MapSidebarProps> = ({
                             className="h-16 w-20 shrink-0 rounded-none border border-[#1C1917]/15"
                           />
                           <div className="min-w-0 flex-1">
-                            <p className="font-mono text-xs uppercase tracking-[0.12em] text-[#7A501C]">
-                              FIG. 0{idx + 1} • {spot.category}
-                            </p>
+                            <div className="flex items-center justify-between gap-1.5">
+                              <p className="font-mono text-[11px] uppercase tracking-[0.1em] text-[#7A501C]">
+                                FIG. {String(idx + 1).padStart(2, '0')} • {spot.category}
+                              </p>
+                              <OpenStatusPill hours={spot.hours} compact />
+                            </div>
                             <p className="mt-0.5 truncate font-display text-lg font-medium leading-snug text-[#1C1917] group-hover:text-[#9A6B2F]">
                               {spot.name}
                             </p>
@@ -575,47 +671,87 @@ export const MapSidebar: React.FC<MapSidebarProps> = ({
                           </div>
                         </button>
                       ))
-                    : displayedHubs.map((hub) => (
-                        <button
-                          key={hub.id}
-                          type="button"
-                          onClick={() =>
-                            handleSelectExplorePlace({
-                              type: 'place',
-                              id: `hubdest-${hub.id}`,
-                              name: hub.name,
-                              shortName: hub.shortName,
-                              subtitle: `${hub.area} • ${hub.kind}`,
-                              coordinates: hub.coordinates,
-                            })
-                          }
-                          className="group flex w-full items-start gap-3.5 px-4 py-3.5 text-left transition-colors hover:bg-[#EFE8DA]/65"
-                        >
-                          {hub.imageUrl ? (
-                            <img
-                              src={hub.imageUrl}
-                              alt={hub.shortName}
-                              loading="lazy"
-                              className="h-14 w-16 shrink-0 border border-[#1C1917]/15 object-cover"
-                            />
-                          ) : (
-                            <div className="flex h-14 w-16 shrink-0 items-center justify-center border border-[#1C1917]/15 bg-[#EFE8DA]">
-                              {renderHubIcon(hub.kind)}
+                    : exploreCategory === 'attractions'
+                      ? attractions.map((attraction) => (
+                          <button
+                            key={attraction.id}
+                            type="button"
+                            onClick={() =>
+                              handleSelectExplorePlace({
+                                type: 'attraction',
+                                attraction,
+                              })
+                            }
+                            className="group flex w-full items-start gap-3.5 px-4 py-3.5 text-left transition-colors hover:bg-[#EFE8DA]/65"
+                          >
+                            {attraction.imageUrl ? (
+                              <img
+                                src={attraction.imageUrl}
+                                alt={attraction.name}
+                                loading="lazy"
+                                className="h-16 w-20 shrink-0 border border-[#1C1917]/15 object-cover"
+                              />
+                            ) : (
+                              <div className="flex h-16 w-20 shrink-0 items-center justify-center border border-[#1C1917]/15 bg-rose-50">
+                                <Compass className="h-5 w-5 text-[#BE123C]" />
+                              </div>
+                            )}
+                            <div className="min-w-0 flex-1">
+                              <div className="flex items-center justify-between gap-1.5">
+                                <p className="font-mono text-[11px] uppercase tracking-[0.1em] text-[#BE123C]">
+                                  {attraction.area}
+                                </p>
+                                <OpenStatusPill hours={attraction.hours} compact />
+                              </div>
+                              <p className="mt-0.5 truncate font-display text-lg font-medium leading-snug text-[#1C1917] group-hover:text-[#BE123C]">
+                                {attraction.name}
+                              </p>
+                              <p className="truncate font-display text-sm italic text-[#1C1917]/65">
+                                {attraction.subtitle}
+                              </p>
                             </div>
-                          )}
-                          <div className="min-w-0 flex-1">
-                            <p className="font-mono text-xs uppercase tracking-[0.12em] text-[#7A501C]">
-                              {hub.area} • {hub.kind}
-                            </p>
-                            <p className="mt-0.5 truncate font-display text-lg font-medium leading-snug text-[#1C1917] group-hover:text-[#9A6B2F]">
-                              {hub.name}
-                            </p>
-                            <p className="line-clamp-1 text-[11px] text-[#1C1917]/65">
-                              {hub.description}
-                            </p>
-                          </div>
-                        </button>
-                      ))}
+                          </button>
+                        ))
+                      : displayedHubs.map((hub) => (
+                          <button
+                            key={hub.id}
+                            type="button"
+                            onClick={() =>
+                              handleSelectExplorePlace({
+                                type: 'hub',
+                                hub,
+                              })
+                            }
+                            className="group flex w-full items-start gap-3.5 px-4 py-3.5 text-left transition-colors hover:bg-[#EFE8DA]/65"
+                          >
+                            {hub.imageUrl ? (
+                              <img
+                                src={hub.imageUrl}
+                                alt={hub.shortName}
+                                loading="lazy"
+                                className="h-14 w-16 shrink-0 border border-[#1C1917]/15 object-cover"
+                              />
+                            ) : (
+                              <div className="flex h-14 w-16 shrink-0 items-center justify-center border border-[#1C1917]/15 bg-[#EFE8DA]">
+                                {renderHubIcon(hub.kind)}
+                              </div>
+                            )}
+                            <div className="min-w-0 flex-1">
+                              <div className="flex items-center justify-between gap-1.5">
+                                <p className="truncate font-mono text-[11px] uppercase tracking-[0.1em] text-[#7A501C]">
+                                  {hub.area} • {hub.kind}
+                                </p>
+                                <OpenStatusPill hours={hub.hours} compact />
+                              </div>
+                              <p className="mt-0.5 truncate font-display text-lg font-medium leading-snug text-[#1C1917] group-hover:text-[#9A6B2F]">
+                                {hub.name}
+                              </p>
+                              <p className="line-clamp-1 text-[11px] text-[#1C1917]/65">
+                                {hub.description}
+                              </p>
+                            </div>
+                          </button>
+                        ))}
                 </div>
               </>
             )}
@@ -675,6 +811,22 @@ export const MapSidebar: React.FC<MapSidebarProps> = ({
                       className="h-full w-full rounded-none"
                     />
                   </div>
+                ) : destination.type === 'attraction' && destination.attraction.imageUrl ? (
+                  <div className="relative h-48 w-full overflow-hidden border-b border-[#1C1917]/15 bg-[#1C1917]">
+                    <img
+                      src={destination.attraction.imageUrl}
+                      alt={destination.attraction.name}
+                      className="h-full w-full object-cover"
+                    />
+                  </div>
+                ) : destination.type === 'hub' && destination.hub.imageUrl ? (
+                  <div className="relative h-48 w-full overflow-hidden border-b border-[#1C1917]/15 bg-[#1C1917]">
+                    <img
+                      src={destination.hub.imageUrl}
+                      alt={destination.hub.name}
+                      className="h-full w-full object-cover"
+                    />
+                  </div>
                 ) : (
                   <div className="flex h-28 items-end border-b border-[#1C1917]/15 bg-[#1C1917] px-5 pb-4 text-[#F5F0E6]">
                     <div className="flex items-center gap-2 font-mono text-xs uppercase tracking-[0.14em] text-[#E7C68E]">
@@ -685,19 +837,61 @@ export const MapSidebar: React.FC<MapSidebarProps> = ({
                 )}
 
                 <div className="p-5">
-                  <p className="font-mono text-xs uppercase tracking-[0.14em] text-[#7A501C]">
-                    {destination.type === 'heritage'
-                      ? destination.spot.category
-                      : 'CDO Location'}
-                  </p>
-                  <h2 className="mt-1 font-display text-3xl font-normal leading-[1.06] text-[#1C1917]">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <p className="font-mono text-xs uppercase tracking-[0.14em] text-[#7A501C]">
+                      {destination.type === 'heritage'
+                        ? `Heritage · ${destination.spot.category}`
+                        : destination.type === 'attraction'
+                          ? `Attraction · ${destination.attraction.area}`
+                          : destination.type === 'hub'
+                            ? `${destination.hub.kind} · ${destination.hub.area}`
+                            : 'CDO Location'}
+                    </p>
+                    {(destination.type === 'heritage' ||
+                      destination.type === 'attraction' ||
+                      destination.type === 'hub') && (
+                      <OpenStatusPill
+                        hours={
+                          destination.type === 'heritage'
+                            ? destination.spot.hours
+                            : destination.type === 'attraction'
+                              ? destination.attraction.hours
+                              : destination.hub.hours
+                        }
+                      />
+                    )}
+                  </div>
+                  <h2 className="mt-1.5 font-display text-3xl font-normal leading-[1.06] text-[#1C1917]">
                     {destLabel}
                   </h2>
                   <p className="mt-1 font-display text-lg italic text-[#1C1917]/70">
                     {destination.type === 'heritage'
                       ? destination.spot.subtitle
-                      : destination.subtitle}
+                      : destination.type === 'attraction'
+                        ? destination.attraction.subtitle
+                        : destination.type === 'hub'
+                          ? destination.hub.description
+                          : destination.subtitle}
                   </p>
+
+                  {(destination.type === 'heritage' ||
+                    destination.type === 'attraction' ||
+                    destination.type === 'hub') && (
+                    <div className="mt-3 flex items-center gap-2 border border-[#1C1917]/15 bg-white px-3 py-2 text-xs">
+                      <Clock className="h-3.5 w-3.5 shrink-0 text-[#7A501C]" />
+                      <span className="font-medium text-[#1C1917]">
+                        {
+                          evaluateOpenStatus(
+                            destination.type === 'heritage'
+                              ? destination.spot.hours
+                              : destination.type === 'attraction'
+                                ? destination.attraction.hours
+                                : destination.hub.hours
+                          ).detailText
+                        }
+                      </span>
+                    </div>
+                  )}
 
                   {/* Google-Maps-style Action Strip */}
                   <div className="mt-5 grid grid-cols-3 gap-2 border-y border-[#1C1917]/15 py-3.5">
@@ -723,33 +917,29 @@ export const MapSidebar: React.FC<MapSidebarProps> = ({
                       </span>
                     </button>
 
-                    <a
-                      href={`https://www.openstreetmap.org/?mlat=${
+                    {(() => {
+                      const coords =
                         destination.type === 'heritage'
-                          ? destination.spot.coordinates[1]
-                          : destination.coordinates[1]
-                      }&mlon=${
-                        destination.type === 'heritage'
-                          ? destination.spot.coordinates[0]
-                          : destination.coordinates[0]
-                      }#map=17/${
-                        destination.type === 'heritage'
-                          ? destination.spot.coordinates[1]
-                          : destination.coordinates[1]
-                      }/${
-                        destination.type === 'heritage'
-                          ? destination.spot.coordinates[0]
-                          : destination.coordinates[0]
-                      }`}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="flex flex-col items-center justify-center gap-1 border border-[#1C1917]/20 bg-white py-2.5 text-[#1C1917] transition-colors hover:border-[#9A6B2F] hover:text-[#9A6B2F]"
-                    >
-                      <ExternalLink className="h-4 w-4" />
-                      <span className="font-mono text-xs font-semibold uppercase tracking-[0.1em]">
-                        OSM Map
-                      </span>
-                    </a>
+                          ? destination.spot.coordinates
+                          : destination.type === 'attraction'
+                            ? destination.attraction.coordinates
+                            : destination.type === 'hub'
+                              ? destination.hub.coordinates
+                              : destination.coordinates;
+                      return (
+                        <a
+                          href={`https://www.openstreetmap.org/?mlat=${coords[1]}&mlon=${coords[0]}#map=17/${coords[1]}/${coords[0]}`}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="flex flex-col items-center justify-center gap-1 border border-[#1C1917]/20 bg-white py-2.5 text-[#1C1917] transition-colors hover:border-[#9A6B2F] hover:text-[#9A6B2F]"
+                        >
+                          <ExternalLink className="h-4 w-4" />
+                          <span className="font-mono text-xs font-semibold uppercase tracking-[0.1em]">
+                            OSM Map
+                          </span>
+                        </a>
+                      );
+                    })()}
                   </div>
 
                   {/* Overview & History / Timeline & Sources Tabs */}
@@ -816,6 +1006,44 @@ export const MapSidebar: React.FC<MapSidebarProps> = ({
                                 </span>
                               </div>
                             )}
+                            <div className="px-3 py-2">
+                              <span className="font-mono text-xs uppercase text-[#7A501C]">
+                                Hours:{' '}
+                              </span>
+                              <span className="text-[#1C1917]">
+                                {destination.spot.hours.displayHours}
+                              </span>
+                            </div>
+                            {destination.spot.phone && (
+                              <div className="flex items-center justify-between gap-2 px-3 py-2">
+                                <span className="font-mono text-xs uppercase text-[#7A501C]">
+                                  Phone
+                                </span>
+                                <a
+                                  href={`tel:${destination.spot.phone}`}
+                                  className="inline-flex items-center gap-1 font-medium text-[#1C1917] hover:text-[#9A6B2F]"
+                                >
+                                  <Phone className="h-3 w-3" />
+                                  {destination.spot.phone}
+                                </a>
+                              </div>
+                            )}
+                            {destination.spot.website && (
+                              <div className="flex items-center justify-between gap-2 px-3 py-2">
+                                <span className="font-mono text-xs uppercase text-[#7A501C]">
+                                  Website
+                                </span>
+                                <a
+                                  href={destination.spot.website}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="inline-flex items-center gap-1 truncate font-medium text-[#7A501C] underline underline-offset-2 hover:text-[#1C1917]"
+                                >
+                                  <Globe className="h-3 w-3 shrink-0" />
+                                  Visit Site
+                                </a>
+                              </div>
+                            )}
                           </div>
 
                           {/* Multi-paragraph History */}
@@ -854,6 +1082,166 @@ export const MapSidebar: React.FC<MapSidebarProps> = ({
                             </p>
                             <p className="mt-1 text-xs text-[#1C1917]/85">
                               {destination.spot.advocacyNote}
+                            </p>
+                          </div>
+                        </>
+                      ) : destination.type === 'hub' ? (
+                        <>
+                          <div className="divide-y divide-[#1C1917]/15 border-y border-[#1C1917]/15 bg-white text-xs">
+                            <div className="px-3 py-2">
+                              <span className="font-mono text-xs uppercase text-[#7A501C]">
+                                Hours:{' '}
+                              </span>
+                              <span className="font-medium text-[#1C1917]">
+                                {destination.hub.hours.displayHours}
+                              </span>
+                              {destination.hub.hours.notes && (
+                                <p className="mt-0.5 text-[11px] text-[#1C1917]/70">
+                                  {destination.hub.hours.notes}
+                                </p>
+                              )}
+                            </div>
+                            <div className="px-3 py-2">
+                              <span className="font-mono text-xs uppercase text-[#7A501C]">
+                                Address:{' '}
+                              </span>
+                              <span className="text-[#1C1917]">
+                                {destination.hub.address}
+                              </span>
+                            </div>
+                            {destination.hub.phone && (
+                              <div className="flex items-center justify-between gap-2 px-3 py-2">
+                                <span className="font-mono text-xs uppercase text-[#7A501C]">
+                                  Contact
+                                </span>
+                                <a
+                                  href={`tel:${destination.hub.phone}`}
+                                  className="inline-flex items-center gap-1 font-medium text-[#1C1917] hover:text-[#9A6B2F]"
+                                >
+                                  <Phone className="h-3 w-3" />
+                                  {destination.hub.phone}
+                                </a>
+                              </div>
+                            )}
+                            {destination.hub.website && (
+                              <div className="flex items-center justify-between gap-2 px-3 py-2">
+                                <span className="font-mono text-xs uppercase text-[#7A501C]">
+                                  Website
+                                </span>
+                                <a
+                                  href={destination.hub.website}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="inline-flex items-center gap-1 font-medium text-[#7A501C] underline underline-offset-2 hover:text-[#1C1917]"
+                                >
+                                  <Globe className="h-3 w-3 shrink-0" />
+                                  {destination.hub.website.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '')}
+                                </a>
+                              </div>
+                            )}
+                          </div>
+
+                          {destination.hub.routesNote && (
+                            <div className="border-l-2 border-[#9A6B2F] bg-[#EFE8DA]/60 p-3">
+                              <p className="font-mono text-xs uppercase tracking-[0.12em] text-[#7A501C]">
+                                Transit &amp; Route Notes
+                              </p>
+                              <p className="mt-1 text-xs text-[#1C1917]/85">
+                                {destination.hub.routesNote}
+                              </p>
+                            </div>
+                          )}
+                        </>
+                      ) : destination.type === 'attraction' ? (
+                        <>
+                          <div className="divide-y divide-[#1C1917]/15 border-y border-[#1C1917]/15 bg-white text-xs">
+                            <div className="px-3 py-2">
+                              <span className="font-mono text-xs uppercase text-[#BE123C]">
+                                Hours:{' '}
+                              </span>
+                              <span className="font-medium text-[#1C1917]">
+                                {destination.attraction.hours.displayHours}
+                              </span>
+                              {destination.attraction.hours.notes && (
+                                <p className="mt-0.5 text-[11px] text-[#1C1917]/70">
+                                  {destination.attraction.hours.notes}
+                                </p>
+                              )}
+                            </div>
+                            <div className="px-3 py-2">
+                              <span className="font-mono text-xs uppercase text-[#BE123C]">
+                                Address:{' '}
+                              </span>
+                              <span className="text-[#1C1917]">
+                                {destination.attraction.address}
+                              </span>
+                            </div>
+                            {destination.attraction.admissionNote && (
+                              <div className="px-3 py-2">
+                                <span className="font-mono text-xs uppercase text-[#BE123C]">
+                                  Admission:{' '}
+                                </span>
+                                <span className="text-[#1C1917]/85">
+                                  {destination.attraction.admissionNote}
+                                </span>
+                              </div>
+                            )}
+                            {destination.attraction.phone && (
+                              <div className="flex items-center justify-between gap-2 px-3 py-2">
+                                <span className="font-mono text-xs uppercase text-[#BE123C]">
+                                  Contact
+                                </span>
+                                <a
+                                  href={`tel:${destination.attraction.phone}`}
+                                  className="inline-flex items-center gap-1 font-medium text-[#1C1917] hover:text-[#BE123C]"
+                                >
+                                  <Phone className="h-3 w-3" />
+                                  {destination.attraction.phone}
+                                </a>
+                              </div>
+                            )}
+                            {destination.attraction.website && (
+                              <div className="flex items-center justify-between gap-2 px-3 py-2">
+                                <span className="font-mono text-xs uppercase text-[#BE123C]">
+                                  Website
+                                </span>
+                                <a
+                                  href={destination.attraction.website}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="inline-flex items-center gap-1 font-medium text-[#BE123C] underline underline-offset-2 hover:text-[#1C1917]"
+                                >
+                                  <Globe className="h-3 w-3 shrink-0" />
+                                  Official Page
+                                </a>
+                              </div>
+                            )}
+                          </div>
+
+                          <p className="leading-relaxed">
+                            {destination.attraction.description}
+                          </p>
+
+                          {destination.attraction.highlights &&
+                            destination.attraction.highlights.length > 0 && (
+                              <div className="border-t border-[#1C1917]/15 pt-3">
+                                <h3 className="font-display text-xl font-medium text-[#1C1917]">
+                                  Highlights
+                                </h3>
+                                <ul className="mt-2 list-disc space-y-1.5 pl-4 text-xs text-[#1C1917]/80">
+                                  {destination.attraction.highlights.map((hl) => (
+                                    <li key={hl}>{hl}</li>
+                                  ))}
+                                </ul>
+                              </div>
+                            )}
+
+                          <div className="border-l-2 border-[#BE123C] bg-rose-50/60 p-3">
+                            <p className="font-mono text-xs uppercase tracking-[0.12em] text-[#BE123C]">
+                              How to Commute
+                            </p>
+                            <p className="mt-1 text-xs text-[#1C1917]/85">
+                              {destination.attraction.commuteNote}
                             </p>
                           </div>
                         </>
@@ -1176,6 +1564,30 @@ export const MapSidebar: React.FC<MapSidebarProps> = ({
                           </p>
                           <p className="truncate text-[10px] text-[#1C1917]/60">
                             Heritage Landmark • {spot.subtitle}
+                          </p>
+                        </div>
+                      </button>
+                    ))}
+
+                    {matchingAttractions.map((attraction) => (
+                      <button
+                        key={attraction.id}
+                        type="button"
+                        onClick={() =>
+                          handleSelectDirectionsEntry({
+                            kind: 'attraction',
+                            attraction,
+                          })
+                        }
+                        className="flex w-full items-center gap-2.5 px-4 py-2.5 text-left hover:bg-[#EFE8DA]/50"
+                      >
+                        <Compass className="h-3.5 w-3.5 shrink-0 text-[#BE123C]" />
+                        <div className="min-w-0 flex-1">
+                          <p className="truncate text-xs font-semibold text-[#1C1917]">
+                            {attraction.name}
+                          </p>
+                          <p className="truncate text-[10px] text-[#1C1917]/60">
+                            Attraction • {attraction.subtitle}
                           </p>
                         </div>
                       </button>

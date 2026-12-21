@@ -114,10 +114,47 @@ function resolvePresetRoute(hub: TransitHub, spot: HeritageSpot): CommuteRoute {
         (c.toAnchorId === 'hub-divisoria' || c.toAnchorId === 'hub-cogon')
     ) ?? corridors[0];
 
-  const anchorRoute =
-    baseRoutes.find(
-      (r) => r.fromHubId === anchorCorridor.toAnchorId && r.toSpotId === spot.id
-    ) ?? baseRoutes[0];
+  const anchorRoute = baseRoutes.find(
+    (r) => r.fromHubId === anchorCorridor.toAnchorId && r.toSpotId === spot.id
+  );
+
+  if (!anchorRoute) {
+    const anchorCoords = anchorCorridor.leg.path[anchorCorridor.leg.path.length - 1] ?? hub.coordinates;
+    const dKm = haversineKm(anchorCoords, spot.coordinates);
+    const isWalk = dKm <= 0.45;
+    const lastLeg: RouteLeg = isWalk
+      ? {
+          mode: 'walk',
+          instruction: `Walk from ${anchorCorridor.toAnchorId.replace('hub-', '')} to ${spot.name}.`,
+          routeCodeOrSign: 'Direct Walk',
+          fareEstimatePhp: 0,
+          durationMinutes: Math.max(3, Math.round((dKm / 4.2) * 60)),
+          path: [anchorCoords, spot.coordinates],
+        }
+      : {
+          mode: dKm <= 3.5 ? 'motorela' : 'jeepney',
+          instruction: `From ${anchorCorridor.toAnchorId.replace('hub-', '')}, ride a ${
+            dKm <= 3.5 ? 'motorela' : 'CDO LPTRP jeepney'
+          } to ${spot.name}.`,
+          routeCodeOrSign:
+            dKm <= 3.5
+              ? 'Poblacion Motorela'
+              : inferLptrpJeepneyLabel(anchorCoords, spot.coordinates),
+          fareEstimatePhp: dKm <= 3.5 ? 10 : Math.min(25, Math.max(13, Math.round(13 + (dKm - 3.5) * 2))),
+          durationMinutes: Math.max(6, Math.round((dKm / 14) * 60)),
+          path: [anchorCoords, spot.coordinates],
+        };
+    const legs: RouteLeg[] = [anchorCorridor.leg, lastLeg];
+    return {
+      id: `route-${hub.id}-${spot.id}`,
+      fromHubId: hub.id,
+      toSpotId: spot.id,
+      totalFareRangePhp: formatFareRange(legs),
+      totalDurationMin: legs.reduce((s, l) => s + l.durationMinutes, 0),
+      commuterTip: anchorCorridor.tip ?? `Ask the driver to drop you at ${spot.name}.`,
+      legs,
+    };
+  }
 
   const legs: RouteLeg[] = [anchorCorridor.leg, ...anchorRoute.legs];
   const totalDurationMin = legs.reduce((s, l) => s + l.durationMinutes, 0);
@@ -264,6 +301,16 @@ export function resolveCommuteRoute(
   );
 }
 
+function hasPresetCorridor(origin: OriginPoint): boolean {
+  if (origin.type !== 'preset') return false;
+  return (
+    origin.hub.id === 'hub-cogon' ||
+    origin.hub.id === 'hub-divisoria' ||
+    origin.hub.id === 'hub-carmen' ||
+    corridors.some((c) => c.fromHubId === origin.hub.id)
+  );
+}
+
 /**
  * Resolves an anywhere-to-anywhere CommuteRoute across Cagayan de Oro,
  * supporting both Heritage Spots and arbitrary searched CDO places.
@@ -278,20 +325,58 @@ export function resolveAnyToAnyRoute(
   }
 ): CommuteRoute {
   if (destination.type === 'heritage') {
-    return resolveCommuteRoute(
-      origin,
-      destination.spot,
-      fareProfile,
-      snappedPaths?.firstLeg
+    const hasCuratedBaseRoute = baseRoutes.some(
+      (r) => r.toSpotId === destination.spot.id
     );
+    if (
+      hasCuratedBaseRoute &&
+      (hasPresetCorridor(origin) || origin.type === 'custom') &&
+      !snappedPaths?.mainLeg
+    ) {
+      return resolveCommuteRoute(
+        origin,
+        destination.spot,
+        fareProfile,
+        snappedPaths?.firstLeg
+      );
+    }
   }
+
+  const destMeta =
+    destination.type === 'heritage'
+      ? {
+          id: destination.spot.id,
+          name: destination.spot.name,
+          subtitle: destination.spot.subtitle,
+          coordinates: destination.spot.coordinates,
+        }
+      : destination.type === 'attraction'
+        ? {
+            id: destination.attraction.id,
+            name: destination.attraction.name,
+            subtitle: destination.attraction.subtitle,
+            coordinates: destination.attraction.coordinates,
+          }
+        : destination.type === 'hub'
+          ? {
+              id: destination.hub.id,
+              name: destination.hub.name,
+              subtitle: destination.hub.area,
+              coordinates: destination.hub.coordinates,
+            }
+          : {
+              id: destination.id,
+              name: destination.name,
+              subtitle: destination.subtitle,
+              coordinates: destination.coordinates,
+            };
 
   const originCoords =
     origin.type === 'preset' ? origin.hub.coordinates : origin.coordinates;
   const originLabel =
     origin.type === 'preset' ? origin.hub.shortName : origin.shortLabel;
   const originId = origin.type === 'preset' ? origin.hub.id : origin.id;
-  const destCoords = destination.coordinates;
+  const destCoords = destMeta.coordinates;
 
   const dKm = haversineKm(originCoords, destCoords);
   const mainPath =
@@ -304,17 +389,17 @@ export function resolveAnyToAnyRoute(
     const walkMin = Math.max(3, Math.round((dKm / 4.2) * 60));
     return applyDiscount(
       {
-        id: `route-${originId}-${destination.id}`,
+        id: `route-${originId}-${destMeta.id}`,
         fromHubId: originId,
-        toSpotId: destination.id,
+        toSpotId: destMeta.id,
         totalFareRangePhp: 'Free (Walk)',
         totalDurationMin: walkMin,
-        commuterTip: `${destination.name} is within walking distance of ${originLabel}.`,
+        commuterTip: `${destMeta.name} is within walking distance of ${originLabel}.`,
         isEstimatedFromCustomPin: true,
         legs: [
           {
             mode: 'walk',
-            instruction: `Walk from ${originLabel} to ${destination.name} (${destination.subtitle}).`,
+            instruction: `Walk from ${originLabel} to ${destMeta.name} (${destMeta.subtitle}).`,
             routeCodeOrSign: 'Direct Walk',
             fareEstimatePhp: 0,
             durationMinutes: walkMin,
@@ -351,7 +436,7 @@ export function resolveAnyToAnyRoute(
         mode: isMotorela ? 'motorela' : 'jeepney',
         instruction: `From Plaza Divisoria, ride a ${
           isMotorela ? 'motorela' : 'CDO LPTRP jeepney'
-        } to ${destination.name}.`,
+        } to ${destMeta.name}.`,
         routeCodeOrSign: isMotorela
           ? 'Divisoria Motorela'
           : inferLptrpJeepneyLabel(divisoriaCoords, destCoords),
@@ -362,9 +447,9 @@ export function resolveAnyToAnyRoute(
     ];
     return applyDiscount(
       {
-        id: `route-${originId}-${destination.id}`,
+        id: `route-${originId}-${destMeta.id}`,
         fromHubId: originId,
-        toSpotId: destination.id,
+        toSpotId: destMeta.id,
         totalFareRangePhp: formatFareRange(legs),
         totalDurationMin: legs.reduce((s, l) => s + l.durationMinutes, 0),
         commuterTip:
@@ -381,7 +466,7 @@ export function resolveAnyToAnyRoute(
     const legs: RouteLeg[] = [
       {
         mode: 'motorela',
-        instruction: `Board a motorela from ${originLabel} toward ${destination.name} (${destination.subtitle}).`,
+        instruction: `Board a motorela from ${originLabel} toward ${destMeta.name} (${destMeta.subtitle}).`,
         routeCodeOrSign: 'CDO Downtown Motorela',
         fareEstimatePhp: 10,
         durationMinutes: mins,
@@ -390,9 +475,9 @@ export function resolveAnyToAnyRoute(
     ];
     return applyDiscount(
       {
-        id: `route-${originId}-${destination.id}`,
+        id: `route-${originId}-${destMeta.id}`,
         fromHubId: originId,
-        toSpotId: destination.id,
+        toSpotId: destMeta.id,
         totalFareRangePhp: formatFareRange(legs),
         totalDurationMin: mins,
         commuterTip:
@@ -411,7 +496,7 @@ export function resolveAnyToAnyRoute(
   const legs: RouteLeg[] = [
     {
       mode: 'jeepney',
-      instruction: `Board a ${lptrpSign} from ${originLabel} bound for ${destination.name} (${destination.subtitle}).`,
+      instruction: `Board a ${lptrpSign} from ${originLabel} bound for ${destMeta.name} (${destMeta.subtitle}).`,
       routeCodeOrSign: lptrpSign,
       fareEstimatePhp: fare,
       durationMinutes: mins,
@@ -420,9 +505,9 @@ export function resolveAnyToAnyRoute(
   ];
   return applyDiscount(
     {
-      id: `route-${originId}-${destination.id}`,
+      id: `route-${originId}-${destMeta.id}`,
       fromHubId: originId,
-      toSpotId: destination.id,
+      toSpotId: destMeta.id,
       totalFareRangePhp: formatFareRange(legs),
       totalDurationMin: mins,
       commuterTip:
@@ -470,7 +555,18 @@ export async function snapDestinationRouteToRoad(
     origin.type === 'preset' ? origin.hub.coordinates : origin.coordinates;
 
   if (destination.type === 'heritage') {
-    if (origin.type !== 'custom') return {};
+    const hasCuratedBaseRoute = baseRoutes.some(
+      (r) => r.toSpotId === destination.spot.id
+    );
+    if (hasPresetCorridor(origin) && hasCuratedBaseRoute) return {};
+    if (!hasCuratedBaseRoute || (origin.type === 'preset' && !hasPresetCorridor(origin))) {
+      const from =
+        origin.type === 'preset' && origin.hub.id === 'hub-laguindingan'
+          ? ([124.6458, 8.4776] as LngLat)
+          : originCoords;
+      const mainLeg = await fetchOsrmRoadPath(from, destination.spot.coordinates, signal);
+      return { mainLeg };
+    }
     const firstLeg = await fetchOsrmRoadPath(
       originCoords,
       destination.spot.coordinates,
@@ -479,11 +575,18 @@ export async function snapDestinationRouteToRoad(
     return { firstLeg };
   }
 
-  // Arbitrary searched CDO place
+  const destCoords =
+    destination.type === 'attraction'
+      ? destination.attraction.coordinates
+      : destination.type === 'hub'
+        ? destination.hub.coordinates
+        : destination.coordinates;
+
+  // Arbitrary searched CDO place, commercial attraction, or hub/mall/market/port
   const from =
     origin.type === 'preset' && origin.hub.id === 'hub-laguindingan'
       ? ([124.6458, 8.4776] as LngLat)
       : originCoords;
-  const mainLeg = await fetchOsrmRoadPath(from, destination.coordinates, signal);
+  const mainLeg = await fetchOsrmRoadPath(from, destCoords, signal);
   return { mainLeg };
 }

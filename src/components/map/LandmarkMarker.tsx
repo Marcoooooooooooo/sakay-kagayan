@@ -1,43 +1,97 @@
 import React from 'react';
-import { Anchor, MapPin, Plane, ShoppingBag } from 'lucide-react';
-import type { HeritageSpot, SpotCategory, TransitHub } from '../../types';
-import { MotorelaIcon, PlazaIcon, SpotIcon } from '../icons/CustomIcons';
-
-const CATEGORY_COLORS: Record<
+import {
+  Anchor,
+  Building2,
+  Bus,
+  Church,
+  Compass,
+  Landmark,
+  MapPin,
+  Mountain,
+  Plane,
+  ShoppingBag,
+  Sparkles,
+  Store,
+  Trees,
+  Waves,
+} from 'lucide-react';
+import type {
+  AttractionCategory,
+  CommercialAttraction,
+  HeritageSpot,
+  HubKind,
   SpotCategory,
-  { bg: string; border: string; text: string; ring: string }
-> = {
-  museum: {
-    bg: 'bg-amber-600',
-    border: 'border-amber-200',
-    text: 'text-white',
-    ring: 'ring-amber-400/50',
-  },
-  park: {
-    bg: 'bg-emerald-600',
-    border: 'border-emerald-200',
-    text: 'text-white',
-    ring: 'ring-emerald-400/50',
-  },
-  religious: {
-    bg: 'bg-indigo-600',
-    border: 'border-indigo-200',
-    text: 'text-white',
-    ring: 'ring-indigo-400/50',
-  },
-  historic: {
-    bg: 'bg-rose-600',
-    border: 'border-rose-200',
-    text: 'text-white',
-    ring: 'ring-rose-400/50',
-  },
-  nature: {
-    bg: 'bg-teal-700',
-    border: 'border-teal-200',
-    text: 'text-white',
-    ring: 'ring-teal-400/50',
-  },
+  TransitHub,
+} from '../../types';
+
+export const CATEGORY_COLORS: Record<SpotCategory, string> = {
+  museum: '#B45309',
+  religious: '#4338CA',
+  park: '#047857',
+  historic: '#8B2635',
+  nature: '#0F766E',
 };
+
+export const ATTRACTION_COLOR = '#BE123C';
+
+export const HUB_KIND_COLORS: Record<HubKind, string> = {
+  terminal: '#0F766E',
+  market: '#D97706',
+  mall: '#2563EB',
+  seaport: '#0369A1',
+  airport: '#4F46E5',
+};
+
+function SpotIcon({ iconKey }: { iconKey: HeritageSpot['iconKey'] }) {
+  const cls = 'h-4 w-4 text-white';
+  switch (iconKey) {
+    case 'cathedral':
+      return <Church className={cls} />;
+    case 'park':
+    case 'plaza':
+      return <Trees className={cls} />;
+    case 'cave':
+      return <Mountain className={cls} />;
+    case 'culture':
+      return <Building2 className={cls} />;
+    case 'museum':
+    default:
+      return <Landmark className={cls} />;
+  }
+}
+
+function AttractionIcon({ category }: { category: AttractionCategory }) {
+  const cls = 'h-4 w-4 text-white';
+  switch (category) {
+    case 'mountain-view':
+    case 'resort':
+      return <Mountain className={cls} />;
+    case 'waterpark':
+    case 'riverfront':
+      return <Waves className={cls} />;
+    case 'shrine':
+      return <Compass className={cls} />;
+    default:
+      return <Sparkles className={cls} />;
+  }
+}
+
+function HubIcon({ kind }: { kind: HubKind }) {
+  const cls = 'h-3.5 w-3.5 text-white';
+  switch (kind) {
+    case 'airport':
+      return <Plane className={cls} />;
+    case 'seaport':
+      return <Anchor className={cls} />;
+    case 'mall':
+      return <ShoppingBag className={cls} />;
+    case 'market':
+      return <Store className={cls} />;
+    case 'terminal':
+    default:
+      return <Bus className={cls} />;
+  }
+}
 
 interface LandmarkMarkerProps {
   spot: HeritageSpot;
@@ -54,48 +108,123 @@ export const LandmarkMarker: React.FC<LandmarkMarkerProps> = ({
   onFocusPoint,
   onBlurPoint,
 }) => {
-  const palette = CATEGORY_COLORS[spot.category];
+  const color = CATEGORY_COLORS[spot.category];
 
   return (
-    <div className="group relative flex flex-col items-center">
-      {/* Subtle 1-line hover pill when zoomed out */}
-      <span className="pointer-events-none mb-1 max-w-[165px] truncate rounded-full bg-slate-900/90 px-2 py-0.5 text-[10px] font-bold text-white opacity-0 shadow-sm transition-opacity duration-150 group-hover:opacity-100">
-        {spot.name}
-      </span>
+    <button
+      type="button"
+      onClick={(e) => {
+        e.stopPropagation();
+        onSelect(spot.id);
+      }}
+      onMouseEnter={onFocusPoint}
+      onMouseLeave={onBlurPoint}
+      aria-label={`Inspect ${spot.name}`}
+      className="group relative flex flex-col items-center focus:outline-none"
+    >
+      {isSelected && (
+        <span
+          className="absolute -inset-2 animate-ping rounded-full opacity-35"
+          style={{ backgroundColor: color }}
+        />
+      )}
 
-      <button
-        type="button"
-        onMouseEnter={onFocusPoint}
-        onMouseLeave={onBlurPoint}
-        onFocus={onFocusPoint}
-        onBlur={onBlurPoint}
-        onClick={(e) => {
-          e.stopPropagation();
-          onSelect(spot.id);
-        }}
-        aria-label={`Select ${spot.name}`}
-        aria-pressed={isSelected}
-        className={`relative flex h-10 w-10 items-center justify-center rounded-full border-2 shadow-lg transition-transform duration-200 focus:outline-none focus-visible:ring-4 focus-visible:ring-amber-400 ${
-          palette.bg
-        } ${palette.border} ${palette.text} ${
+      <div
+        className={`relative flex h-9 w-9 items-center justify-center rounded-full border-2 border-white shadow-md transition-transform duration-200 ${
           isSelected
-            ? `z-20 scale-125 ring-4 ${palette.ring}`
-            : 'z-10 hover:scale-110'
+            ? 'scale-125 ring-4 ring-[#C89B3C]/45'
+            : 'group-hover:scale-110'
+        }`}
+        style={{ backgroundColor: color }}
+      >
+        <SpotIcon iconKey={spot.iconKey} />
+      </div>
+
+      <div
+        className="-mt-1 h-2.5 w-2.5 rotate-45 border-b-2 border-r-2 border-white shadow-sm"
+        style={{ backgroundColor: color }}
+      />
+
+      <span
+        className={`mt-1 whitespace-nowrap rounded-md px-2 py-0.5 text-[11px] font-semibold tracking-tight shadow-sm transition-all ${
+          isSelected
+            ? 'bg-[#1C1917] text-[#F5F0E6]'
+            : 'bg-white/95 text-[#1C1917] opacity-0 group-hover:opacity-100'
         }`}
       >
-        <SpotIcon iconKey={spot.iconKey} className="h-5 w-5" />
+        {spot.name}
+      </span>
+    </button>
+  );
+};
+
+interface AttractionMarkerProps {
+  attraction: CommercialAttraction;
+  isSelected: boolean;
+  onSelect: (attractionId: string) => void;
+  onFocusPoint?: () => void;
+  onBlurPoint?: () => void;
+}
+
+export const AttractionMarker: React.FC<AttractionMarkerProps> = ({
+  attraction,
+  isSelected,
+  onSelect,
+  onFocusPoint,
+  onBlurPoint,
+}) => {
+  return (
+    <button
+      type="button"
+      onClick={(e) => {
+        e.stopPropagation();
+        onSelect(attraction.id);
+      }}
+      onMouseEnter={onFocusPoint}
+      onMouseLeave={onBlurPoint}
+      aria-label={`Inspect ${attraction.name}`}
+      className="group relative flex flex-col items-center focus:outline-none"
+    >
+      {isSelected && (
         <span
-          className={`absolute -bottom-1.5 left-1/2 h-2.5 w-2.5 -translate-x-1/2 rotate-45 border-b-2 border-r-2 ${palette.bg} ${palette.border}`}
-          aria-hidden="true"
+          className="absolute -inset-2 animate-ping rounded-full opacity-35"
+          style={{ backgroundColor: ATTRACTION_COLOR }}
         />
-      </button>
-    </div>
+      )}
+
+      <div
+        className={`relative flex h-8 w-8 items-center justify-center rounded-xl border-2 border-white shadow-md transition-transform duration-200 ${
+          isSelected
+            ? 'scale-125 ring-4 ring-rose-500/35'
+            : 'group-hover:scale-110'
+        }`}
+        style={{ backgroundColor: ATTRACTION_COLOR }}
+      >
+        <AttractionIcon category={attraction.category} />
+      </div>
+
+      <div
+        className="-mt-1 h-2 w-2 rotate-45 border-b-2 border-r-2 border-white shadow-sm"
+        style={{ backgroundColor: ATTRACTION_COLOR }}
+      />
+
+      <span
+        className={`mt-1 whitespace-nowrap rounded-md px-2 py-0.5 text-[11px] font-semibold tracking-tight shadow-sm transition-all ${
+          isSelected
+            ? 'bg-[#881337] text-white'
+            : 'bg-white/95 text-[#1C1917] opacity-0 group-hover:opacity-100'
+        }`}
+      >
+        {attraction.name}
+      </span>
+    </button>
   );
 };
 
 interface HubMarkerProps {
   hub: TransitHub;
   isActive: boolean;
+  isSelected?: boolean;
   onSelect: (hubId: string) => void;
   onFocusPoint?: () => void;
   onBlurPoint?: () => void;
@@ -104,89 +233,76 @@ interface HubMarkerProps {
 export const HubMarker: React.FC<HubMarkerProps> = ({
   hub,
   isActive,
+  isSelected = false,
   onSelect,
   onFocusPoint,
   onBlurPoint,
 }) => {
-  const renderIcon = () => {
-    if (hub.kind === 'seaport') return <Anchor className="h-4 w-4" />;
-    if (hub.kind === 'airport') return <Plane className="h-4 w-4" />;
-    if (hub.kind === 'mall') return <ShoppingBag className="h-3.5 w-3.5" />;
-    if (hub.id === 'hub-divisoria') return <PlazaIcon className="h-4 w-4" />;
-    return <MotorelaIcon className="h-4 w-4" />;
-  };
-
-  const inactiveColor =
-    hub.kind === 'seaport'
-      ? 'border-cyan-200 bg-cyan-700 text-white'
-      : hub.kind === 'airport'
-      ? 'border-violet-200 bg-violet-700 text-white'
-      : hub.kind === 'mall'
-      ? 'border-sky-200 bg-sky-700 text-white'
-      : 'border-slate-300 bg-slate-800/95 text-slate-100';
+  const color = HUB_KIND_COLORS[hub.kind];
 
   return (
-    <div className="group relative flex flex-col items-center">
+    <button
+      type="button"
+      onClick={(e) => {
+        e.stopPropagation();
+        onSelect(hub.id);
+      }}
+      onMouseEnter={onFocusPoint}
+      onMouseLeave={onBlurPoint}
+      title={`${hub.name} — Click to inspect or route`}
+      aria-label={`Inspect or start from ${hub.name}`}
+      className="group flex flex-col items-center focus:outline-none"
+    >
+      {isActive && (
+        <span className="mb-1 rounded-full bg-[#1C1917] px-2 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-[#E6B84C] shadow-md">
+          START: {hub.shortName}
+        </span>
+      )}
+      <div
+        className={`flex h-7 w-7 items-center justify-center rounded-lg border-2 shadow-sm transition-transform ${
+          isActive
+            ? 'scale-110 border-[#E6B84C] bg-[#1C1917] ring-4 ring-[#C89B3C]/35'
+            : isSelected
+              ? 'scale-115 border-white ring-4 ring-sky-500/35'
+              : 'border-white group-hover:scale-110'
+        }`}
+        style={isActive ? undefined : { backgroundColor: color }}
+      >
+        <HubIcon kind={hub.kind} />
+      </div>
       <span
-        className={`pointer-events-none mb-1 whitespace-nowrap rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide shadow-sm transition-opacity ${
-          isActive
-            ? 'bg-amber-600 text-white opacity-100'
-            : 'bg-slate-900/90 text-white opacity-0 group-hover:opacity-100'
+        className={`mt-1 whitespace-nowrap rounded px-1.5 py-0.5 text-[10px] font-semibold shadow-sm transition-opacity ${
+          isSelected
+            ? 'bg-[#1C1917] text-[#F5F0E6] opacity-100'
+            : 'bg-white/95 text-[#1C1917] opacity-0 group-hover:opacity-100'
         }`}
       >
-        {isActive ? `Start: ${hub.shortName}` : hub.shortName}
+        {hub.shortName}
       </span>
-
-      <button
-        type="button"
-        onMouseEnter={onFocusPoint}
-        onMouseLeave={onBlurPoint}
-        onFocus={onFocusPoint}
-        onBlur={onBlurPoint}
-        onClick={(e) => {
-          e.stopPropagation();
-          onSelect(hub.id);
-        }}
-        aria-label={`Set starting point to ${hub.name}`}
-        aria-pressed={isActive}
-        className={`relative flex h-8 w-8 items-center justify-center rounded-xl border-2 shadow-md transition-transform duration-200 focus:outline-none focus-visible:ring-4 focus-visible:ring-amber-400 ${
-          isActive
-            ? 'z-20 scale-115 border-white bg-slate-900 text-amber-400 ring-4 ring-amber-500/40'
-            : `z-10 hover:scale-105 ${inactiveColor}`
-        }`}
-      >
-        {renderIcon()}
-      </button>
-    </div>
+    </button>
   );
 };
 
-interface CustomOriginMarkerProps {
-  label: string;
-}
-
-export const CustomOriginMarker: React.FC<CustomOriginMarkerProps> = ({
-  label,
-}) => (
-  <div className="relative flex flex-col items-center">
-    <span className="pointer-events-none mb-1 max-w-[160px] truncate rounded-full bg-rose-600 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-white shadow-md">
-      Start: {label}
+export const CustomOriginMarker: React.FC<{ label: string }> = ({ label }) => (
+  <div className="flex flex-col items-center">
+    <span className="mb-1 whitespace-nowrap rounded-full bg-[#8B2635] px-2.5 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-white shadow-md">
+      START: {label}
     </span>
-    <div className="flex h-9 w-9 items-center justify-center rounded-full border-2 border-white bg-rose-600 text-white shadow-lg ring-4 ring-rose-500/35">
+    <div className="flex h-8 w-8 items-center justify-center rounded-full border-2 border-white bg-[#8B2635] text-white shadow-lg ring-4 ring-[#8B2635]/25">
       <MapPin className="h-4 w-4" />
     </div>
+    <div className="-mt-1 h-2.5 w-2.5 rotate-45 border-b-2 border-r-2 border-white bg-[#8B2635]" />
   </div>
 );
 
-export const CustomDestinationMarker: React.FC<CustomOriginMarkerProps> = ({
-  label,
-}) => (
-  <div className="relative flex flex-col items-center">
-    <span className="pointer-events-none mb-1 max-w-[160px] truncate rounded-full bg-teal-700 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-white shadow-md">
-      To: {label}
+export const CustomDestinationMarker: React.FC<{ label: string }> = ({ label }) => (
+  <div className="flex flex-col items-center">
+    <span className="mb-1 whitespace-nowrap rounded-full bg-[#1C1917] px-2.5 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-[#E6B84C] shadow-md">
+      DEST: {label}
     </span>
-    <div className="flex h-10 w-10 items-center justify-center rounded-full border-2 border-white bg-teal-600 text-white shadow-lg ring-4 ring-teal-500/35">
-      <MapPin className="h-5 w-5" />
+    <div className="flex h-8 w-8 items-center justify-center rounded-full border-2 border-white bg-[#1C1917] text-[#E6B84C] shadow-lg ring-4 ring-[#1C1917]/25">
+      <MapPin className="h-4 w-4" />
     </div>
+    <div className="-mt-1 h-2.5 w-2.5 rotate-45 border-b-2 border-r-2 border-white bg-[#1C1917]" />
   </div>
 );

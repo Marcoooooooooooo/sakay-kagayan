@@ -1,10 +1,16 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Loader2, MapPin, Navigation, Search, Sparkles, X } from 'lucide-react';
-import type { DestinationPoint, HeritageSpot, TransitHub } from '../../types';
+import type {
+  CommercialAttraction,
+  DestinationPoint,
+  HeritageSpot,
+  TransitHub,
+} from '../../types';
 import { type GeocodedPlace, searchCdoPlaces } from '../../utils/geocoder';
 
 interface DestinationSearchBoxProps {
   spots: HeritageSpot[];
+  attractions?: CommercialAttraction[];
   hubs: TransitHub[];
   onSelectDestination: (dest: DestinationPoint) => void;
   onCloseAfterSelect?: () => void;
@@ -12,6 +18,7 @@ interface DestinationSearchBoxProps {
 
 export const DestinationSearchBox: React.FC<DestinationSearchBoxProps> = ({
   spots,
+  attractions = [],
   hubs,
   onSelectDestination,
   onCloseAfterSelect,
@@ -27,6 +34,14 @@ export const DestinationSearchBox: React.FC<DestinationSearchBoxProps> = ({
       `${s.name} ${s.subtitle} ${s.category}`.toLowerCase().includes(q)
     );
   }, [query, spots]);
+
+  const matchingAttractions = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    if (!q) return [];
+    return attractions.filter((a) =>
+      `${a.name} ${a.subtitle} ${a.area} ${a.category}`.toLowerCase().includes(q)
+    );
+  }, [attractions, query]);
 
   const matchingHubs = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -84,20 +99,19 @@ export const DestinationSearchBox: React.FC<DestinationSearchBoxProps> = ({
       onSelectDestination({ type: 'heritage', spot: matchingSpots[0] });
       setQuery('');
       onCloseAfterSelect?.();
-    } else if (livePlaces.length > 0) {
-      pickPlace(livePlaces[0]);
-    } else if (matchingHubs.length > 0) {
-      const h = matchingHubs[0];
+    } else if (matchingAttractions.length > 0) {
       onSelectDestination({
-        type: 'place',
-        id: `dest-${h.id}`,
-        name: h.name,
-        shortName: h.shortName,
-        subtitle: h.area,
-        coordinates: h.coordinates,
+        type: 'attraction',
+        attraction: matchingAttractions[0],
       });
       setQuery('');
       onCloseAfterSelect?.();
+    } else if (matchingHubs.length > 0) {
+      onSelectDestination({ type: 'hub', hub: matchingHubs[0] });
+      setQuery('');
+      onCloseAfterSelect?.();
+    } else if (livePlaces.length > 0) {
+      pickPlace(livePlaces[0]);
     }
   };
 
@@ -158,14 +172,7 @@ export const DestinationSearchBox: React.FC<DestinationSearchBoxProps> = ({
               key={`dest-${h.id}`}
               type="button"
               onClick={() => {
-                onSelectDestination({
-                  type: 'place',
-                  id: `dest-${h.id}`,
-                  name: h.name,
-                  shortName: h.shortName,
-                  subtitle: h.area,
-                  coordinates: h.coordinates,
-                });
+                onSelectDestination({ type: 'hub', hub: h });
                 setQuery('');
                 onCloseAfterSelect?.();
               }}

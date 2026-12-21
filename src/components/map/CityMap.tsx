@@ -5,6 +5,7 @@ import { AlertTriangle, Crosshair, X } from 'lucide-react';
 import type {
   AppSettings,
   CityConfig,
+  CommercialAttraction,
   CommuteRoute,
   DestinationPoint,
   HeritageSpot,
@@ -19,7 +20,7 @@ import {
   computeRouteBounds,
 } from '../../utils/geojson';
 import { applyContrastPreset, captureOriginalPaints } from '../../utils/mapStyle';
-import { haversineKm, resolveCommuteRoute } from '../../utils/routeEngine';
+import { haversineKm, resolveAnyToAnyRoute } from '../../utils/routeEngine';
 import {
   ensureImageryProtocolRegistered,
   ensureTerrainProtocolRegistered,
@@ -30,6 +31,7 @@ import {
 } from '../../utils/trafficEngine';
 import { CommutePopup } from './CommutePopup';
 import {
+  AttractionMarker,
   CustomDestinationMarker,
   CustomOriginMarker,
   HubMarker,
@@ -67,6 +69,7 @@ interface CityMapProps {
   cityConfig: CityConfig;
   hubs: TransitHub[];
   spots: HeritageSpot[];
+  attractions: CommercialAttraction[];
   origin: OriginPoint;
   destination: DestinationPoint | null;
   activeRoute: CommuteRoute | null;
@@ -75,6 +78,7 @@ interface CityMapProps {
   onCancelPickOrigin: () => void;
   onPickCustomOrigin: (coords: LngLat) => void;
   onSelectSpot: (spotId: string) => void;
+  onSelectAttraction: (attractionId: string) => void;
   onSelectHub: (hubId: string) => void;
   onChangeMapMode: (mode: MapMode) => void;
   onToggleTraffic: () => void;
@@ -83,6 +87,7 @@ interface CityMapProps {
 
 type FocusedPoint =
   | { kind: 'spot'; spot: HeritageSpot }
+  | { kind: 'attraction'; attraction: CommercialAttraction }
   | { kind: 'hub'; hub: TransitHub }
   | null;
 
@@ -104,6 +109,7 @@ export const CityMap: React.FC<CityMapProps> = ({
   cityConfig,
   hubs,
   spots,
+  attractions,
   origin,
   destination,
   activeRoute,
@@ -112,6 +118,7 @@ export const CityMap: React.FC<CityMapProps> = ({
   onCancelPickOrigin,
   onPickCustomOrigin,
   onSelectSpot,
+  onSelectAttraction,
   onSelectHub,
   onChangeMapMode,
   onToggleTraffic,
@@ -129,6 +136,7 @@ export const CityMap: React.FC<CityMapProps> = ({
   const hoverTimerRef = useRef<number | null>(null);
 
   const spotContainersRef = useRef<Record<string, HTMLDivElement>>({});
+  const attractionContainersRef = useRef<Record<string, HTMLDivElement>>({});
   const hubContainersRef = useRef<Record<string, HTMLDivElement>>({});
   const customOriginElRef = useRef<HTMLDivElement | null>(null);
   const customOriginMarkerRef = useRef<maplibregl.Marker | null>(null);
@@ -142,6 +150,7 @@ export const CityMap: React.FC<CityMapProps> = ({
   const isPickingRef = useRef<boolean>(isPickingOrigin);
   const onPickCustomOriginRef = useRef(onPickCustomOrigin);
   const spotsRef = useRef(spots);
+  const attractionsRef = useRef(attractions);
   const hubsRef = useRef(hubs);
 
   activeRouteRef.current = activeRoute;
@@ -149,6 +158,7 @@ export const CityMap: React.FC<CityMapProps> = ({
   isPickingRef.current = isPickingOrigin;
   onPickCustomOriginRef.current = onPickCustomOrigin;
   spotsRef.current = spots;
+  attractionsRef.current = attractions;
   hubsRef.current = hubs;
 
   const prevMapModeRef = useRef<MapMode>(settings.mapMode);
@@ -164,6 +174,10 @@ export const CityMap: React.FC<CityMapProps> = ({
 
   const selectedSpotId =
     destination?.type === 'heritage' ? destination.spot.id : null;
+  const selectedAttractionId =
+    destination?.type === 'attraction' ? destination.attraction.id : null;
+  const selectedHubDestId =
+    destination?.type === 'hub' ? destination.hub.id : null;
   const selectedSpot = useMemo(
     () => spots.find((s) => s.id === selectedSpotId) ?? null,
     [spots, selectedSpotId]
@@ -171,11 +185,19 @@ export const CityMap: React.FC<CityMapProps> = ({
   const destId =
     destination?.type === 'heritage'
       ? destination.spot.id
-      : destination?.id ?? null;
+      : destination?.type === 'attraction'
+        ? destination.attraction.id
+        : destination?.type === 'hub'
+          ? destination.hub.id
+          : destination?.id ?? null;
   const destCoords: LngLat | null =
     destination?.type === 'heritage'
       ? destination.spot.coordinates
-      : destination?.coordinates ?? null;
+      : destination?.type === 'attraction'
+        ? destination.attraction.coordinates
+        : destination?.type === 'hub'
+          ? destination.hub.coordinates
+          : destination?.coordinates ?? null;
 
   const scheduleFocusPoint = useCallback((point: FocusedPoint) => {
     if (hoverTimerRef.current) {
@@ -530,6 +552,7 @@ export const CityMap: React.FC<CityMapProps> = ({
     mapRef.current = map;
 
     const spotMarkers: maplibregl.Marker[] = [];
+    const attractionMarkers: maplibregl.Marker[] = [];
     const hubMarkers: maplibregl.Marker[] = [];
 
     for (const spot of spotsRef.current) {
@@ -539,6 +562,15 @@ export const CityMap: React.FC<CityMapProps> = ({
         .setLngLat(spot.coordinates)
         .addTo(map);
       spotMarkers.push(marker);
+    }
+
+    for (const attraction of attractionsRef.current) {
+      const el = document.createElement('div');
+      attractionContainersRef.current[attraction.id] = el;
+      const marker = new maplibregl.Marker({ element: el, anchor: 'bottom' })
+        .setLngLat(attraction.coordinates)
+        .addTo(map);
+      attractionMarkers.push(marker);
     }
 
     for (const hub of hubsRef.current) {
@@ -960,6 +992,7 @@ export const CityMap: React.FC<CityMapProps> = ({
       isLoadedRef.current = false;
       cancelHoverFocus();
       spotMarkers.forEach((m) => m.remove());
+      attractionMarkers.forEach((m) => m.remove());
       hubMarkers.forEach((m) => m.remove());
       customOriginMarkerRef.current?.remove();
       customDestMarkerRef.current?.remove();
@@ -1016,7 +1049,9 @@ export const CityMap: React.FC<CityMapProps> = ({
     const coords =
       focusedPoint.kind === 'spot'
         ? focusedPoint.spot.coordinates
-        : focusedPoint.hub.coordinates;
+        : focusedPoint.kind === 'attraction'
+          ? focusedPoint.attraction.coordinates
+          : focusedPoint.hub.coordinates;
     marker.setLngLat(coords).addTo(map);
   }, [focusedPoint]);
 
@@ -1168,16 +1203,30 @@ export const CityMap: React.FC<CityMapProps> = ({
   ]);
 
   const focusedSpotRoute = useMemo(() => {
-    if (!focusedPoint || focusedPoint.kind !== 'spot') return null;
+    if (!focusedPoint || focusedPoint.kind === 'hub') return null;
     if (
+      focusedPoint.kind === 'spot' &&
       selectedSpot &&
       focusedPoint.spot.id === selectedSpot.id &&
       activeRoute
     ) {
       return activeRoute;
     }
-    return resolveCommuteRoute(origin, focusedPoint.spot, settings.fareProfile);
-  }, [activeRoute, focusedPoint, origin, selectedSpot, settings.fareProfile]);
+    if (
+      focusedPoint.kind === 'attraction' &&
+      selectedAttractionId === focusedPoint.attraction.id &&
+      activeRoute
+    ) {
+      return activeRoute;
+    }
+    return resolveAnyToAnyRoute(
+      origin,
+      focusedPoint.kind === 'spot'
+        ? { type: 'heritage', spot: focusedPoint.spot }
+        : { type: 'attraction', attraction: focusedPoint.attraction },
+      settings.fareProfile
+    );
+  }, [activeRoute, focusedPoint, origin, selectedAttractionId, selectedSpot, settings.fareProfile]);
 
   if (!webglSupported || mapError) {
     return (
@@ -1261,6 +1310,31 @@ export const CityMap: React.FC<CityMapProps> = ({
         })}
 
       {markerContainersReady &&
+        attractions.map((attraction) => {
+          const container = attractionContainersRef.current[attraction.id];
+          if (!container) return null;
+          return createPortal(
+            <AttractionMarker
+              attraction={attraction}
+              isSelected={attraction.id === selectedAttractionId}
+              onFocusPoint={() => scheduleFocusPoint({ kind: 'attraction', attraction })}
+              onBlurPoint={cancelHoverFocus}
+              onSelect={(id) => {
+                cancelHoverFocus();
+                if (mapRef.current && mapRef.current.getZoom() >= POPUP_MIN_ZOOM) {
+                  dismissedFocusIdRef.current = null;
+                  setFocusedPoint({ kind: 'attraction', attraction });
+                } else {
+                  setFocusedPoint(null);
+                }
+                onSelectAttraction(id);
+              }}
+            />,
+            container
+          );
+        })}
+
+      {markerContainersReady &&
         hubs.map((hub) => {
           const container = hubContainersRef.current[hub.id];
           if (!container) return null;
@@ -1270,6 +1344,7 @@ export const CityMap: React.FC<CityMapProps> = ({
             <HubMarker
               hub={hub}
               isActive={isActive}
+              isSelected={hub.id === selectedHubDestId}
               onFocusPoint={() => scheduleFocusPoint({ kind: 'hub', hub })}
               onBlurPoint={cancelHoverFocus}
               onSelect={(id) => {
@@ -1310,6 +1385,9 @@ export const CityMap: React.FC<CityMapProps> = ({
           <CommutePopup
             kind={focusedPoint.kind}
             spot={focusedPoint.kind === 'spot' ? focusedPoint.spot : undefined}
+            attraction={
+              focusedPoint.kind === 'attraction' ? focusedPoint.attraction : undefined
+            }
             hub={focusedPoint.kind === 'hub' ? focusedPoint.hub : undefined}
             route={focusedSpotRoute}
             fareProfile={settings.fareProfile}
@@ -1322,6 +1400,8 @@ export const CityMap: React.FC<CityMapProps> = ({
             onAction={() => {
               if (focusedPoint.kind === 'spot') {
                 onSelectSpot(focusedPoint.spot.id);
+              } else if (focusedPoint.kind === 'attraction') {
+                onSelectAttraction(focusedPoint.attraction.id);
               } else {
                 onSelectHub(focusedPoint.hub.id);
               }
@@ -1330,7 +1410,9 @@ export const CityMap: React.FC<CityMapProps> = ({
               dismissedFocusIdRef.current =
                 focusedPoint.kind === 'spot'
                   ? focusedPoint.spot.id
-                  : focusedPoint.hub.id;
+                  : focusedPoint.kind === 'attraction'
+                    ? focusedPoint.attraction.id
+                    : focusedPoint.hub.id;
               setFocusedPoint(null);
             }}
           />,

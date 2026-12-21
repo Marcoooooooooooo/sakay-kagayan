@@ -13,9 +13,9 @@ interface LandingPageProps {
 
 const STAT_LEDGER = [
   { figure: '1964', label: 'Motorela Invented' },
-  { figure: '13', label: 'Hubs, Malls & Ports' },
-  { figure: '06', label: 'Heritage Landmarks' },
-  { figure: '18', label: 'Live CDO Corridors' },
+  { figure: '16', label: 'Hubs, Malls & Ports' },
+  { figure: '10', label: 'Heritage Landmarks' },
+  { figure: '06', label: 'Scenic Attractions' },
 ];
 
 const HOW_IT_WORKS = [

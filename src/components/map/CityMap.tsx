@@ -20,7 +20,11 @@ import {
   buildRouteFeatureCollection,
   computeRouteBounds,
 } from '../../utils/geojson';
-import { applyContrastPreset, captureOriginalPaints } from '../../utils/mapStyle';
+import {
+  applyContrastPreset,
+  captureOriginalPaints,
+  ensureBotanicalLayers,
+} from '../../utils/mapStyle';
 import { haversineKm, resolveAnyToAnyRoute } from '../../utils/routeEngine';
 import {
   ensureImageryProtocolRegistered,
@@ -667,6 +671,7 @@ export const CityMap: React.FC<CityMapProps> = ({
     map.on('load', () => {
       isLoadedRef.current = true;
       captureOriginalPaints(map);
+      ensureBotanicalLayers(map);
 
       if (typeof window !== 'undefined' && window.innerWidth >= 768 && !isSidebarCollapsedRef.current) {
         map.easeTo({

@@ -80,6 +80,7 @@ interface CityMapProps {
   activeRoute: CommuteRoute | null;
   settings: AppSettings;
   isSidebarCollapsed: boolean;
+  isDirectionsActive: boolean;
   activeCategoryFilter: MapCategoryFilter | null;
   onToggleCategoryFilter: (category: MapCategoryFilter | null) => void;
   isPickingOrigin: boolean;
@@ -123,6 +124,7 @@ export const CityMap: React.FC<CityMapProps> = ({
   activeRoute,
   settings,
   isSidebarCollapsed,
+  isDirectionsActive,
   activeCategoryFilter,
   onToggleCategoryFilter,
   isPickingOrigin,
@@ -142,6 +144,9 @@ export const CityMap: React.FC<CityMapProps> = ({
   const [webglSupported] = useState<boolean>(() => checkWebGLSupport());
   const [mapError, setMapError] = useState<string | null>(null);
   const [markerContainersReady, setMarkerContainersReady] = useState(false);
+  const [isZoomedIn, setIsZoomedIn] = useState<boolean>(
+    () => cityConfig.defaultZoom >= 14
+  );
   const [focusedPoint, setFocusedPoint] = useState<FocusedPoint>(null);
   const dismissedFocusIdRef = useRef<string | null>(null);
   const hoverTimerRef = useRef<number | null>(null);
@@ -630,9 +635,11 @@ export const CityMap: React.FC<CityMapProps> = ({
       setFocusedPoint(null);
     });
 
-    // Auto-dismiss popups whenever user zooms out below threshold
+    // Auto-dismiss popups whenever user zooms out below threshold & update pin hierarchy
     map.on('zoom', () => {
-      if (map.getZoom() < POPUP_MIN_ZOOM) {
+      const z = map.getZoom();
+      setIsZoomedIn(z >= 14);
+      if (z < POPUP_MIN_ZOOM) {
         setFocusedPoint(null);
       }
     });
@@ -1439,6 +1446,7 @@ export const CityMap: React.FC<CityMapProps> = ({
             <LandmarkMarker
               spot={spot}
               isSelected={spot.id === selectedSpotId}
+              compact={!isZoomedIn}
               showMiniPopup={isCatMatch}
               dimmed={isDimmed}
               onFocusPoint={() => scheduleFocusPoint({ kind: 'spot', spot })}
@@ -1469,6 +1477,7 @@ export const CityMap: React.FC<CityMapProps> = ({
             <AttractionMarker
               attraction={attraction}
               isSelected={attraction.id === selectedAttractionId}
+              compact={!isZoomedIn}
               showMiniPopup={isCatMatch}
               dimmed={isDimmed}
               onFocusPoint={() => scheduleFocusPoint({ kind: 'attraction', attraction })}
@@ -1492,7 +1501,10 @@ export const CityMap: React.FC<CityMapProps> = ({
         hubs.map((hub) => {
           const container = hubContainersRef.current[hub.id];
           if (!container) return null;
-          const isActive = origin.type === 'preset' && origin.hub.id === hub.id;
+          const isActive =
+            isDirectionsActive &&
+            origin.type === 'preset' &&
+            origin.hub.id === hub.id;
           const isCommercial = hub.kind === 'mall' || hub.kind === 'market';
           const isTransit =
             hub.kind === 'terminal' ||
@@ -1509,6 +1521,7 @@ export const CityMap: React.FC<CityMapProps> = ({
               hub={hub}
               isActive={isActive}
               isSelected={hub.id === selectedHubDestId}
+              compact={!isZoomedIn}
               showMiniPopup={isCatMatch}
               dimmed={isDimmed}
               onFocusPoint={() => scheduleFocusPoint({ kind: 'hub', hub })}

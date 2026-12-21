@@ -43,7 +43,7 @@ const getInitialSettings = (): AppSettings => ({
   fareProfile: 'regular',
   showOriginPins: true,
   showLegend: true,
-  showTraffic: true,
+  showTraffic: false,
   realistic3DSatellite: true,
   animateRouteGlow: true,
   autoFitRoute: true,
@@ -435,6 +435,7 @@ export function App() {
         activeRoute={mapActiveRoute}
         settings={settings}
         isSidebarCollapsed={isSidebarCollapsed}
+        isDirectionsActive={panelMode === 'directions'}
         activeCategoryFilter={activeCategoryFilter}
         onToggleCategoryFilter={handleToggleCategoryFilter}
         isPickingOrigin={isPickingOrigin}

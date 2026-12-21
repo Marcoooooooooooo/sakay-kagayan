@@ -123,6 +123,7 @@ function HubIcon({ kind }: { kind: HubKind }) {
 interface LandmarkMarkerProps {
   spot: HeritageSpot;
   isSelected: boolean;
+  compact?: boolean;
   showMiniPopup?: boolean;
   dimmed?: boolean;
   onSelect: (spotId: string) => void;
@@ -133,6 +134,7 @@ interface LandmarkMarkerProps {
 export const LandmarkMarker: React.FC<LandmarkMarkerProps> = ({
   spot,
   isSelected,
+  compact = false,
   showMiniPopup = false,
   dimmed = false,
   onSelect,
@@ -140,6 +142,33 @@ export const LandmarkMarker: React.FC<LandmarkMarkerProps> = ({
   onBlurPoint,
 }) => {
   const color = CATEGORY_COLORS[spot.category];
+  const isCompact = compact && !isSelected && !showMiniPopup;
+
+  if (isCompact) {
+    return (
+      <button
+        type="button"
+        onClick={(e) => {
+          e.stopPropagation();
+          onSelect(spot.id);
+        }}
+        onMouseEnter={onFocusPoint}
+        onMouseLeave={onBlurPoint}
+        aria-label={`Inspect ${spot.name}`}
+        className={`group relative flex flex-col items-center transition-all duration-200 focus:outline-none ${
+          dimmed ? 'scale-90 opacity-25' : 'opacity-100'
+        }`}
+      >
+        <div
+          className="h-3.5 w-3.5 rounded-full border-2 border-white shadow-sm transition-transform duration-150 group-hover:scale-125"
+          style={{ backgroundColor: color }}
+        />
+        <span className="mt-1 whitespace-nowrap rounded-md bg-white/95 px-2 py-0.5 text-[11px] font-semibold tracking-tight text-[#1C1917] opacity-0 shadow-sm transition-opacity group-hover:opacity-100">
+          {spot.name}
+        </span>
+      </button>
+    );
+  }
 
   return (
     <button
@@ -198,6 +227,7 @@ export const LandmarkMarker: React.FC<LandmarkMarkerProps> = ({
 interface AttractionMarkerProps {
   attraction: CommercialAttraction;
   isSelected: boolean;
+  compact?: boolean;
   showMiniPopup?: boolean;
   dimmed?: boolean;
   onSelect: (attractionId: string) => void;
@@ -208,12 +238,40 @@ interface AttractionMarkerProps {
 export const AttractionMarker: React.FC<AttractionMarkerProps> = ({
   attraction,
   isSelected,
+  compact = false,
   showMiniPopup = false,
   dimmed = false,
   onSelect,
   onFocusPoint,
   onBlurPoint,
 }) => {
+  const isCompact = compact && !isSelected && !showMiniPopup;
+
+  if (isCompact) {
+    return (
+      <button
+        type="button"
+        onClick={(e) => {
+          e.stopPropagation();
+          onSelect(attraction.id);
+        }}
+        onMouseEnter={onFocusPoint}
+        onMouseLeave={onBlurPoint}
+        aria-label={`Inspect ${attraction.name}`}
+        className={`group relative flex flex-col items-center transition-all duration-200 focus:outline-none ${
+          dimmed ? 'scale-90 opacity-25' : 'opacity-100'
+        }`}
+      >
+        <div
+          className="h-3.5 w-3.5 rounded-full border-2 border-white shadow-sm transition-transform duration-150 group-hover:scale-125"
+          style={{ backgroundColor: ATTRACTION_COLOR }}
+        />
+        <span className="mt-1 whitespace-nowrap rounded-md bg-white/95 px-2 py-0.5 text-[11px] font-semibold tracking-tight text-[#1C1917] opacity-0 shadow-sm transition-opacity group-hover:opacity-100">
+          {attraction.name}
+        </span>
+      </button>
+    );
+  }
   return (
     <button
       type="button"
@@ -274,6 +332,7 @@ interface HubMarkerProps {
   hub: TransitHub;
   isActive: boolean;
   isSelected?: boolean;
+  compact?: boolean;
   showMiniPopup?: boolean;
   dimmed?: boolean;
   onSelect: (hubId: string) => void;
@@ -285,6 +344,7 @@ export const HubMarker: React.FC<HubMarkerProps> = ({
   hub,
   isActive,
   isSelected = false,
+  compact = false,
   showMiniPopup = false,
   dimmed = false,
   onSelect,
@@ -292,6 +352,34 @@ export const HubMarker: React.FC<HubMarkerProps> = ({
   onBlurPoint,
 }) => {
   const color = HUB_KIND_COLORS[hub.kind];
+  const isCompact = compact && !isActive && !isSelected && !showMiniPopup;
+
+  if (isCompact) {
+    return (
+      <button
+        type="button"
+        onClick={(e) => {
+          e.stopPropagation();
+          onSelect(hub.id);
+        }}
+        onMouseEnter={onFocusPoint}
+        onMouseLeave={onBlurPoint}
+        title={`${hub.name} — Click to inspect or route`}
+        aria-label={`Inspect or start from ${hub.name}`}
+        className={`group flex flex-col items-center transition-all duration-200 focus:outline-none ${
+          dimmed ? 'scale-90 opacity-25' : 'opacity-100'
+        }`}
+      >
+        <div
+          className="h-3 w-3 rounded-[4px] border-[1.5px] border-white shadow-sm transition-transform duration-150 group-hover:scale-125"
+          style={{ backgroundColor: color }}
+        />
+        <span className="mt-1 whitespace-nowrap rounded bg-white/95 px-1.5 py-0.5 text-[10px] font-semibold text-[#1C1917] opacity-0 shadow-sm transition-opacity group-hover:opacity-100">
+          {hub.shortName}
+        </span>
+      </button>
+    );
+  }
 
   return (
     <button

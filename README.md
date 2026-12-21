@@ -1,7 +1,8 @@
 # Sakay Kagay-an — Cagayan de Oro Heritage & Commuter Atlas
 
 > **Arts 1 Creative Project • Form Follows Function in Everyday Philippine Mobility**  
-> **Live Website:** **[https://sakay-kagayan.pages.dev](https://sakay-kagayan.pages.dev)**
+> **Live Website:** **[https://sakay-kagayan.pages.dev](https://sakay-kagayan.pages.dev)**  
+> **Project Status (Beta):** *Sakay Kagay-an* is currently in **Beta**. Commute routes, fare coverage, and local transit guides will expand to support more Cagayan de Oro sites, barangays, and tourist spots soon.
 
 **Sakay Kagay-an** is an interactive cultural-heritage publication and public-transit atlas for **Cagayan de Oro City, Northern Mindanao, Philippines**. Centered on the **1964 Cagayan de Oro Motorela** (*Philippine Patent No. 2243*) by **Rafael D. Floirendo Sr.**, the project examines how vernacular Filipino transport design embodies *"Form Follows Function"*—connecting 10 historic landmarks, 6 scenic/commercial attractions, and 16 transit hubs, markets, malls, and ports through car-free neighborhood mobility.
 
@@ -68,18 +69,45 @@ Today, the motorela remains indispensable to students of Xavier University, Capi
 
 ---
 
-## Rights, Dissemination & Institutional Credit
+## How to Run Locally
 
-- **Collaborators:** *[Insert 1–5 Group Member Name(s) before final submission]*
-- **Institutional Credit Line:** **Arts 1, Department of Art Studies, Assoc. Prof. Gonzales, University of the Philippines**
-- **Rights & Dissemination:** The authors and collaborators retain intellectual property over this project and its derivatives. Assoc. Prof. Gonzales and the Department of Art Studies, University of the Philippines, are granted the worldwide, indefinite right to disseminate this material strictly for non-profit, educational, and institutional purposes.
+### Prerequisites
+- **Node.js** 20+ and **npm**
+
+### Setup & Development
+```bash
+git clone https://github.com/Marcoooooooooooo/sakay-kagayan.git
+cd sakay-kagayan
+npm install
+```
+
+*(Optional)* To enable live TomTom traffic flow and POI search locally, create a `.env` file in the project root:
+```env
+VITE_TOMTOM_API_KEY=your_tomtom_api_key_here
+```
+
+Start the local development server:
+```bash
+npm run dev
+```
+
+Create a production build:
+```bash
+npm run build
+```
 
 ---
 
-## Citations & Image Credits (Chicago Style)
+## Rights, Dissemination & Institutional Credit
 
-- Cagayan de Oro City Government. *"Local Public Transport Route Plan (LPTRP) and Roads and Traffic Administration (RTA) Ordinances."* Cagayan de Oro City, Philippines. https://cagayandeoro.gov.ph/.
-- National Historical Commission of the Philippines (NHCP). *Historical Markers of Cagayan de Oro and Misamis Oriental (Labanan sa Burol ng Makahambus, Macabalan Wharf, Plaza Divisoria).* Manila: NHCP Registry.
-- OpenStreetMap Contributors & OSRM. *Cagayan de Oro Road Network, Landmarks, and Street Routing Data.* https://www.openstreetmap.org/.
-- TomTom International BV. *TomTom Traffic Flow & Search API Telemetry for Cagayan de Oro.* https://developer.tomtom.com/.
-- Wikimedia Commons Contributors. *Archival Photographs of Cagayan de Oro Landmarks, Malls, Ports, and Northern Mindanao Motorelas.* Various dates. https://commons.wikimedia.org/.
+- **Institutional Credit Line:** **Arts 1, Department of Art Studies, Assoc. Prof. Gonzales, University of the Philippines**
+- **Rights & Dissemination:** The author retains intellectual property over this project and its derivatives. Assoc. Prof. Gonzales and the Department of Art Studies, University of the Philippines, are granted the worldwide, indefinite right to disseminate this material strictly for non-profit, educational, and institutional purposes.
+
+---
+
+## Sources & Image Credits
+
+- **Cagayan de Oro City Government:** Local Public Transport Route Plan (LPTRP) and Roads and Traffic Administration (RTA) route guidelines (`cagayandeoro.gov.ph`).
+- **National Historical Commission of the Philippines (NHCP):** Historical marker records for Labanan sa Burol ng Makahambus, Macabalan Wharf, and Plaza Divisoria.
+- **Map & Routing Data:** OpenStreetMap contributors, OpenFreeMap, OSRM (`router.project-osrm.org`), Photon (Komoot), and TomTom Traffic Flow & Search APIs.
+- **Photography & Archives:** Wikimedia Commons contributors and official Cagayan de Oro venue portals.

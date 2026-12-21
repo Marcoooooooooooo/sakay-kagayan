@@ -3,7 +3,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { ArrowUpRight, Menu, X } from 'lucide-react';
 
 interface EditorialNavbarProps {
-  activePage: 'landing' | 'motorela';
+  activePage: 'landing' | 'motorela' | 'about';
   isScrolled: boolean;
   onGoLanding: () => void;
   onGoMap: () => void;
@@ -85,6 +85,12 @@ export const EditorialNavbar: React.FC<EditorialNavbarProps> = ({
               className="relative shrink-0 whitespace-nowrap py-1 text-xs font-medium uppercase tracking-[0.14em] opacity-90 transition-opacity hover:opacity-100"
             >
               About
+              {activePage === 'about' && (
+                <span
+                  aria-hidden="true"
+                  className={`absolute inset-x-0 bottom-0 h-[1.5px] ${activeUnderline}`}
+                />
+              )}
             </button>
           </nav>
 

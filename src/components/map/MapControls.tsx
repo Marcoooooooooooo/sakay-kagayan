@@ -22,7 +22,7 @@ const MODE_OPTIONS: { value: MapMode; label: string; title: string }[] = [
   {
     value: '3d-terrain',
     label: '3D',
-    title: 'Realistic 3D satellite + buildings + terrain (cached on demand)',
+    title: '3D terrain elevation & buildings (cached on demand)',
   },
 ];
 
@@ -52,10 +52,10 @@ export const MapControls: React.FC<MapControlsProps> = ({
                 ? 'Live TomTom traffic active (click any road for live km/h)'
                 : 'CDO traffic corridors active'
             }
-            className={`flex items-center gap-1.5 border px-3 py-1.5 font-mono text-xs font-semibold uppercase tracking-[0.14em] shadow-md backdrop-blur-md transition-colors ${
+            className={`flex h-9 items-center gap-1.5 border px-3 font-mono text-xs font-semibold uppercase tracking-[0.14em] shadow-md transition-colors ${
               showTraffic
                 ? 'border-[#1C1917] bg-[#1C1917] text-[#E7C68E]'
-                : 'border-[#1C1917]/20 bg-[#F5F0E6]/95 text-[#1C1917] hover:bg-white'
+                : 'border-[#1C1917]/20 bg-[#F5F0E6] text-[#1C1917] hover:bg-white'
             }`}
           >
             <Activity className="h-3.5 w-3.5" />
@@ -75,7 +75,7 @@ export const MapControls: React.FC<MapControlsProps> = ({
           <div
             role="group"
             aria-label="Map view mode"
-            className="flex items-center overflow-hidden border border-[#1C1917]/20 bg-[#F5F0E6]/95 p-0.5 shadow-md backdrop-blur-md"
+            className="flex h-9 items-center overflow-hidden border border-[#1C1917]/20 bg-[#F5F0E6] p-0.5 shadow-md"
           >
             {MODE_OPTIONS.map((opt) => {
               const active = mapMode === opt.value;
@@ -86,7 +86,7 @@ export const MapControls: React.FC<MapControlsProps> = ({
                   onClick={() => onChangeMapMode(opt.value)}
                   aria-pressed={active}
                   title={opt.title}
-                  className={`px-2.5 py-1 font-mono text-xs font-semibold uppercase tracking-wider transition-colors ${
+                  className={`h-full px-2.5 font-mono text-xs font-semibold uppercase tracking-wider transition-colors ${
                     active
                       ? 'bg-[#1C1917] text-[#E7C68E]'
                       : 'text-[#1C1917]/75 hover:bg-white'
@@ -103,18 +103,19 @@ export const MapControls: React.FC<MapControlsProps> = ({
             onClick={onOpenSettings}
             aria-label="Open map and commuter settings"
             title="Map & Commuter Settings"
-            className="hidden h-8 w-8 items-center justify-center border border-[#1C1917]/20 bg-[#F5F0E6]/95 text-[#1C1917] shadow-md backdrop-blur-md transition-colors hover:bg-white md:flex"
+            className="hidden h-9 w-9 items-center justify-center border border-[#1C1917]/20 bg-[#F5F0E6] text-[#1C1917] shadow-md transition-colors hover:bg-white md:flex"
           >
             <Settings2 className="h-4 w-4" />
           </button>
         </div>
 
-        <div className="flex flex-col overflow-hidden border border-[#1C1917]/20 bg-[#F5F0E6]/95 shadow-md backdrop-blur-md">
+        {/* Flush right directly below the Settings button (exact w-9 alignment) */}
+        <div className="flex w-9 flex-col overflow-hidden border border-[#1C1917]/20 bg-[#F5F0E6] shadow-md">
           <button
             type="button"
             onClick={onZoomIn}
             aria-label="Zoom in"
-            className="flex h-9 w-9 items-center justify-center text-[#1C1917] transition-colors hover:bg-white active:bg-[#EFE8DA]"
+            className="flex h-9 w-full items-center justify-center text-[#1C1917] transition-colors hover:bg-white active:bg-[#EFE8DA]"
           >
             <Plus className="h-4 w-4" />
           </button>
@@ -123,7 +124,7 @@ export const MapControls: React.FC<MapControlsProps> = ({
             type="button"
             onClick={onZoomOut}
             aria-label="Zoom out"
-            className="flex h-9 w-9 items-center justify-center text-[#1C1917] transition-colors hover:bg-white active:bg-[#EFE8DA]"
+            className="flex h-9 w-full items-center justify-center text-[#1C1917] transition-colors hover:bg-white active:bg-[#EFE8DA]"
           >
             <Minus className="h-4 w-4" />
           </button>
@@ -133,7 +134,7 @@ export const MapControls: React.FC<MapControlsProps> = ({
             onClick={onRecenter}
             aria-label="Reset to Cagayan de Oro City view"
             title="Reset to Cagayan de Oro City view"
-            className="flex h-9 w-9 items-center justify-center text-[#1C1917] transition-colors hover:bg-white active:bg-[#EFE8DA]"
+            className="flex h-9 w-full items-center justify-center text-[#1C1917] transition-colors hover:bg-white active:bg-[#EFE8DA]"
           >
             <LocateFixed className="h-4 w-4" />
           </button>
@@ -142,7 +143,7 @@ export const MapControls: React.FC<MapControlsProps> = ({
 
       {hasActiveRoute && showLegend && (
         <div
-          className="pointer-events-auto fixed bottom-10 right-3 z-10 hidden flex-wrap items-center gap-3.5 border border-[#1C1917]/20 bg-[#F5F0E6]/95 px-3.5 py-1.5 font-mono text-xs font-medium uppercase tracking-[0.12em] text-[#1C1917] shadow-md backdrop-blur-md md:flex"
+          className="pointer-events-auto fixed bottom-10 right-3 z-10 hidden flex-wrap items-center gap-3.5 border border-[#1C1917]/20 bg-[#F5F0E6] px-3.5 py-1.5 font-mono text-xs font-medium uppercase tracking-[0.12em] text-[#1C1917] shadow-md md:flex"
           aria-label="Transit mode map legend"
         >
           <span className="flex items-center gap-1.5">

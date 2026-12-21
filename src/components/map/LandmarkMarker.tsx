@@ -54,17 +54,17 @@ function MiniMapPopup({
   const status = evaluateOpenStatus(hours);
   return (
     <div className="pointer-events-none mb-1.5 flex flex-col items-center">
-      <div className="flex items-center gap-1.5 whitespace-nowrap rounded-md border border-[#1C1917]/25 bg-[#F5F0E6]/95 px-2.5 py-1 shadow-lg backdrop-blur-sm">
+      <div className="flex items-center gap-1.5 whitespace-nowrap rounded-md border border-[#1C1917]/40 bg-[#FFFDF8] px-2.5 py-1 shadow-lg">
         <span
-          className={`h-1.5 w-1.5 shrink-0 rounded-full ${
+          className={`h-2 w-2 shrink-0 rounded-full ${
             status.isOpen ? 'bg-emerald-600' : 'bg-rose-600'
           }`}
         />
-        <span className="max-w-[140px] truncate text-[11px] font-semibold tracking-tight text-[#1C1917]">
+        <span className="max-w-[160px] truncate text-xs font-bold tracking-normal text-[#1C1917]">
           {label}
         </span>
       </div>
-      <div className="-mt-1 h-2 w-2 rotate-45 border-b border-r border-[#1C1917]/25 bg-[#F5F0E6]" />
+      <div className="-mt-1 h-2 w-2 rotate-45 border-b border-r border-[#1C1917]/40 bg-[#FFFDF8]" />
     </div>
   );
 }
@@ -211,10 +211,10 @@ export const LandmarkMarker: React.FC<LandmarkMarkerProps> = ({
 
       {!showMiniPopup && (
         <span
-          className={`mt-1 whitespace-nowrap rounded-md px-2 py-0.5 text-[11px] font-semibold tracking-tight shadow-sm transition-all ${
+          className={`mt-1.5 whitespace-nowrap rounded-md px-2.5 py-1 text-xs font-bold tracking-normal shadow-lg transition-all ${
             isSelected
-              ? 'bg-[#1C1917] text-[#F5F0E6]'
-              : 'bg-white/95 text-[#1C1917] opacity-0 group-hover:opacity-100'
+              ? 'border border-[#E7C68E]/70 bg-[#1C1917] text-[#FFFDF8]'
+              : 'border border-[#1C1917]/20 bg-[#FFFDF8] text-[#1C1917] opacity-0 group-hover:opacity-100'
           }`}
         >
           {spot.name}
@@ -315,10 +315,10 @@ export const AttractionMarker: React.FC<AttractionMarkerProps> = ({
 
       {!showMiniPopup && (
         <span
-          className={`mt-1 whitespace-nowrap rounded-md px-2 py-0.5 text-[11px] font-semibold tracking-tight shadow-sm transition-all ${
+          className={`mt-1.5 whitespace-nowrap rounded-md px-2.5 py-1 text-xs font-bold tracking-normal shadow-lg transition-all ${
             isSelected
-              ? 'bg-[#881337] text-white'
-              : 'bg-white/95 text-[#1C1917] opacity-0 group-hover:opacity-100'
+              ? 'border border-[#E7C68E]/70 bg-[#881337] text-white'
+              : 'border border-[#1C1917]/20 bg-[#FFFDF8] text-[#1C1917] opacity-0 group-hover:opacity-100'
           }`}
         >
           {attraction.name}
@@ -418,10 +418,10 @@ export const HubMarker: React.FC<HubMarkerProps> = ({
       </div>
       {!showMiniPopup && (
         <span
-          className={`mt-1 whitespace-nowrap rounded px-1.5 py-0.5 text-[10px] font-semibold shadow-sm transition-opacity ${
+          className={`mt-1.5 whitespace-nowrap rounded-md px-2.5 py-1 text-xs font-bold tracking-normal shadow-lg transition-opacity ${
             isSelected
-              ? 'bg-[#1C1917] text-[#F5F0E6] opacity-100'
-              : 'bg-white/95 text-[#1C1917] opacity-0 group-hover:opacity-100'
+              ? 'border border-[#E7C68E]/70 bg-[#1C1917] text-[#FFFDF8] opacity-100'
+              : 'border border-[#1C1917]/20 bg-[#FFFDF8] text-[#1C1917] opacity-0 group-hover:opacity-100'
           }`}
         >
           {hub.shortName}

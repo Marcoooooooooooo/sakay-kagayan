@@ -152,7 +152,14 @@ export const spots: HeritageSpot[] = [
       open: '05:30',
       close: '19:30',
       displayHours: 'Daily 5:30 AM – 7:30 PM',
-      notes: 'Daily Masses from 6:00 AM; evening Masses until 6:30 PM.',
+      notes: 'Daily Masses from 5:45 AM; Sunday Masses 4:15 AM – 8:00 PM.',
+    },
+    massSchedule: {
+      sunday:
+        '4:15 AM, 5:30 AM, 6:45 AM, 8:00 AM, 9:15 AM, 10:30 AM, 12:00 NN, 3:00 PM, 4:15 PM, 5:30 PM, 6:45 PM, 8:00 PM',
+      weekday: '5:45 AM, 12:00 NN, 5:30 PM (Mon–Fri)',
+      saturday: '5:45 AM, 12:00 NN, 5:30 PM & 6:45 PM (Anticipated)',
+      notes: 'Schedules may adjust on San Agustin Fiesta (Aug 28) and Holy Week.',
     },
     phone: '(088) 857-1280',
     website: 'https://www.facebook.com/StAugustineMetropolitanCathedralCDO/',

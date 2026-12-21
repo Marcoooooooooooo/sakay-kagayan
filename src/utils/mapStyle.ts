@@ -1,4 +1,5 @@
 import type maplibregl from 'maplibre-gl';
+import { buildCdoNaturalCanopyCollection } from '../data/cdoGreenery';
 import type { ContrastPreset } from '../types';
 
 type PaintSnapshot = Record<string, Record<string, unknown>>;
@@ -43,6 +44,29 @@ const TARGET_LAYERS: Record<string, string[]> = {
   'highway-name-major': ['text-color', 'text-halo-color', 'text-halo-width'],
 };
 
+const STRAY_DASHED_LAYERS = [
+  'boundary_3',
+  'boundary_disputed',
+  'boundary_2',
+  'road_path_pedestrian',
+  'tunnel_path_pedestrian',
+  'bridge_path_pedestrian',
+  'bridge_path_pedestrian_casing',
+  'park_outline',
+  'road_major_rail',
+  'road_major_rail_hatching',
+  'road_transit_rail',
+  'road_transit_rail_hatching',
+  'tunnel_major_rail',
+  'tunnel_major_rail_hatching',
+  'tunnel_transit_rail',
+  'tunnel_transit_rail_hatching',
+  'bridge_major_rail',
+  'bridge_major_rail_hatching',
+  'bridge_transit_rail',
+  'bridge_transit_rail_hatching',
+];
+
 const snapshots = new WeakMap<maplibregl.Map, PaintSnapshot>();
 
 export function captureOriginalPaints(map: maplibregl.Map): void {
@@ -59,10 +83,82 @@ export function captureOriginalPaints(map: maplibregl.Map): void {
 }
 
 /**
- * Adds extra OpenMapTiles vegetation layers (farmland, orchards, gardens,
- * recreation grounds, meadows, forests) underneath water, roads, and buildings.
+ * Hides OpenFreeMap Liberty's discontinuous gray dashed lines (sub-municipal
+ * boundaries, disconnected pedestrian paths, rails, and park outlines).
+ */
+export function cleanStrayMapLines(map: maplibregl.Map): void {
+  for (const id of STRAY_DASHED_LAYERS) {
+    if (map.getLayer(id)) {
+      try {
+        map.setLayoutProperty(id, 'visibility', 'none');
+      } catch {
+        // Ignore if layer is locked or missing
+      }
+    }
+  }
+  const styleLayers = map.getStyle()?.layers ?? [];
+  for (const layer of styleLayers) {
+    if (layer.type !== 'line') continue;
+    if (
+      layer.id.startsWith('cdo-') ||
+      layer.id.startsWith('route-') ||
+      layer.id.startsWith('traffic-') ||
+      layer.id.startsWith('biking-') ||
+      layer.id.startsWith('measure-')
+    ) {
+      continue;
+    }
+    if (/boundary|rail|path_pedestrian|park_outline/i.test(layer.id)) {
+      try {
+        map.setLayoutProperty(layer.id, 'visibility', 'none');
+      } catch {
+        // Ignore
+      }
+    }
+  }
+}
+
+/**
+ * Adds lush Google-Maps-style greenery layers (supplemental CDO hillside/river
+ * canopy + OpenMapTiles scrub/heath/grass/farmland/orchards/forests).
  */
 export function ensureBotanicalLayers(map: maplibregl.Map): void {
+  if (!map.getSource('cdo-natural-canopy')) {
+    map.addSource('cdo-natural-canopy', {
+      type: 'geojson',
+      data: buildCdoNaturalCanopyCollection() as unknown as GeoJSON.GeoJSON,
+    });
+  }
+
+  const canopyBeforeId = map.getLayer('landuse_residential')
+    ? 'landuse_residential'
+    : map.getLayer('water')
+      ? 'water'
+      : undefined;
+
+  if (!map.getLayer('cdo-natural-canopy-fill')) {
+    map.addLayer(
+      {
+        id: 'cdo-natural-canopy-fill',
+        type: 'fill',
+        source: 'cdo-natural-canopy',
+        paint: {
+          'fill-color': [
+            'match',
+            ['get', 'kind'],
+            'wood',
+            '#A6D69C',
+            'park',
+            '#94CD8E',
+            '#BEE2B2',
+          ],
+          'fill-opacity': 0.72,
+        },
+      },
+      canopyBeforeId
+    );
+  }
+
   if (!map.getSource('openmaptiles')) return;
   const beforeId = map.getLayer('water')
     ? 'water'
@@ -79,8 +175,29 @@ export function ensureBotanicalLayers(map: maplibregl.Map): void {
         'source-layer': 'landcover',
         filter: ['==', ['get', 'class'], 'farmland'],
         paint: {
-          'fill-color': '#C3DEB2',
-          'fill-opacity': 0.74,
+          'fill-color': '#C2DFAF',
+          'fill-opacity': 0.72,
+        },
+      },
+      beforeId
+    );
+  }
+
+  if (!map.getLayer('cdo-landcover-scrub')) {
+    map.addLayer(
+      {
+        id: 'cdo-landcover-scrub',
+        type: 'fill',
+        source: 'openmaptiles',
+        'source-layer': 'landcover',
+        filter: [
+          'in',
+          ['get', 'class'],
+          ['literal', ['scrub', 'heath', 'grass', 'wood']],
+        ],
+        paint: {
+          'fill-color': '#A8D69B',
+          'fill-opacity': 0.68,
         },
       },
       beforeId
@@ -122,6 +239,57 @@ export function ensureBotanicalLayers(map: maplibregl.Map): void {
   }
 }
 
+/**
+ * Lazily adds lightweight AWS Terrarium DEM (capped at maxzoom 11 for smooth
+ * 60fps performance) and optional vector hillshade for Terrain mode.
+ */
+export function ensureTerrainDemSource(map: maplibregl.Map): void {
+  if (!map.getSource('cdo-terrain-dem')) {
+    map.addSource('cdo-terrain-dem', {
+      type: 'raster-dem',
+      tiles: [
+        'https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png',
+      ],
+      encoding: 'terrarium',
+      tileSize: 256,
+      maxzoom: 11,
+    });
+  }
+}
+
+export function applyTerrainHillshade(
+  map: maplibregl.Map,
+  enabled: boolean
+): void {
+  if (enabled) {
+    ensureTerrainDemSource(map);
+    if (!map.getLayer('cdo-terrain-hillshade')) {
+      const beforeId = map.getLayer('water')
+        ? 'water'
+        : map.getLayer('building')
+          ? 'building'
+          : undefined;
+      map.addLayer(
+        {
+          id: 'cdo-terrain-hillshade',
+          type: 'hillshade',
+          source: 'cdo-terrain-dem',
+          paint: {
+            'hillshade-exaggeration': 0.44,
+            'hillshade-highlight-color': '#FFFDF5',
+            'hillshade-shadow-color': '#3A4D3E',
+            'hillshade-accent-color': '#526B56',
+          },
+        },
+        beforeId
+      );
+    }
+    map.setLayoutProperty('cdo-terrain-hillshade', 'visibility', 'visible');
+  } else if (map.getLayer('cdo-terrain-hillshade')) {
+    map.setLayoutProperty('cdo-terrain-hillshade', 'visibility', 'none');
+  }
+}
+
 function setPaintSafe(
   map: maplibregl.Map,
   layerId: string,
@@ -151,30 +319,54 @@ export function applyContrastPreset(
         }
       }
     }
+    setPaintSafe(map, 'cdo-natural-canopy-fill', 'fill-color', [
+      'match',
+      ['get', 'kind'],
+      'wood',
+      '#B5DCA8',
+      'park',
+      '#A1D29B',
+      '#C8E5BD',
+    ]);
+    setPaintSafe(map, 'cdo-natural-canopy-fill', 'fill-opacity', 0.62);
+    setPaintSafe(map, 'cdo-landcover-scrub', 'fill-color', '#B5DCA8');
+    setPaintSafe(map, 'cdo-landcover-scrub', 'fill-opacity', 0.56);
     setPaintSafe(map, 'cdo-landcover-farmland', 'fill-color', '#CFE3BE');
-    setPaintSafe(map, 'cdo-landcover-farmland', 'fill-opacity', 0.45);
-    setPaintSafe(map, 'cdo-landuse-greenery', 'fill-color', '#B2D8A8');
-    setPaintSafe(map, 'cdo-landuse-greenery', 'fill-opacity', 0.55);
+    setPaintSafe(map, 'cdo-landcover-farmland', 'fill-opacity', 0.55);
+    setPaintSafe(map, 'cdo-landuse-greenery', 'fill-color', '#A5D399');
+    setPaintSafe(map, 'cdo-landuse-greenery', 'fill-opacity', 0.68);
     return;
   }
 
   if (preset === 'high-contrast') {
-    // Warm botanical parchment palette with lush layered greens on tree & park areas
+    // Warm architectural parchment palette with lush Google-Maps-style greens
     setPaintSafe(map, 'background', 'background-color', '#F2EEE5');
     setPaintSafe(map, 'landuse_residential', 'fill-color', '#EAE4D8');
-    setPaintSafe(map, 'landuse_residential', 'fill-opacity', 0.72);
+    setPaintSafe(map, 'landuse_residential', 'fill-opacity', 0.62);
 
-    setPaintSafe(map, 'landcover_wood', 'fill-color', '#7DB984');
-    setPaintSafe(map, 'landcover_wood', 'fill-opacity', 0.9);
+    setPaintSafe(map, 'cdo-natural-canopy-fill', 'fill-color', [
+      'match',
+      ['get', 'kind'],
+      'wood',
+      '#A6D69C',
+      'park',
+      '#94CD8E',
+      '#BEE2B2',
+    ]);
+    setPaintSafe(map, 'cdo-natural-canopy-fill', 'fill-opacity', 0.72);
+    setPaintSafe(map, 'cdo-landcover-scrub', 'fill-color', '#A8D69B');
+    setPaintSafe(map, 'cdo-landcover-scrub', 'fill-opacity', 0.68);
+
+    setPaintSafe(map, 'landcover_wood', 'fill-color', '#86C28C');
+    setPaintSafe(map, 'landcover_wood', 'fill-opacity', 0.88);
     setPaintSafe(map, 'landcover_grass', 'fill-color', '#A8D49A');
-    setPaintSafe(map, 'landcover_grass', 'fill-opacity', 0.86);
-    setPaintSafe(map, 'cdo-landcover-farmland', 'fill-color', '#C3DEB2');
-    setPaintSafe(map, 'cdo-landcover-farmland', 'fill-opacity', 0.74);
+    setPaintSafe(map, 'landcover_grass', 'fill-opacity', 0.85);
+    setPaintSafe(map, 'cdo-landcover-farmland', 'fill-color', '#C2DFAF');
+    setPaintSafe(map, 'cdo-landcover-farmland', 'fill-opacity', 0.72);
     setPaintSafe(map, 'cdo-landuse-greenery', 'fill-color', '#93CA8D');
     setPaintSafe(map, 'cdo-landuse-greenery', 'fill-opacity', 0.88);
     setPaintSafe(map, 'park', 'fill-color', '#8EC889');
     setPaintSafe(map, 'park', 'fill-opacity', 0.88);
-    setPaintSafe(map, 'park_outline', 'line-color', '#6BA66B');
     setPaintSafe(map, 'landuse_pitch', 'fill-color', '#A5D396');
     setPaintSafe(map, 'landuse_pitch', 'fill-opacity', 0.85);
     setPaintSafe(map, 'landuse_track', 'fill-color', '#A5D396');
@@ -240,7 +432,6 @@ export function applyContrastPreset(
       setPaintSafe(map, id, 'line-color', '#F2B866');
     }
 
-    // Crisp street names
     for (const id of ['highway-name-minor', 'highway-name-major']) {
       setPaintSafe(map, id, 'text-color', '#1C1917');
       setPaintSafe(map, id, 'text-halo-color', '#FFFDF8');
@@ -253,11 +444,14 @@ export function applyContrastPreset(
   setPaintSafe(map, 'background', 'background-color', '#19232E');
   setPaintSafe(map, 'landuse_residential', 'fill-color', '#202D3B');
   setPaintSafe(map, 'landuse_residential', 'fill-opacity', 0.8);
+  setPaintSafe(map, 'cdo-natural-canopy-fill', 'fill-color', '#1E4634');
+  setPaintSafe(map, 'cdo-natural-canopy-fill', 'fill-opacity', 0.72);
+  setPaintSafe(map, 'cdo-landcover-scrub', 'fill-color', '#1E4A36');
+  setPaintSafe(map, 'cdo-landcover-scrub', 'fill-opacity', 0.7);
   setPaintSafe(map, 'landcover_wood', 'fill-color', '#1E4A36');
   setPaintSafe(map, 'landcover_wood', 'fill-opacity', 0.88);
   setPaintSafe(map, 'park', 'fill-color', '#24553E');
   setPaintSafe(map, 'park', 'fill-opacity', 0.85);
-  setPaintSafe(map, 'park_outline', 'line-color', '#357456');
   setPaintSafe(map, 'cdo-landuse-greenery', 'fill-color', '#24553E');
   setPaintSafe(map, 'cdo-landuse-greenery', 'fill-opacity', 0.85);
   setPaintSafe(map, 'landcover_grass', 'fill-color', '#224E3A');

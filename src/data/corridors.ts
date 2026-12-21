@@ -1646,7 +1646,7 @@ export const corridors: CorridorSegment[] = [
       "mode": "jeepney",
       "instruction": "Board a Macabalan (R1/R3) Centro – Cogon jeepney outside the Port of Cagayan de Oro along Julio Pacana St. and Corrales Ext. to Cogon Public Market.",
       "routeCodeOrSign": "Macabalan (R1) – Cogon",
-      "fareEstimatePhp": 13,
+      "fareEstimatePhp": 14,
       "durationMinutes": 14,
       "path": [
         [
@@ -1736,12 +1736,12 @@ export const corridors: CorridorSegment[] = [
     "id": "cor-macabalan-port-divisoria",
     "fromHubId": "hub-macabalan-port",
     "toAnchorId": "hub-divisoria",
-    "tip": "Tell the driver \"Divisoria\" or \"Pier–Carmen\" when boarding at the port gate; exact ₱13 coins help.",
+    "tip": "Tell the driver \"Divisoria\" or \"Pier–Carmen\" when boarding at the port gate; exact ₱14 coins help.",
     "leg": {
       "mode": "jeepney",
       "instruction": "Ride a Macabalan (R5) Centro jeepney or Pier motorela down Julio Pacana St. and Corrales Ave. to Plaza Divisoria.",
       "routeCodeOrSign": "Macabalan (R5) – Divisoria / Carmen",
-      "fareEstimatePhp": 13,
+      "fareEstimatePhp": 14,
       "durationMinutes": 13,
       "path": [
         [
@@ -1828,7 +1828,7 @@ export const corridors: CorridorSegment[] = [
       "mode": "jeepney",
       "instruction": "Board any Macabalan (R1/R5) jeepney or motorela heading south on Julio Pacana St. directly to Capitol University.",
       "routeCodeOrSign": "Macabalan (R1) – Capitol Univ.",
-      "fareEstimatePhp": 13,
+      "fareEstimatePhp": 14,
       "durationMinutes": 8,
       "path": [
         [

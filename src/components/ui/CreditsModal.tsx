@@ -7,11 +7,13 @@ import { MotorelaIcon } from '../icons/CustomIcons';
 interface CreditsModalProps {
   isOpen: boolean;
   onClose: () => void;
+  onOpenAboutPage?: () => void;
 }
 
 export const CreditsModal: React.FC<CreditsModalProps> = ({
   isOpen,
   onClose,
+  onOpenAboutPage,
 }) => {
   useEffect(() => {
     if (!isOpen) return;
@@ -30,7 +32,7 @@ export const CreditsModal: React.FC<CreditsModalProps> = ({
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           transition={{ duration: 0.14 }}
-          className="fixed inset-0 z-50 flex items-center justify-center bg-[#14110E]/72 p-4"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#14110E]/55 p-4"
           onClick={onClose}
           role="dialog"
           aria-modal="true"
@@ -159,14 +161,32 @@ export const CreditsModal: React.FC<CreditsModalProps> = ({
               <div className="flex items-start gap-2.5 border-l-2 border-[#9A6B2F] bg-[#EFE8DA]/60 p-3.5 text-[#1C1917]/80">
                 <Scale className="mt-0.5 h-4 w-4 shrink-0 text-[#9A6B2F]" />
                 <p className="text-xs leading-relaxed">
-                  <strong>Open Heritage &amp; Fare Notice:</strong> Base map
+                  <strong>Open Heritage &amp; 2026 Fare Notice:</strong> Base map
                   data © OpenStreetMap contributors via OpenFreeMap. Landmark
                   photography is credited to Wikimedia Commons contributors
-                  under CC BY-SA licenses. Fares (₱10–₱13 motorela; ₱13+
-                  jeepney) reflect standard Cagayan de Oro rates and include a
-                  20% discount toggle for Students, Senior Citizens, and PWDs.
+                  under CC BY-SA licenses. Motorela fares follow CDO’s 2026
+                  fuel-indexed tiered ordinance (₱10–₱14 regular; ₱8–₱11.20
+                  discounted) and jeepneys follow LTFRB 2026 rates (₱14
+                  traditional / ₱17 modern base 4 km) with a mandatory 20%
+                  discount for Students, Senior Citizens, and PWDs.
                 </p>
               </div>
+
+              {onOpenAboutPage && (
+                <div className="flex justify-end border-t border-[#1C1917]/15 pt-3">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      onClose();
+                      onOpenAboutPage();
+                    }}
+                    className="inline-flex items-center gap-1.5 border border-[#1C1917] bg-[#1C1917] px-4 py-2 font-mono text-xs font-semibold uppercase tracking-[0.12em] text-[#E7C68E] transition-colors hover:bg-[#9A6B2F] hover:border-[#9A6B2F] hover:text-white"
+                  >
+                    <span>Open Full About Page</span>
+                    <ExternalLink className="h-3.5 w-3.5" />
+                  </button>
+                </div>
+              )}
             </div>
           </motion.div>
         </motion.div>

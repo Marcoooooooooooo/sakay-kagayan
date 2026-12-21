@@ -217,6 +217,12 @@ export const attractions: CommercialAttraction[] = [
       displayHours: 'Daily 6:00 AM – 6:00 PM',
       notes: 'Daily Mass & 3:00 PM Divine Mercy Chaplet; modest dress code observed.',
     },
+    massSchedule: {
+      sunday: '8:00 AM, 10:00 AM, 12:00 NN, 3:00 PM',
+      weekday: '7:00 AM, 3:30 PM (Mon–Fri)',
+      saturday: '8:00 AM, 11:00 AM, 3:30 PM',
+      notes: 'Rosary & Novena at 2:30 PM daily; Confession 2:30–3:15 PM & during weekend Masses. Modest dress code enforced.',
+    },
     admissionNote: 'Free admission (donations welcome)',
     commuteNote:
       'From Bulua Westbound Terminal or Gaisano Bulua, ride an El Salvador / Iligan jeepney or bus and alight at Divine Mercy Hills junction (~25 min west), then walk or ride a motorela uphill.',

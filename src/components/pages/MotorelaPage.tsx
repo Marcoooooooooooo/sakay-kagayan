@@ -13,7 +13,6 @@ import {
   Compass,
   ExternalLink,
 } from 'lucide-react';
-import { spots as heritageSpots } from '../../data/spots';
 import { EditorialNavbar } from '../ui/EditorialNavbar';
 import { MotorelaBlueprint } from './MotorelaBlueprint';
 
@@ -22,7 +21,7 @@ interface MotorelaPageProps {
   onNavigateSection?: (sectionId: string) => void;
   onGoLanding: () => void;
   onBackToMap: () => void;
-  onExploreSpotOnMap: (spotId: string) => void;
+  onExploreSpotOnMap?: (spotId: string) => void;
   onOpenCredits: () => void;
 }
 
@@ -32,17 +31,74 @@ const ARCHIVAL_SPECS = [
   { label: 'Philippine Patent', value: 'Patent No. 2243' },
   { label: 'Chassis Stance', value: '4-Wheel Symmetrical' },
   { label: 'Seating Capacity', value: '6 – 8 Passengers' },
-  { label: 'CDO Base Fare', value: '₱10 – ₱13' },
+  { label: '2026 Base Fare', value: '₱10 – ₱14 (Tiered)' },
 ];
 
 const CHAPTER_LINKS = [
-  { id: 'origins', label: 'I. Origins' },
-  { id: 'chronicle', label: 'II. Chronicle' },
-  { id: 'blueprint', label: 'III. Blueprint' },
-  { id: 'craft', label: 'IV. Folk Craft' },
-  { id: 'routes-rta', label: 'V. Routes & RTA' },
-  { id: 'heritage-trail', label: 'VI. Landmarks' },
-  { id: 'higala-guide', label: 'VII. Phrasebook' },
+  { id: 'origins', label: 'Origins' },
+  { id: 'chronicle', label: 'Chronicle' },
+  { id: 'blueprint', label: 'Blueprint' },
+  { id: 'craft', label: 'Folk Craft' },
+  { id: 'routes-rta', label: 'Fares & RTA' },
+  { id: 'gallery', label: 'Field Gallery' },
+  { id: 'higala-guide', label: 'Phrasebook' },
+];
+
+const MOTORELA_FARE_TIERS = [
+  {
+    gasRange: '₱65.01 – ₱75.00 / L',
+    regular: '₱10.00',
+    discounted: '₱8.00',
+    note: 'Baseline inner-city loop',
+  },
+  {
+    gasRange: '₱75.01 – ₱85.00 / L',
+    regular: '₱12.00',
+    discounted: '₱9.60',
+    note: 'Standard fuel bracket',
+  },
+  {
+    gasRange: '₱85.01 – ₱95.00 / L',
+    regular: '₱13.00',
+    discounted: '₱10.40',
+    note: 'Elevated pump-price tier',
+  },
+  {
+    gasRange: '₱95.01 – ₱105.00 / L',
+    regular: '₱14.00',
+    discounted: '₱11.20',
+    note: 'High fuel-price ceiling',
+  },
+];
+
+const MOTORELA_GALLERY_PLATES = [
+  {
+    id: 'plate-01',
+    num: 'PLATE 01',
+    category: 'Symmetrical Profile',
+    imageUrl: '/images/motorela/motorela-profile.jpg',
+    title: 'Four-Wheel Carriage vs. Sidecar Tricycle',
+    caption:
+      'Side-by-side street comparison showing how Floirendo’s symmetrical 4-wheel carriage centers weight evenly behind the motorcycle prime mover, eliminating lateral pull.',
+  },
+  {
+    id: 'plate-02',
+    num: 'PLATE 02',
+    category: 'Proportion & Clearance',
+    imageUrl: '/images/motorela/motorela-comparison.jpg',
+    title: 'Twin-Bench Cabin & Canopy Stance',
+    caption:
+      'Notice the high-clearance canopy, welded tubular steel frame, and rear entry step designed for quick boarding along Poblacion and Cogon streets.',
+  },
+  {
+    id: 'plate-03',
+    num: 'PLATE 03',
+    category: 'Living Streetscape',
+    imageUrl: '/images/motorela/motorela-street.jpg',
+    title: 'Daily Commuter Service in Northern Mindanao',
+    caption:
+      'Hand-lettered destination placards, custom vinyl upholstery, and open-air side windows turn every neighborhood ride into a moving civic living room.',
+  },
 ];
 
 const COMPARISON_ROWS = [
@@ -71,10 +127,10 @@ const COMPARISON_ROWS = [
     jeepney: 'Manila / Luzon post-WWII surplus evolution',
   },
   {
-    feature: 'Typical CDO Fare',
-    motorela: '₱10 – ₱13 inner-city loop',
+    feature: 'Typical 2026 CDO Fare',
+    motorela: '₱10 – ₱14 tiered inner-city loop',
     tricycle: '₱15 – ₱25+ point-to-point',
-    jeepney: '₱13 – ₱20+ corridor / highway',
+    jeepney: '₱14 (Trad.) / ₱17 (Modern) base 4 km',
   },
 ];
 
@@ -212,7 +268,6 @@ export const MotorelaPage: React.FC<MotorelaPageProps> = ({
   onNavigateSection,
   onGoLanding,
   onBackToMap,
-  onExploreSpotOnMap,
   onOpenCredits,
 }) => {
   const scrollRef = useRef<HTMLDivElement | null>(null);
@@ -377,13 +432,13 @@ export const MotorelaPage: React.FC<MotorelaPageProps> = ({
         </div>
       </section>
 
-      {/* SUB-NAV CHAPTER BAR (Single-line scrollable) */}
+      {/* SUB-NAV CHAPTER BAR (Centered & Decluttered) */}
       <nav
         aria-label="Folio chapters"
-        className="border-b border-[#1C1917]/15 bg-[#EFE8DA]/85"
+        className="border-b border-[#1C1917]/15 bg-[#EFE8DA]/90"
       >
-        <div className="no-scrollbar mx-auto flex max-w-7xl items-center gap-7 overflow-x-auto px-5 py-3.5 sm:px-8 lg:px-12">
-          {CHAPTER_LINKS.map((link) => (
+        <div className="no-scrollbar mx-auto flex max-w-6xl items-center justify-start gap-x-6 gap-y-2 overflow-x-auto px-5 py-3.5 sm:px-8 md:flex-wrap md:justify-center lg:gap-x-8">
+          {CHAPTER_LINKS.map((link, idx) => (
             <button
               key={link.id}
               type="button"
@@ -391,9 +446,12 @@ export const MotorelaPage: React.FC<MotorelaPageProps> = ({
               className={`shrink-0 whitespace-nowrap font-mono text-xs font-medium uppercase tracking-[0.14em] transition-colors hover:text-[#9A6B2F] ${
                 targetSection === link.id
                   ? 'text-[#9A6B2F] underline underline-offset-4'
-                  : 'text-[#1C1917]/70'
+                  : 'text-[#1C1917]/75'
               }`}
             >
+              <span className="mr-1.5 text-[10px] text-[#9A6B2F]/80">
+                {String(idx + 1).padStart(2, '0')}
+              </span>
               {link.label}
             </button>
           ))}
@@ -422,8 +480,8 @@ export const MotorelaPage: React.FC<MotorelaPageProps> = ({
             </h2>
           </div>
 
-          <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-14">
-            <div className="space-y-5 text-sm font-light leading-relaxed text-[#1C1917]/80 lg:col-span-7 sm:text-base">
+          <div className="grid grid-cols-1 items-start gap-10 lg:grid-cols-12 lg:gap-12">
+            <div className="space-y-6 text-sm font-light leading-relaxed text-[#1C1917]/80 lg:col-span-7 sm:text-base">
               <p className="first-letter:float-left first-letter:mr-3.5 first-letter:font-display first-letter:text-6xl first-letter:font-normal first-letter:leading-[0.82] first-letter:text-[#9A6B2F]">
                 Unlike the asymmetric three-wheeled sidecar tricycles found in
                 most Philippine towns, Cagayan de Oro’s{' '}
@@ -456,6 +514,17 @@ export const MotorelaPage: React.FC<MotorelaPageProps> = ({
                 </strong>{' '}
                 in Manila in 1965.
               </p>
+
+              <div className="border-y border-[#1C1917]/15 bg-[#EFE8DA]/55 px-5 py-4 text-xs text-[#1C1917]/85">
+                <p className="font-mono text-xs uppercase tracking-[0.14em] text-[#7A501C]">
+                  Etymology Note
+                </p>
+                <p className="mt-1.5 leading-relaxed">
+                  <strong>Motor</strong> (motorcycle drive unit) +{' '}
+                  <strong>Caretela / Caritela</strong> (traditional two-wheeled
+                  passenger carriage) = <strong>Motorela</strong>.
+                </p>
+              </div>
             </div>
 
             <aside className="flex flex-col justify-between gap-6 lg:col-span-5">
@@ -470,31 +539,57 @@ export const MotorelaPage: React.FC<MotorelaPageProps> = ({
                 </footer>
               </blockquote>
 
-              <div className="border-y border-[#1C1917]/15 py-4 text-xs text-[#1C1917]/80">
+              <div className="border border-[#1C1917]/15 bg-white p-5">
                 <p className="font-mono text-xs uppercase tracking-[0.14em] text-[#7A501C]">
-                  Etymology Note
+                  Archival Patent Summary
                 </p>
-                <p className="mt-1.5 leading-relaxed">
-                  <strong>Motor</strong> (motorcycle drive unit) +{' '}
-                  <strong>Caretela / Caritela</strong> (traditional two-wheeled
-                  passenger carriage) = <strong>Motorela</strong>.
-                </p>
+                <dl className="mt-3 divide-y divide-[#1C1917]/10 text-xs">
+                  <div className="flex justify-between py-2">
+                    <dt className="text-[#1C1917]/65">Patent Title</dt>
+                    <dd className="font-semibold text-[#1C1917]">4-Wheel Motor Carriage</dd>
+                  </div>
+                  <div className="flex justify-between py-2">
+                    <dt className="text-[#1C1917]/65">Patent No.</dt>
+                    <dd className="font-mono font-semibold text-[#1C1917]">PH-2243 (1965)</dd>
+                  </div>
+                  <div className="flex justify-between py-2">
+                    <dt className="text-[#1C1917]/65">Origin City</dt>
+                    <dd className="font-semibold text-[#1C1917]">Cagayan de Oro</dd>
+                  </div>
+                </dl>
               </div>
-
-              <figure className="border border-[#1C1917]/15 bg-white p-2 shadow-sm">
-                <div className="aspect-[16/10] overflow-hidden bg-[#E2D9C7]">
-                  <img
-                    src="/images/motorela/motorela-comparison.jpg"
-                    alt="Real comparison between a four-wheeled motorela (left) and a three-wheeled sidecar tricycle (right)"
-                    loading="lazy"
-                    className="h-full w-full object-cover"
-                  />
-                </div>
-                <figcaption className="mt-2 px-1 font-mono text-[11px] uppercase tracking-[0.1em] text-[#1C1917]/70">
-                  Side-by-side: 4-wheel symmetrical Motorela (left) vs. 3-wheel sidecar tricycle (right)
-                </figcaption>
-              </figure>
             </aside>
+          </div>
+
+          {/* Balanced Two-Column Photographic Plates */}
+          <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+            <figure className="border border-[#1C1917]/15 bg-white p-2.5 shadow-sm">
+              <div className="aspect-[16/10] overflow-hidden bg-[#E2D9C7]">
+                <img
+                  src="/images/motorela/motorela-comparison.jpg"
+                  alt="Real comparison between a four-wheeled motorela (left) and a three-wheeled sidecar tricycle (right)"
+                  loading="lazy"
+                  className="h-full w-full object-cover"
+                />
+              </div>
+              <figcaption className="mt-2.5 px-1 font-mono text-[11px] uppercase tracking-[0.1em] text-[#1C1917]/75">
+                Plate A • Symmetrical 4-wheel Motorela (left) vs. 3-wheel sidecar tricycle (right)
+              </figcaption>
+            </figure>
+
+            <figure className="border border-[#1C1917]/15 bg-white p-2.5 shadow-sm">
+              <div className="aspect-[16/10] overflow-hidden bg-[#E2D9C7]">
+                <img
+                  src="/images/motorela/motorela-street.jpg"
+                  alt="Motorelas operating along a Northern Mindanao street"
+                  loading="lazy"
+                  className="h-full w-full object-cover"
+                />
+              </div>
+              <figcaption className="mt-2.5 px-1 font-mono text-[11px] uppercase tracking-[0.1em] text-[#1C1917]/75">
+                Plate B • Active motorelas serving daily inner-city street corridors
+              </figcaption>
+            </figure>
           </div>
 
           {/* Hairline-Ruled Comparison Ledger */}
@@ -776,24 +871,107 @@ export const MotorelaPage: React.FC<MotorelaPageProps> = ({
                     Fares &amp; 20% Discounts
                   </h3>
                   <p className="mt-2.5 text-xs font-light leading-relaxed text-[#1C1917]/75 sm:text-sm">
-                    Standard downtown motorela trips cost <strong>₱10–₱13</strong>;
-                    jeepneys start at <strong>₱13</strong>. Students (RA 11314),
-                    Senior Citizens (RA 9994), and PWDs (RA 10754) receive a
-                    mandatory <strong>20% discount</strong>—toggle this in Map
-                    Settings to auto-compute discounted fares.
+                    Under CDO’s March 2026 fuel-indexed fare ordinance,
+                    motorela fares adjust between <strong>₱10–₱14</strong>;
+                    traditional jeepneys start at <strong>₱14</strong> (modern{' '}
+                    <strong>₱17</strong>). Students (RA 11314), Senior Citizens
+                    (RA 9994), and PWDs (RA 10754) receive a mandatory{' '}
+                    <strong>20% discount</strong>—toggle this in Map Settings.
                   </p>
                 </div>
                 <p className="mt-5 border-t border-[#1C1917]/10 pt-3 font-mono text-[11px] uppercase tracking-[0.12em] text-[#7A501C]">
-                  ₱10–₱13 Base · -20% RA 11314 / 9994 / 10754
+                  ₱10–₱14 Tiered · -20% RA 11314 / 9994 / 10754
                 </p>
               </div>
             </article>
           </div>
+
+          {/* Official 2026 CDO Fare Matrices */}
+          <div className="mt-10 grid grid-cols-1 gap-6 lg:grid-cols-12">
+            <div className="border border-[#1C1917]/20 bg-white lg:col-span-8">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#1C1917]/15 bg-[#EFE8DA]/80 px-5 py-3.5">
+                <div>
+                  <p className="font-mono text-xs font-semibold uppercase tracking-[0.14em] text-[#7A501C]">
+                    2026 Official CDO Motorela Fare Matrix
+                  </p>
+                  <p className="mt-0.5 text-xs text-[#1C1917]/70">
+                    Amending City Ord. No. 13431-2018 • Fuel-Indexed Tiered Rates (Posted Matrix Required)
+                  </p>
+                </div>
+                <span className="border border-[#9A6B2F]/40 bg-white px-2.5 py-1 font-mono text-[11px] font-semibold text-[#7A501C]">
+                  MARCH 2026
+                </span>
+              </div>
+              <div className="overflow-x-auto">
+                <table className="w-full min-w-[460px] border-collapse text-left text-xs">
+                  <thead>
+                    <tr className="border-b border-[#1C1917]/15 bg-[#FAF7F2] font-mono text-[11px] uppercase tracking-[0.12em] text-[#1C1917]/70">
+                      <th className="px-5 py-3">Local Gasoline Price</th>
+                      <th className="px-4 py-3">Regular Fare</th>
+                      <th className="px-4 py-3 text-[#7A501C]">Student / Senior / PWD (−20%)</th>
+                      <th className="px-4 py-3">Tier Note</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-[#1C1917]/10">
+                    {MOTORELA_FARE_TIERS.map((tier) => (
+                      <tr key={tier.gasRange} className="hover:bg-[#EFE8DA]/35">
+                        <td className="px-5 py-3 font-mono font-medium text-[#1C1917]">
+                          {tier.gasRange}
+                        </td>
+                        <td className="px-4 py-3 font-bold text-[#1C1917]">
+                          {tier.regular}
+                        </td>
+                        <td className="px-4 py-3 font-bold text-[#7A501C]">
+                          {tier.discounted}
+                        </td>
+                        <td className="px-4 py-3 text-[#1C1917]/70">
+                          {tier.note}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <aside className="flex flex-col justify-between border border-[#1C1917]/20 bg-[#1C1917] p-6 text-[#F5F0E6] lg:col-span-4">
+              <div>
+                <p className="font-mono text-xs uppercase tracking-[0.14em] text-[#E7C68E]">
+                  LTFRB Region X Reference (2026)
+                </p>
+                <h3 className="mt-1.5 font-display text-2xl font-normal text-white">
+                  PUJ Jeepney <span className="italic">Base Fares</span>
+                </h3>
+                <div className="mt-4 space-y-3 border-t border-white/15 pt-4 text-xs">
+                  <div className="flex items-baseline justify-between gap-2">
+                    <span className="text-[#F5F0E6]/80">Traditional PUJ (First 4 km)</span>
+                    <span className="font-mono text-sm font-bold text-[#E7C68E]">₱14.00</span>
+                  </div>
+                  <div className="flex items-baseline justify-between gap-2 text-[11px] text-[#F5F0E6]/65">
+                    <span>Succeeding km / −20% Min</span>
+                    <span className="font-mono">+₱2.00/km · ₱11.20</span>
+                  </div>
+                  <div className="my-2 h-px bg-white/10" />
+                  <div className="flex items-baseline justify-between gap-2">
+                    <span className="text-[#F5F0E6]/80">Modern PUJ (First 4 km)</span>
+                    <span className="font-mono text-sm font-bold text-[#E7C68E]">₱17.00</span>
+                  </div>
+                  <div className="flex items-baseline justify-between gap-2 text-[11px] text-[#F5F0E6]/65">
+                    <span>Succeeding km / −20% Min</span>
+                    <span className="font-mono">+₱2.40/km · ₱13.60</span>
+                  </div>
+                </div>
+              </div>
+              <p className="mt-5 border-t border-white/15 pt-3 text-[11px] leading-relaxed text-[#F5F0E6]/70">
+                Drivers must display an official LGU fare matrix inside the cabin before charging above the base rate.
+              </p>
+            </aside>
+          </div>
         </motion.section>
 
-        {/* CHAPTER VI: CURATED HERITAGE LANDMARK PLATES */}
+        {/* CHAPTER VI: MOTORELA FIELD PHOTOGRAPHY & CRAFT GALLERY */}
         <motion.section
-          id="heritage-trail"
+          id="gallery"
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 'some' }}
@@ -803,12 +981,12 @@ export const MotorelaPage: React.FC<MotorelaPageProps> = ({
           <div className="mb-10 flex flex-wrap items-end justify-between gap-4 border-b border-[#1C1917]/20 pb-4">
             <div>
               <p className="font-mono text-xs uppercase tracking-[0.14em] text-[#7A501C]">
-                Chapter VI • Car-Free Postcard Trail
+                Chapter VI • Field Photography
               </p>
               <h2 className="mt-2 font-display text-4xl font-light tracking-tight sm:text-5xl">
-                Ten Landmarks{' '}
+                The Motorela{' '}
                 <span className="italic font-normal">
-                  Reached by Public Transit
+                  in Frame &amp; Detail
                 </span>
               </h2>
             </div>
@@ -822,46 +1000,33 @@ export const MotorelaPage: React.FC<MotorelaPageProps> = ({
             </button>
           </div>
 
-          <div className="grid grid-cols-1 gap-x-8 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
-            {heritageSpots.map((spot, idx) => (
-              <figure key={spot.id} className="group flex flex-col">
+          <div className="grid grid-cols-1 gap-8 md:grid-cols-3">
+            {MOTORELA_GALLERY_PLATES.map((plate) => (
+              <figure
+                key={plate.id}
+                className="group flex flex-col border border-[#1C1917]/15 bg-white p-3 shadow-sm"
+              >
                 <div className="aspect-[4/3] overflow-hidden bg-[#E2D9C7]">
-                  {spot.imageUrl && (
-                    <img
-                      src={spot.imageUrl}
-                      alt={spot.name}
-                      loading="lazy"
-                      className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.03]"
-                    />
-                  )}
+                  <img
+                    src={plate.imageUrl}
+                    alt={plate.title}
+                    loading="lazy"
+                    className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.03]"
+                  />
                 </div>
 
-                <figcaption className="mt-4 flex flex-1 flex-col justify-between">
+                <figcaption className="mt-4 flex flex-1 flex-col justify-between px-1 pb-1">
                   <div>
                     <div className="flex items-center justify-between font-mono text-xs uppercase tracking-[0.14em] text-[#7A501C]">
-                      <span>PLATE {String(idx + 1).padStart(2, '0')}</span>
-                      <span>{spot.category}</span>
+                      <span>{plate.num}</span>
+                      <span>{plate.category}</span>
                     </div>
                     <h3 className="mt-1.5 font-display text-2xl font-normal text-[#1C1917]">
-                      {spot.name}
+                      {plate.title}
                     </h3>
-                    <p className="mt-0.5 font-display text-base italic text-[#1C1917]/65">
-                      {spot.subtitle}
+                    <p className="mt-2 text-xs font-light leading-relaxed text-[#1C1917]/75">
+                      {plate.caption}
                     </p>
-                    <p className="mt-2.5 text-xs font-light leading-relaxed text-[#1C1917]/75">
-                      {spot.heritageBlurb}
-                    </p>
-                  </div>
-
-                  <div className="mt-4 border-t border-[#1C1917]/15 pt-3">
-                    <button
-                      type="button"
-                      onClick={() => onExploreSpotOnMap(spot.id)}
-                      className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-[0.18em] text-[#1C1917] transition-colors hover:text-[#9A6B2F]"
-                    >
-                      <span>Route on Map</span>
-                      <ArrowRight className="h-3.5 w-3.5" />
-                    </button>
                   </div>
                 </figcaption>
               </figure>

@@ -151,21 +151,12 @@ export const MotorelaBlueprint: React.FC = () => {
                     left: `${part.pos.xPct}%`,
                     top: `${part.pos.yPct}%`,
                   }}
-                  className={`group absolute -translate-x-1/2 -translate-y-1/2 flex h-7 w-7 items-center justify-center rounded-full border-2 font-mono text-xs font-bold shadow-lg transition-transform ${
+                  className={`group absolute -translate-x-1/2 -translate-y-1/2 flex h-7 w-7 items-center justify-center rounded-full border-2 font-mono text-xs font-bold shadow-md transition-colors ${
                     isSelected
-                      ? 'z-20 scale-125 border-white bg-amber-500 text-slate-950 ring-4 ring-amber-400/40'
-                      : 'z-10 border-sky-300 bg-[#0A1E3D]/95 text-sky-100 hover:scale-110 hover:border-amber-300'
+                      ? 'z-20 border-white bg-[#1C1917] text-[#E7C68E] ring-2 ring-[#E7C68E]'
+                      : 'z-10 border-sky-300 bg-[#0A1E3D]/95 text-sky-100 hover:border-amber-300 hover:bg-[#1C1917]'
                   }`}
                 >
-                  {isSelected && (
-                    <motion.span
-                      layoutId="blueprint-pulse"
-                      aria-hidden="true"
-                      animate={{ scale: [1, 1.55, 1], opacity: [0.65, 0, 0.65] }}
-                      transition={{ duration: 2.2, repeat: Infinity, ease: 'easeInOut' }}
-                      className="pointer-events-none absolute inset-0 rounded-full border-2 border-amber-300"
-                    />
-                  )}
                   <span className="relative z-10">{part.num}</span>
                   <span className="pointer-events-none absolute bottom-full mb-2 hidden whitespace-nowrap rounded-md border border-sky-300/30 bg-[#07162E]/95 px-2 py-0.5 font-sans text-[10px] font-semibold text-white shadow-md group-hover:block">
                     {part.shortName}

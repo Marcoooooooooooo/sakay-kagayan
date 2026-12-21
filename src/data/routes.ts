@@ -8,7 +8,7 @@ export const routes: CommuteRoute[] = [
     id: 'route-cogon-city-museum',
     fromHubId: 'hub-cogon',
     toSpotId: 'spot-city-museum',
-    totalFareRangePhp: '₱10 – ₱13',
+    totalFareRangePhp: '₱10 – ₱14',
     totalDurationMin: 8,
     commuterTip:
       'Tell the motorela driver "Water Tower" or "City Museum" before boarding; exact ₱10 coins speed up drop-off at Fernandez St.',
@@ -41,7 +41,7 @@ export const routes: CommuteRoute[] = [
     id: 'route-cogon-gaston-park',
     fromHubId: 'hub-cogon',
     toSpotId: 'spot-gaston-park',
-    totalFareRangePhp: '₱10 – ₱13',
+    totalFareRangePhp: '₱10 – ₱14',
     totalDurationMin: 9,
     commuterTip:
       'Ask for "Gaston Park" when flagging a motorela at Cogon; most Divisoria-bound units pass straight through Capistrano St.',
@@ -72,7 +72,7 @@ export const routes: CommuteRoute[] = [
     id: 'route-cogon-cathedral',
     fromHubId: 'hub-cogon',
     toSpotId: 'spot-cathedral',
-    totalFareRangePhp: '₱10 – ₱13',
+    totalFareRangePhp: '₱10 – ₱14',
     totalDurationMin: 9,
     commuterTip:
       'Simply say "Cathedral" or "Simbahan" to the driver; Sunday mornings see frequent motorelas queuing along Fernandez St.',
@@ -105,7 +105,7 @@ export const routes: CommuteRoute[] = [
     id: 'route-cogon-museo-de-oro',
     fromHubId: 'hub-cogon',
     toSpotId: 'spot-museo-de-oro',
-    totalFareRangePhp: '₱10 – ₱13',
+    totalFareRangePhp: '₱10 – ₱14',
     totalDurationMin: 8,
     commuterTip:
       'Tell the driver "XU" or "Xavier University" and disembark at the main Corrales Ave. gate; bring a valid ID for campus visitor log-in.',
@@ -138,7 +138,7 @@ export const routes: CommuteRoute[] = [
     id: 'route-cogon-three-cultures',
     fromHubId: 'hub-cogon',
     toSpotId: 'spot-three-cultures',
-    totalFareRangePhp: '₱10 – ₱13',
+    totalFareRangePhp: '₱10 – ₱14',
     totalDurationMin: 12,
     commuterTip:
       'Look for "Capitol Univ." or "Puntod / Pier" signboards along Osmeña St.; ask the driver to drop you at the main Capitol University gate.',
@@ -312,7 +312,7 @@ export const routes: CommuteRoute[] = [
     id: 'route-divisoria-three-cultures',
     fromHubId: 'hub-divisoria',
     toSpotId: 'spot-three-cultures',
-    totalFareRangePhp: '₱10 – ₱13',
+    totalFareRangePhp: '₱10 – ₱14',
     totalDurationMin: 11,
     commuterTip:
       'Flag a northbound motorela along Velez St. heading to Macabalan or Capitol University; tell the driver "Capitol Univ." before boarding.',

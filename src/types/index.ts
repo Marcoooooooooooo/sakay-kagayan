@@ -25,9 +25,20 @@ export interface OperatingHours {
 
 export type MapMode = '2d' | '2.5d' | '3d-terrain';
 
+export type MapBaseLayer = 'default' | 'terrain';
+
+export type MapTool = 'none' | 'measure' | 'coords';
+
 export type ContrastPreset = 'high-contrast' | 'standard' | 'dark-civic';
 
 export type FareProfile = 'regular' | 'discounted';
+
+export interface MassSchedule {
+  sunday: string;
+  weekday: string;
+  saturday?: string;
+  notes?: string;
+}
 
 export interface CityConfig {
   id: string;
@@ -73,6 +84,7 @@ export interface CommercialAttraction {
   admissionNote?: string;
   commuteNote: string;
   highlights?: string[];
+  massSchedule?: MassSchedule;
   imageUrl?: string;
   externalLinks?: ExternalLink[];
 }
@@ -102,12 +114,15 @@ export type DestinationPoint =
 
 export interface AppSettings {
   mapMode: MapMode;
+  baseLayer: MapBaseLayer;
   contrastPreset: ContrastPreset;
   fareProfile: FareProfile;
   showOriginPins: boolean;
   showLegend: boolean;
   showTraffic: boolean;
-  realistic3DSatellite: boolean;
+  showBiking: boolean;
+  showAirQuality: boolean;
+  showEnvHazards: boolean;
   animateRouteGlow: boolean;
   autoFitRoute: boolean;
   tomtomApiKey: string;
@@ -136,6 +151,7 @@ export interface HeritageSpot {
   address?: string;
   visitingInfo?: string;
   hours: OperatingHours;
+  massSchedule?: MassSchedule;
   phone?: string;
   website?: string;
   historyParagraphs?: string[];

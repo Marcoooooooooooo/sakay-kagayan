@@ -7,6 +7,7 @@ import {
   Bus,
   ChevronLeft,
   ChevronRight,
+  Church,
   Clock,
   Compass,
   CornerUpRight,
@@ -26,6 +27,7 @@ import {
   Search,
   Settings2,
   ShoppingBag,
+  Smartphone,
   Sparkles,
   Store,
   Wallet,
@@ -63,6 +65,8 @@ interface MapSidebarProps {
   onOpenMotorela: () => void;
   onOpenSettings: () => void;
   onOpenCredits: () => void;
+  onOpenInstallApp?: () => void;
+  isAppInstalled?: boolean;
   spots: HeritageSpot[];
   attractions: CommercialAttraction[];
   hubs: TransitHub[];
@@ -127,6 +131,8 @@ export const MapSidebar: React.FC<MapSidebarProps> = ({
   onOpenMotorela,
   onOpenSettings,
   onOpenCredits,
+  onOpenInstallApp,
+  isAppInstalled = false,
   spots,
   attractions,
   hubs,
@@ -1224,6 +1230,51 @@ export const MapSidebar: React.FC<MapSidebarProps> = ({
                             )}
                           </div>
 
+                          {/* Mass Schedule (for Cathedrals & Shrines) */}
+                          {destination.spot.massSchedule && (
+                            <div className="border border-[#9A6B2F]/35 bg-[#FAF6EE] p-3.5">
+                              <div className="flex items-center gap-2 border-b border-[#9A6B2F]/20 pb-2">
+                                <Church className="h-4 w-4 text-[#7A501C]" />
+                                <p className="font-mono text-xs font-semibold uppercase tracking-[0.12em] text-[#7A501C]">
+                                  Holy Mass Schedule
+                                </p>
+                              </div>
+                              <dl className="mt-2.5 space-y-2 text-xs">
+                                <div>
+                                  <dt className="font-mono text-[10px] font-semibold uppercase tracking-wider text-[#1C1917]/65">
+                                    Sunday
+                                  </dt>
+                                  <dd className="mt-0.5 font-medium text-[#1C1917]">
+                                    {destination.spot.massSchedule.sunday}
+                                  </dd>
+                                </div>
+                                <div>
+                                  <dt className="font-mono text-[10px] font-semibold uppercase tracking-wider text-[#1C1917]/65">
+                                    Weekdays (Mon–Fri)
+                                  </dt>
+                                  <dd className="mt-0.5 font-medium text-[#1C1917]">
+                                    {destination.spot.massSchedule.weekday}
+                                  </dd>
+                                </div>
+                                {destination.spot.massSchedule.saturday && (
+                                  <div>
+                                    <dt className="font-mono text-[10px] font-semibold uppercase tracking-wider text-[#1C1917]/65">
+                                      Saturday
+                                    </dt>
+                                    <dd className="mt-0.5 font-medium text-[#1C1917]">
+                                      {destination.spot.massSchedule.saturday}
+                                    </dd>
+                                  </div>
+                                )}
+                              </dl>
+                              {destination.spot.massSchedule.notes && (
+                                <p className="mt-2 border-t border-[#9A6B2F]/15 pt-2 text-[11px] italic text-[#1C1917]/70">
+                                  {destination.spot.massSchedule.notes}
+                                </p>
+                              )}
+                            </div>
+                          )}
+
                           {/* Multi-paragraph History */}
                           <div className="space-y-3">
                             <h3 className="font-display text-xl font-medium text-[#1C1917]">
@@ -1395,6 +1446,50 @@ export const MapSidebar: React.FC<MapSidebarProps> = ({
                               </div>
                             )}
                           </div>
+
+                          {destination.attraction.massSchedule && (
+                            <div className="border border-[#9A6B2F]/35 bg-[#FAF6EE] p-3.5">
+                              <div className="flex items-center gap-2 border-b border-[#9A6B2F]/20 pb-2">
+                                <Church className="h-4 w-4 text-[#7A501C]" />
+                                <p className="font-mono text-xs font-semibold uppercase tracking-[0.12em] text-[#7A501C]">
+                                  Holy Mass Schedule
+                                </p>
+                              </div>
+                              <dl className="mt-2.5 space-y-2 text-xs">
+                                <div>
+                                  <dt className="font-mono text-[10px] font-semibold uppercase tracking-wider text-[#1C1917]/65">
+                                    Sunday
+                                  </dt>
+                                  <dd className="mt-0.5 font-medium text-[#1C1917]">
+                                    {destination.attraction.massSchedule.sunday}
+                                  </dd>
+                                </div>
+                                <div>
+                                  <dt className="font-mono text-[10px] font-semibold uppercase tracking-wider text-[#1C1917]/65">
+                                    Weekdays (Mon–Fri)
+                                  </dt>
+                                  <dd className="mt-0.5 font-medium text-[#1C1917]">
+                                    {destination.attraction.massSchedule.weekday}
+                                  </dd>
+                                </div>
+                                {destination.attraction.massSchedule.saturday && (
+                                  <div>
+                                    <dt className="font-mono text-[10px] font-semibold uppercase tracking-wider text-[#1C1917]/65">
+                                      Saturday
+                                    </dt>
+                                    <dd className="mt-0.5 font-medium text-[#1C1917]">
+                                      {destination.attraction.massSchedule.saturday}
+                                    </dd>
+                                  </div>
+                                )}
+                              </dl>
+                              {destination.attraction.massSchedule.notes && (
+                                <p className="mt-2 border-t border-[#9A6B2F]/15 pt-2 text-[11px] italic text-[#1C1917]/70">
+                                  {destination.attraction.massSchedule.notes}
+                                </p>
+                              )}
+                            </div>
+                          )}
 
                           <p className="leading-relaxed">
                             {destination.attraction.description}
@@ -1881,15 +1976,32 @@ export const MapSidebar: React.FC<MapSidebarProps> = ({
             )}
           </div>
         )}
+
+        {/* Pinned Sidebar Footer with Get App (PWA) */}
+        {onOpenInstallApp && (
+          <div className="flex shrink-0 items-center justify-between gap-2 border-t border-[#1C1917]/15 bg-[#EFE8DA]/90 px-4 py-2.5">
+            <span className="font-mono text-[11px] uppercase tracking-[0.12em] text-[#1C1917]/65">
+              Beta · CDO Transit Atlas
+            </span>
+            <button
+              type="button"
+              onClick={onOpenInstallApp}
+              className="inline-flex items-center gap-1.5 border border-[#1C1917] bg-[#1C1917] px-3 py-1.5 font-mono text-[11px] font-semibold uppercase tracking-[0.12em] text-[#E7C68E] transition-colors hover:bg-[#9A6B2F] hover:border-[#9A6B2F] hover:text-white"
+            >
+              <Smartphone className="h-3.5 w-3.5" />
+              <span>{isAppInstalled ? 'Web App Installed' : 'Get App'}</span>
+            </button>
+          </div>
+        )}
       </aside>
 
-      {/* Google-Maps-Style Edge Collapse Handle */}
+      {/* High-Contrast Dark Edge Collapse Handle */}
       <button
         type="button"
         onClick={onToggleCollapse}
         aria-label={isCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
         title={isCollapsed ? 'Show panel' : 'Collapse panel'}
-        className={`pointer-events-auto fixed top-1/2 z-20 hidden h-14 w-6 -translate-y-1/2 items-center justify-center border border-l-0 border-[#1C1917]/20 bg-[#F5F0E6] text-[#1C1917] shadow-md transition-all duration-300 ease-out hover:bg-[#1C1917] hover:text-[#E7C68E] md:flex ${
+        className={`pointer-events-auto fixed top-1/2 z-20 hidden h-14 w-7 -translate-y-1/2 items-center justify-center border border-l-0 border-[#E7C68E]/40 bg-[#1C1917] text-[#E7C68E] shadow-xl transition-all duration-300 ease-out hover:bg-[#9A6B2F] hover:text-white md:flex ${
           isCollapsed ? 'left-0' : 'left-[22.5rem] lg:left-[25.5rem]'
         }`}
       >

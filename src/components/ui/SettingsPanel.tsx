@@ -114,7 +114,7 @@ export const SettingsPanel: React.FC<SettingsPanelProps> = ({
                 >
                   <span className="flex items-center gap-2.5 font-display text-lg font-medium text-[#1C1917]">
                     <Mountain className="h-4 w-4 text-[#9A6B2F]" />
-                    Map View &amp; Realistic 3D
+                    Map View &amp; 3D Terrain
                   </span>
                   {openGroups.mapMode ? (
                     <ChevronDown className="h-4 w-4 text-[#1C1917]/60" />
@@ -163,31 +163,37 @@ export const SettingsPanel: React.FC<SettingsPanelProps> = ({
                       })}
                     </div>
 
-                    <label className="flex cursor-pointer items-center justify-between gap-3 border border-[#1C1917]/15 bg-white px-3.5 py-2.5">
-                      <div>
-                        <p className="font-semibold text-[#1C1917]">
-                          Realistic Satellite + Buildings in 3D
-                        </p>
-                        <p className="mt-0.5 text-xs text-[#1C1917]/65">
-                          Drapes Esri imagery + 3D buildings &amp; roads
-                        </p>
-                      </div>
-                      <input
-                        type="checkbox"
-                        checked={settings.realistic3DSatellite}
-                        onChange={(e) =>
-                          onUpdateSettings({
-                            realistic3DSatellite: e.target.checked,
-                          })
-                        }
-                        className="h-4 w-4 accent-[#9A6B2F]"
-                      />
-                    </label>
+                    <div className="grid grid-cols-2 gap-2">
+                      <button
+                        type="button"
+                        onClick={() => onUpdateSettings({ baseLayer: 'default' })}
+                        aria-pressed={settings.baseLayer === 'default'}
+                        className={`border px-3 py-2 text-left text-xs font-semibold transition-colors ${
+                          settings.baseLayer === 'default'
+                            ? 'border-[#1C1917] bg-[#1C1917] text-[#E7C68E]'
+                            : 'border-[#1C1917]/20 bg-white text-[#1C1917] hover:border-[#9A6B2F]'
+                        }`}
+                      >
+                        Default Vector
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => onUpdateSettings({ baseLayer: 'terrain' })}
+                        aria-pressed={settings.baseLayer === 'terrain'}
+                        className={`border px-3 py-2 text-left text-xs font-semibold transition-colors ${
+                          settings.baseLayer === 'terrain'
+                            ? 'border-[#1C1917] bg-[#1C1917] text-[#E7C68E]'
+                            : 'border-[#1C1917]/20 bg-white text-[#1C1917] hover:border-[#9A6B2F]'
+                        }`}
+                      >
+                        Terrain Hillshade
+                      </button>
+                    </div>
 
                     <div className="flex items-center justify-between gap-2 border border-[#1C1917]/15 bg-white px-3.5 py-2.5">
                       <div>
                         <p className="font-semibold text-[#1C1917]">
-                          3D Terrain &amp; Imagery Cache
+                          3D Elevation Cache
                         </p>
                         <p className="mt-0.5 text-xs text-[#1C1917]/65">
                           {terrainCacheCount === 0

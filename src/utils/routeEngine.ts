@@ -42,7 +42,12 @@ function formatFareRange(legs: RouteLeg[]): string {
   if (totalPhp === 0) return 'Free (Walk)';
   const hasMotorized = legs.some((l) => l.fareEstimatePhp > 0);
   if (!hasMotorized) return 'Free (Walk)';
-  const upper = totalPhp <= 15 ? totalPhp + 3 : Math.round(totalPhp * 1.1);
+  const upper =
+    totalPhp === 10
+      ? 14
+      : totalPhp <= 15
+        ? totalPhp + 3
+        : Math.round(totalPhp * 1.1);
   return totalPhp === upper ? `₱${totalPhp}` : `₱${totalPhp} – ₱${upper}`;
 }
 
@@ -140,7 +145,7 @@ function resolvePresetRoute(hub: TransitHub, spot: HeritageSpot): CommuteRoute {
             dKm <= 3.5
               ? 'Poblacion Motorela'
               : inferLptrpJeepneyLabel(anchorCoords, spot.coordinates),
-          fareEstimatePhp: dKm <= 3.5 ? 10 : Math.min(25, Math.max(13, Math.round(13 + (dKm - 3.5) * 2))),
+          fareEstimatePhp: dKm <= 3.5 ? 10 : Math.min(25, Math.max(14, Math.round(14 + (dKm - 4.0) * 2))),
           durationMinutes: Math.max(6, Math.round((dKm / 14) * 60)),
           path: [anchorCoords, spot.coordinates],
         };
@@ -274,7 +279,7 @@ export function resolveCommuteRoute(
   }
 
   const mins = Math.max(12, Math.round((directDistKm / 17) * 60));
-  const fare = Math.min(45, Math.max(13, Math.round(13 + (directDistKm - 3.8) * 2.2)));
+  const fare = Math.min(45, Math.max(14, Math.round(14 + (directDistKm - 4.0) * 2.0)));
   const lptrpSign = inferLptrpJeepneyLabel(origin.coordinates, spot.coordinates);
   const legs: RouteLeg[] = [
     {
@@ -425,7 +430,7 @@ export function resolveAnyToAnyRoute(
     const isMotorela = lastMileKm <= 3.5;
     const leg2Fare = isMotorela
       ? 10
-      : Math.max(13, Math.round(13 + (lastMileKm - 3.5) * 2.2));
+      : Math.max(14, Math.round(14 + (lastMileKm - 4.0) * 2.0));
     const leg2Min = isMotorela
       ? Math.max(5, Math.round((lastMileKm / 14) * 60))
       : Math.max(12, Math.round((lastMileKm / 18) * 60));
@@ -491,7 +496,7 @@ export function resolveAnyToAnyRoute(
 
   // Case D: Cross-city / Uptown / Highway CDO LPTRP Jeepney
   const mins = Math.max(14, Math.round((dKm / 17) * 60));
-  const fare = Math.min(45, Math.max(13, Math.round(13 + (dKm - 3.8) * 2.2)));
+  const fare = Math.min(45, Math.max(14, Math.round(14 + (dKm - 4.0) * 2.0)));
   const lptrpSign = inferLptrpJeepneyLabel(originCoords, destCoords);
   const legs: RouteLeg[] = [
     {

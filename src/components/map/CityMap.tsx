@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import maplibregl from 'maplibre-gl';
-import { AlertTriangle, Bus, Compass, Crosshair, Landmark, ShoppingBag, X } from 'lucide-react';
+import { AlertTriangle, Bus, Check, Compass, Copy, Crosshair, Landmark, Ruler, ShoppingBag, Undo2, X } from 'lucide-react';
 import type {
   AppSettings,
   CityConfig,
@@ -10,11 +10,23 @@ import type {
   DestinationPoint,
   HeritageSpot,
   LngLat,
+  MapBaseLayer,
   MapCategoryFilter,
   MapMode,
+  MapTool,
   OriginPoint,
   TransitHub,
 } from '../../types';
+import {
+  buildCdoBoundaryLineFeature,
+  buildCdoOutsideMaskFeature,
+  isPointInsideCdo,
+} from '../../data/cdoBoundary';
+import {
+  buildAirQualityCollection,
+  buildBikingLayerCollection,
+  buildEnvHazardsCollection,
+} from '../../data/mapOverlays';
 import {
   buildRouteEndpointsCollection,
   buildRouteFeatureCollection,
@@ -22,14 +34,13 @@ import {
 } from '../../utils/geojson';
 import {
   applyContrastPreset,
+  applyTerrainHillshade,
   captureOriginalPaints,
+  cleanStrayMapLines,
   ensureBotanicalLayers,
+  ensureTerrainDemSource,
 } from '../../utils/mapStyle';
 import { haversineKm, resolveAnyToAnyRoute } from '../../utils/routeEngine';
-import {
-  ensureImageryProtocolRegistered,
-  ensureTerrainProtocolRegistered,
-} from '../../utils/terrainCache';
 import {
   buildTrafficFeatureCollection,
   fetchLiveTomTomTraffic,
@@ -42,33 +53,10 @@ import {
   HubMarker,
   LandmarkMarker,
 } from './LandmarkMarker';
+import { LayersControl } from './LayersControl';
 import { MapControls } from './MapControls';
 
 const POPUP_MIN_ZOOM = 15.2;
-
-// Hide ALL vector land/water polygons in 3D Satellite mode so Macajalar Bay coastline
-// is pure Esri satellite imagery with zero angular vector trapezoids.
-const SATELLITE_HIDDEN_LAYERS = [
-  'water',
-  'waterway_river',
-  'waterway_other',
-  'waterway_tunnel',
-  'landuse_residential',
-  'landuse_pitch',
-  'landuse_track',
-  'landuse_cemetery',
-  'landuse_hospital',
-  'landuse_school',
-  'landcover_grass',
-  'landcover_wood',
-  'landcover_sand',
-  'landcover_wetland',
-  'landcover_ice',
-  'park',
-  'park_outline',
-  'building',
-  'road_area_pattern',
-];
 
 interface CityMapProps {
   cityConfig: CityConfig;
@@ -91,6 +79,7 @@ interface CityMapProps {
   onSelectHub: (hubId: string) => void;
   onChangeMapMode: (mode: MapMode) => void;
   onToggleTraffic: () => void;
+  onUpdateSettings: (patch: Partial<AppSettings>) => void;
   onOpenSettings: () => void;
 }
 
@@ -135,6 +124,7 @@ export const CityMap: React.FC<CityMapProps> = ({
   onSelectHub,
   onChangeMapMode,
   onToggleTraffic,
+  onUpdateSettings,
   onOpenSettings,
 }) => {
   const containerRef = useRef<HTMLDivElement | null>(null);
@@ -148,6 +138,12 @@ export const CityMap: React.FC<CityMapProps> = ({
     () => cityConfig.defaultZoom >= 14
   );
   const [focusedPoint, setFocusedPoint] = useState<FocusedPoint>(null);
+  const [activeTool, setActiveTool] = useState<MapTool>('none');
+  const [measurePoints, setMeasurePoints] = useState<LngLat[]>([]);
+  const [inspectedCoord, setInspectedCoord] = useState<LngLat | null>(null);
+  const [copiedCoord, setCopiedCoord] = useState(false);
+  const activeToolRef = useRef<MapTool>('none');
+  activeToolRef.current = activeTool;
   const dismissedFocusIdRef = useRef<string | null>(null);
   const hoverTimerRef = useRef<number | null>(null);
 
@@ -222,6 +218,7 @@ export const CityMap: React.FC<CityMapProps> = ({
       window.clearTimeout(hoverTimerRef.current);
       hoverTimerRef.current = null;
     }
+    if (typeof window !== 'undefined' && window.innerWidth < 768) return;
     const map = mapRef.current;
     if (!map || map.getZoom() < POPUP_MIN_ZOOM) return;
     hoverTimerRef.current = window.setTimeout(() => {
@@ -342,13 +339,12 @@ export const CityMap: React.FC<CityMapProps> = ({
     (
       map: maplibregl.Map,
       mode: MapMode,
-      realisticSat: boolean,
+      baseLayer: MapBaseLayer,
       contrastPreset: AppSettings['contrastPreset'],
       shouldEasePitch: boolean
     ) => {
       const style = map.getStyle();
       const show3DBuildings = mode === '2.5d' || mode === '3d-terrain';
-      const useSatellite = mode === '3d-terrain' && realisticSat;
 
       if (style?.layers) {
         const visibility = show3DBuildings ? 'visible' : 'none';
@@ -361,121 +357,30 @@ export const CityMap: React.FC<CityMapProps> = ({
         }
       }
 
-      if (mode === '3d-terrain') {
-        ensureTerrainProtocolRegistered();
-        if (!map.getSource('terrain-dem')) {
-          map.addSource('terrain-dem', {
-            type: 'raster-dem',
-            tiles: ['cached-terrarium://{z}/{x}/{y}.png'],
-            tileSize: 256,
-            encoding: 'terrarium',
-            maxzoom: 14,
-          });
+      if (map.getLayer('building-3d')) {
+        try {
+          map.setLayerZoomRange('building-3d', 14.5, 24);
+        } catch {
+          // Ignore if layer doesn't support zoom range update
         }
-
-        if (!useSatellite) {
-          if (!map.getLayer('terrain-hillshade')) {
-            const beforeLayer = map.getLayer('building')
-              ? 'building'
-              : map.getLayer('road_minor_casing')
-              ? 'road_minor_casing'
-              : undefined;
-            map.addLayer(
-              {
-                id: 'terrain-hillshade',
-                type: 'hillshade',
-                source: 'terrain-dem',
-                paint: {
-                  'hillshade-exaggeration': 0.35,
-                  'hillshade-shadow-color': '#0F172A',
-                  'hillshade-highlight-color': '#FFFFFF',
-                },
-              },
-              beforeLayer
-            );
-          } else {
-            map.setLayoutProperty('terrain-hillshade', 'visibility', 'visible');
-          }
-        } else if (map.getLayer('terrain-hillshade')) {
-          // Hide hillshade over satellite sea/land to avoid polygon artifacts
-          map.setLayoutProperty('terrain-hillshade', 'visibility', 'none');
-        }
-
-        map.setTerrain({
-          source: 'terrain-dem',
-          exaggeration: useSatellite ? 1.15 : 1.45,
-        });
-
-        if (useSatellite) {
-          ensureImageryProtocolRegistered();
-          if (!map.getSource('esri-satellite')) {
-            map.addSource('esri-satellite', {
-              type: 'raster',
-              tiles: ['cached-imagery://{z}/{y}/{x}'],
-              tileSize: 256,
-              maxzoom: 18,
-            });
-          }
-          if (!map.getLayer('esri-satellite-layer')) {
-            const beforeRoads = map.getLayer('road_minor_casing')
-              ? 'road_minor_casing'
-              : map.getLayer('building')
-              ? 'building'
-              : undefined;
-            map.addLayer(
-              {
-                id: 'esri-satellite-layer',
-                type: 'raster',
-                source: 'esri-satellite',
-                paint: { 'raster-opacity': 1 },
-              },
-              beforeRoads
-            );
-          } else {
-            map.setLayoutProperty('esri-satellite-layer', 'visibility', 'visible');
-          }
-
-          for (const layerId of SATELLITE_HIDDEN_LAYERS) {
-            if (map.getLayer(layerId)) {
-              map.setLayoutProperty(layerId, 'visibility', 'none');
-            }
-          }
-          if (map.getLayer('building-3d')) {
-            map.setPaintProperty('building-3d', 'fill-extrusion-color', '#E2E8F0');
-            map.setPaintProperty('building-3d', 'fill-extrusion-opacity', 0.72);
-          }
-        } else {
-          if (map.getLayer('esri-satellite-layer')) {
-            map.setLayoutProperty('esri-satellite-layer', 'visibility', 'none');
-          }
-          for (const layerId of SATELLITE_HIDDEN_LAYERS) {
-            if (map.getLayer(layerId)) {
-              map.setLayoutProperty(layerId, 'visibility', 'visible');
-            }
-          }
-          applyContrastPreset(map, contrastPreset);
-        }
-      } else {
-        if (map.getTerrain()) {
-          map.setTerrain(null);
-        }
-        if (map.getLayer('terrain-hillshade')) {
-          map.setLayoutProperty('terrain-hillshade', 'visibility', 'none');
-        }
-        if (map.getLayer('esri-satellite-layer')) {
-          map.setLayoutProperty('esri-satellite-layer', 'visibility', 'none');
-        }
-        for (const layerId of SATELLITE_HIDDEN_LAYERS) {
-          if (map.getLayer(layerId)) {
-            map.setLayoutProperty(layerId, 'visibility', 'visible');
-          }
-        }
-        applyContrastPreset(map, contrastPreset);
       }
+
+      if (mode === '3d-terrain') {
+        ensureTerrainDemSource(map);
+        map.setTerrain({
+          source: 'cdo-terrain-dem',
+          exaggeration: 1.15,
+        });
+      } else if (map.getTerrain()) {
+        map.setTerrain(null);
+      }
+
+      applyTerrainHillshade(map, baseLayer === 'terrain' || mode === '3d-terrain');
+      applyContrastPreset(map, contrastPreset);
 
       if (shouldEasePitch) {
         const currentBearing = map.getBearing();
-        const targetPitch = mode === '2d' ? 0 : mode === '3d-terrain' ? 58 : 52;
+        const targetPitch = mode === '2d' ? 0 : mode === '3d-terrain' ? 54 : 48;
         const targetBearing =
           mode === '2d'
             ? 0
@@ -486,7 +391,7 @@ export const CityMap: React.FC<CityMapProps> = ({
         map.easeTo({
           pitch: targetPitch,
           bearing: targetBearing,
-          duration: 500,
+          duration: 450,
         });
       }
     },
@@ -625,11 +530,21 @@ export const CityMap: React.FC<CityMapProps> = ({
     setMarkerContainersReady(true);
 
     map.on('click', (e) => {
+      const pt: LngLat = [
+        Math.round(e.lngLat.lng * 100000) / 100000,
+        Math.round(e.lngLat.lat * 100000) / 100000,
+      ];
       if (isPickingRef.current) {
-        onPickCustomOriginRef.current([
-          Math.round(e.lngLat.lng * 100000) / 100000,
-          Math.round(e.lngLat.lat * 100000) / 100000,
-        ]);
+        onPickCustomOriginRef.current(pt);
+        return;
+      }
+      if (activeToolRef.current === 'measure') {
+        setMeasurePoints((prev) => [...prev, pt]);
+        return;
+      }
+      if (activeToolRef.current === 'coords') {
+        setInspectedCoord(pt);
+        setCopiedCoord(false);
         return;
       }
       setFocusedPoint(null);
@@ -644,9 +559,16 @@ export const CityMap: React.FC<CityMapProps> = ({
       }
     });
 
-    // Only auto-open popup when zoomed in tightly (>= 15.2) directly over a spot
+    // Only auto-open popup on desktop when zoomed in tightly (>= 15.2) directly over a spot
     map.on('moveend', () => {
-      if (isPickingRef.current || map.getZoom() < POPUP_MIN_ZOOM) return;
+      if (typeof window !== 'undefined' && window.innerWidth < 768) return;
+      if (
+        isPickingRef.current ||
+        activeToolRef.current !== 'none' ||
+        map.getZoom() < POPUP_MIN_ZOOM
+      ) {
+        return;
+      }
       const c = map.getCenter();
       const centerLngLat: LngLat = [c.lng, c.lat];
       let nearestSpot: HeritageSpot | null = null;
@@ -678,7 +600,292 @@ export const CityMap: React.FC<CityMapProps> = ({
     map.on('load', () => {
       isLoadedRef.current = true;
       captureOriginalPaints(map);
+      cleanStrayMapLines(map);
       ensureBotanicalLayers(map);
+
+      // CDO Municipal Boundary & Outside-CDO Light Veil
+      const labelBeforeId = map.getLayer('place_city')
+        ? 'place_city'
+        : map.getLayer('place_town')
+          ? 'place_town'
+          : map.getLayer('highway-name-major')
+            ? 'highway-name-major'
+            : undefined;
+
+      map.addSource('cdo-outside-mask', {
+        type: 'geojson',
+        data: buildCdoOutsideMaskFeature() as unknown as GeoJSON.GeoJSON,
+      });
+
+      map.addLayer(
+        {
+          id: 'cdo-outside-mask-fill',
+          type: 'fill',
+          source: 'cdo-outside-mask',
+          paint: {
+            'fill-color': '#FAF7F0',
+            'fill-opacity': [
+              'interpolate',
+              ['linear'],
+              ['zoom'],
+              10.5,
+              0.52,
+              12.5,
+              0.42,
+              14.5,
+              0.22,
+              16,
+              0.1,
+            ],
+          },
+        },
+        labelBeforeId
+      );
+
+      map.addSource('cdo-boundary-line', {
+        type: 'geojson',
+        data: buildCdoBoundaryLineFeature() as unknown as GeoJSON.GeoJSON,
+      });
+
+      map.addLayer(
+        {
+          id: 'cdo-boundary-casing',
+          type: 'line',
+          source: 'cdo-boundary-line',
+          layout: { 'line-join': 'round', 'line-cap': 'round' },
+          paint: {
+            'line-color': '#FFFFFF',
+            'line-width': 3.5,
+            'line-opacity': 0.72,
+          },
+        },
+        labelBeforeId
+      );
+
+      map.addLayer(
+        {
+          id: 'cdo-boundary-stroke',
+          type: 'line',
+          source: 'cdo-boundary-line',
+          layout: { 'line-join': 'round', 'line-cap': 'round' },
+          paint: {
+            'line-color': '#8B2635',
+            'line-width': 1.9,
+            'line-dasharray': [4, 2],
+            'line-opacity': 0.85,
+          },
+        },
+        labelBeforeId
+      );
+
+      // Map Details Overlays (Biking, Air Quality, Env Hazards — all start hidden)
+      const overlayBeforeId = map.getLayer('highway-name-minor')
+        ? 'highway-name-minor'
+        : undefined;
+
+      map.addSource('cdo-env-hazards', {
+        type: 'geojson',
+        data: buildEnvHazardsCollection() as unknown as GeoJSON.GeoJSON,
+      });
+      map.addLayer(
+        {
+          id: 'cdo-env-hazards-fill',
+          type: 'fill',
+          source: 'cdo-env-hazards',
+          layout: { visibility: 'none' },
+          paint: {
+            'fill-color': ['get', 'color'],
+            'fill-opacity': 0.22,
+          },
+        },
+        overlayBeforeId
+      );
+      map.addLayer(
+        {
+          id: 'cdo-env-hazards-outline',
+          type: 'line',
+          source: 'cdo-env-hazards',
+          layout: { visibility: 'none' },
+          paint: {
+            'line-color': ['get', 'color'],
+            'line-width': 1.6,
+            'line-dasharray': [3, 2],
+            'line-opacity': 0.85,
+          },
+        },
+        overlayBeforeId
+      );
+
+      map.addSource('cdo-biking', {
+        type: 'geojson',
+        data: buildBikingLayerCollection() as unknown as GeoJSON.GeoJSON,
+      });
+      map.addLayer(
+        {
+          id: 'cdo-biking-lines',
+          type: 'line',
+          source: 'cdo-biking',
+          layout: {
+            visibility: 'none',
+            'line-join': 'round',
+            'line-cap': 'round',
+          },
+          paint: {
+            'line-color': ['get', 'color'],
+            'line-width': ['interpolate', ['linear'], ['zoom'], 11, 2.5, 15, 4.8],
+            'line-opacity': 0.9,
+          },
+        },
+        overlayBeforeId
+      );
+
+      map.addSource('cdo-air-quality', {
+        type: 'geojson',
+        data: buildAirQualityCollection() as unknown as GeoJSON.GeoJSON,
+      });
+      map.addLayer({
+        id: 'cdo-air-quality-circles',
+        type: 'circle',
+        source: 'cdo-air-quality',
+        layout: { visibility: 'none' },
+        paint: {
+          'circle-radius': ['interpolate', ['linear'], ['zoom'], 11, 12, 15, 18],
+          'circle-color': ['get', 'color'],
+          'circle-opacity': 0.88,
+          'circle-stroke-width': 2.5,
+          'circle-stroke-color': '#FFFFFF',
+        },
+      });
+      map.addLayer({
+        id: 'cdo-air-quality-labels',
+        type: 'symbol',
+        source: 'cdo-air-quality',
+        layout: {
+          visibility: 'none',
+          'text-field': ['to-string', ['get', 'aqi']],
+          'text-size': 11,
+          'text-font': ['Noto Sans Bold'],
+          'text-allow-overlap': true,
+        },
+        paint: {
+          'text-color': '#FFFFFF',
+        },
+      });
+
+      // Overlay Click Popups
+      const openOverlayPopup = (
+        lngLat: maplibregl.LngLatLike,
+        title: string,
+        badge: string,
+        body: string
+      ) => {
+        trafficPopupRef.current?.remove();
+        const box = document.createElement('div');
+        box.className = 'min-w-[210px] max-w-[260px] bg-[#F5F0E6] p-2.5 text-xs text-[#1C1917]';
+        const h = document.createElement('div');
+        h.className = 'font-display text-base font-bold leading-snug text-[#1C1917]';
+        h.textContent = title;
+        const b = document.createElement('div');
+        b.className = 'mt-1 inline-block bg-[#1C1917] px-2 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-[#E7C68E]';
+        b.textContent = badge;
+        const p = document.createElement('p');
+        p.className = 'mt-1.5 text-xs leading-relaxed text-[#1C1917]/80';
+        p.textContent = body;
+        box.append(h, b, p);
+        trafficPopupRef.current = new maplibregl.Popup({
+          closeButton: true,
+          closeOnClick: true,
+          offset: 10,
+          maxWidth: '270px',
+        })
+          .setLngLat(lngLat)
+          .setDOMContent(box)
+          .addTo(map);
+      };
+
+      map.on('click', 'cdo-biking-lines', (e) => {
+        if (activeToolRef.current !== 'none' || isPickingRef.current) return;
+        const props = e.features?.[0]?.properties as Record<string, unknown> | undefined;
+        if (!props) return;
+        openOverlayPopup(
+          e.lngLat,
+          String(props.name ?? 'Bike Corridor'),
+          `${String(props.laneType ?? 'Bikeway')} · ${String(props.lengthKm ?? '')} km`,
+          String(props.notes ?? '')
+        );
+      });
+
+      map.on('click', 'cdo-air-quality-circles', (e) => {
+        if (activeToolRef.current !== 'none' || isPickingRef.current) return;
+        const props = e.features?.[0]?.properties as Record<string, unknown> | undefined;
+        if (!props) return;
+        openOverlayPopup(
+          e.lngLat,
+          String(props.name ?? 'AQI Station'),
+          `AQI ${String(props.aqi ?? '')} (${String(props.category ?? '')}) · PM2.5 ${String(props.pm25 ?? '')}`,
+          `${String(props.advisory ?? '')} (${String(props.source ?? '')})`
+        );
+      });
+
+      map.on('click', 'cdo-env-hazards-fill', (e) => {
+        if (activeToolRef.current !== 'none' || isPickingRef.current) return;
+        const props = e.features?.[0]?.properties as Record<string, unknown> | undefined;
+        if (!props) return;
+        openOverlayPopup(
+          e.lngLat,
+          String(props.name ?? 'Hazard Zone'),
+          `${String(props.hazardType ?? 'Advisory')} · ${String(props.severity ?? '')}`,
+          `${String(props.advisory ?? '')} (${String(props.agency ?? '')})`
+        );
+      });
+
+      for (const layerId of [
+        'cdo-biking-lines',
+        'cdo-air-quality-circles',
+        'cdo-env-hazards-fill',
+      ]) {
+        map.on('mouseenter', layerId, () => {
+          if (!isPickingRef.current && activeToolRef.current === 'none') {
+            map.getCanvas().style.cursor = 'pointer';
+          }
+        });
+        map.on('mouseleave', layerId, () => {
+          map.getCanvas().style.cursor =
+            isPickingRef.current || activeToolRef.current !== 'none'
+              ? 'crosshair'
+              : '';
+        });
+      }
+
+      // Measure Distance Tool Source & Layers
+      map.addSource('cdo-measure', {
+        type: 'geojson',
+        data: { type: 'FeatureCollection', features: [] },
+      });
+      map.addLayer({
+        id: 'cdo-measure-line',
+        type: 'line',
+        source: 'cdo-measure',
+        filter: ['==', ['geometry-type'], 'LineString'],
+        layout: { 'line-join': 'round', 'line-cap': 'round' },
+        paint: {
+          'line-color': '#1C1917',
+          'line-width': 3,
+          'line-dasharray': [2, 1.5],
+        },
+      });
+      map.addLayer({
+        id: 'cdo-measure-points',
+        type: 'circle',
+        source: 'cdo-measure',
+        filter: ['==', ['geometry-type'], 'Point'],
+        paint: {
+          'circle-radius': 5.5,
+          'circle-color': '#E7C68E',
+          'circle-stroke-width': 2.5,
+          'circle-stroke-color': '#1C1917',
+        },
+      });
 
       if (typeof window !== 'undefined' && window.innerWidth >= 768 && !isSidebarCollapsedRef.current) {
         map.easeTo({
@@ -1011,7 +1218,7 @@ export const CityMap: React.FC<CityMapProps> = ({
       syncMapModeAndVisuals(
         map,
         settingsRef.current.mapMode,
-        settingsRef.current.realistic3DSatellite,
+        settingsRef.current.baseLayer,
         settingsRef.current.contrastPreset,
         false
       );
@@ -1048,8 +1255,9 @@ export const CityMap: React.FC<CityMapProps> = ({
   useEffect(() => {
     const map = mapRef.current;
     if (!map) return;
-    map.getCanvas().style.cursor = isPickingOrigin ? 'crosshair' : '';
-  }, [isPickingOrigin]);
+    map.getCanvas().style.cursor =
+      isPickingOrigin || activeTool !== 'none' ? 'crosshair' : '';
+  }, [activeTool, isPickingOrigin]);
 
   useEffect(() => {
     const map = mapRef.current;
@@ -1062,7 +1270,95 @@ export const CityMap: React.FC<CityMapProps> = ({
     }
   }, [activeRoute, origin]);
 
+  // Sync Measure Distance GeoJSON
   useEffect(() => {
+    const map = mapRef.current;
+    if (!map || !isLoadedRef.current) return;
+    const src = map.getSource('cdo-measure') as
+      | maplibregl.GeoJSONSource
+      | undefined;
+    if (!src) return;
+    const features: GeoJSON.Feature[] = [];
+    if (measurePoints.length >= 2) {
+      features.push({
+        type: 'Feature',
+        properties: {},
+        geometry: { type: 'LineString', coordinates: measurePoints },
+      });
+    }
+    for (const pt of measurePoints) {
+      features.push({
+        type: 'Feature',
+        properties: {},
+        geometry: { type: 'Point', coordinates: pt },
+      });
+    }
+    src.setData({ type: 'FeatureCollection', features });
+  }, [measurePoints]);
+
+  // Sync Biking, Air Quality, and Env Hazards Overlays
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map || !isLoadedRef.current) return;
+    if (map.getLayer('cdo-biking-lines')) {
+      map.setLayoutProperty(
+        'cdo-biking-lines',
+        'visibility',
+        settings.showBiking ? 'visible' : 'none'
+      );
+    }
+    const aqiVis = settings.showAirQuality ? 'visible' : 'none';
+    for (const id of ['cdo-air-quality-circles', 'cdo-air-quality-labels']) {
+      if (map.getLayer(id)) map.setLayoutProperty(id, 'visibility', aqiVis);
+    }
+    const hazVis = settings.showEnvHazards ? 'visible' : 'none';
+    for (const id of ['cdo-env-hazards-fill', 'cdo-env-hazards-outline']) {
+      if (map.getLayer(id)) map.setLayoutProperty(id, 'visibility', hazVis);
+    }
+  }, [settings.showAirQuality, settings.showBiking, settings.showEnvHazards]);
+
+  // Dynamic Outside-CDO Mask: lighten non-CDO areas when zoomed out,
+  // but automatically clear the mask when selecting an outside-CDO spot/origin!
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map || !isLoadedRef.current) return;
+    if (!map.getLayer('cdo-outside-mask-fill')) return;
+
+    const shouldUnmaskOutside =
+      (destCoords !== null && !isPointInsideCdo(destCoords)) ||
+      (isDirectionsActive && !isPointInsideCdo(originCoords));
+
+    const maskColor =
+      settings.contrastPreset === 'dark-civic' ? '#19232E' : '#FAF7F0';
+    map.setPaintProperty('cdo-outside-mask-fill', 'fill-color', maskColor);
+
+    if (shouldUnmaskOutside) {
+      map.setPaintProperty('cdo-outside-mask-fill', 'fill-opacity', 0);
+      if (map.getLayer('cdo-boundary-stroke')) {
+        map.setPaintProperty('cdo-boundary-stroke', 'line-opacity', 0.55);
+      }
+    } else {
+      map.setPaintProperty('cdo-outside-mask-fill', 'fill-opacity', [
+        'interpolate',
+        ['linear'],
+        ['zoom'],
+        10.5,
+        0.52,
+        12.5,
+        0.42,
+        14.5,
+        0.22,
+        16,
+        0.1,
+      ]);
+      if (map.getLayer('cdo-boundary-stroke')) {
+        map.setPaintProperty('cdo-boundary-stroke', 'line-opacity', 0.85);
+      }
+    }
+  }, [destCoords, isDirectionsActive, originCoords, settings.contrastPreset]);
+
+  useEffect(() => {
+    if (typeof window !== 'undefined' && window.innerWidth < 768) return;
     const map = mapRef.current;
     const marker = customDestMarkerRef.current;
     if (!map || !marker) return;
@@ -1074,6 +1370,7 @@ export const CityMap: React.FC<CityMapProps> = ({
   }, [destination]);
 
   useEffect(() => {
+    if (typeof window !== 'undefined' && window.innerWidth < 768) return;
     const map = mapRef.current;
     const marker = popupMarkerRef.current;
     if (!map || !marker) return;
@@ -1095,7 +1392,12 @@ export const CityMap: React.FC<CityMapProps> = ({
       typeof window !== 'undefined' &&
       window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-    if (!activeRoute || !settings.animateRouteGlow || prefersReducedMotion) {
+    if (
+      !activeRoute ||
+      !settings.animateRouteGlow ||
+      settings.mapMode !== '2d' ||
+      prefersReducedMotion
+    ) {
       return;
     }
 
@@ -1103,7 +1405,8 @@ export const CityMap: React.FC<CityMapProps> = ({
     const start = performance.now();
 
     const animate = (now: number) => {
-      const map = mapRef.current;
+      if (typeof window !== 'undefined' && window.innerWidth < 768) return;
+    const map = mapRef.current;
       if (map && isLoadedRef.current) {
         const t = (now - start) / 1000;
         const opacity = 0.2 + 0.16 * (0.5 + 0.5 * Math.sin(t * 2.8));
@@ -1122,9 +1425,10 @@ export const CityMap: React.FC<CityMapProps> = ({
 
     rafId = requestAnimationFrame(animate);
     return () => cancelAnimationFrame(rafId);
-  }, [activeRoute, settings.animateRouteGlow]);
+  }, [activeRoute, settings.animateRouteGlow, settings.mapMode]);
 
   useEffect(() => {
+    if (typeof window !== 'undefined' && window.innerWidth < 768) return;
     const map = mapRef.current;
     if (!map || !isLoadedRef.current) return;
 
@@ -1160,6 +1464,7 @@ export const CityMap: React.FC<CityMapProps> = ({
   ]);
 
   useEffect(() => {
+    if (typeof window !== 'undefined' && window.innerWidth < 768) return;
     const map = mapRef.current;
     if (!map || !isLoadedRef.current) return;
     const modeChanged = prevMapModeRef.current !== settings.mapMode;
@@ -1168,18 +1473,19 @@ export const CityMap: React.FC<CityMapProps> = ({
     syncMapModeAndVisuals(
       map,
       settings.mapMode,
-      settings.realistic3DSatellite,
+      settings.baseLayer,
       settings.contrastPreset,
       modeChanged
     );
   }, [
+    settings.baseLayer,
     settings.contrastPreset,
     settings.mapMode,
-    settings.realistic3DSatellite,
     syncMapModeAndVisuals,
   ]);
 
   useEffect(() => {
+    if (typeof window !== 'undefined' && window.innerWidth < 768) return;
     const map = mapRef.current;
     if (!map || !isLoadedRef.current) return;
     syncTrafficLayers(map, settings.showTraffic, settings.tomtomApiKey);
@@ -1188,7 +1494,8 @@ export const CityMap: React.FC<CityMapProps> = ({
   useEffect(() => {
     if (!settings.showTraffic || !settings.tomtomApiKey.trim()) return;
     const intervalId = window.setInterval(() => {
-      const map = mapRef.current;
+      if (typeof window !== 'undefined' && window.innerWidth < 768) return;
+    const map = mapRef.current;
       if (map && isLoadedRef.current) {
         syncTrafficLayers(map, true, settings.tomtomApiKey);
       }
@@ -1197,6 +1504,7 @@ export const CityMap: React.FC<CityMapProps> = ({
   }, [settings.showTraffic, settings.tomtomApiKey, syncTrafficLayers]);
 
   useEffect(() => {
+    if (typeof window !== 'undefined' && window.innerWidth < 768) return;
     const map = mapRef.current;
     if (!map || !isLoadedRef.current || !activeCategoryFilter) return;
 
@@ -1244,6 +1552,7 @@ export const CityMap: React.FC<CityMapProps> = ({
   }, []);
 
   const handleRecenter = useCallback(() => {
+    if (typeof window !== 'undefined' && window.innerWidth < 768) return;
     const map = mapRef.current;
     if (!map) return;
     if (activeCategoryFilter) {
@@ -1360,8 +1669,8 @@ export const CityMap: React.FC<CityMapProps> = ({
       <div
         className={`pointer-events-auto fixed top-4 z-20 hidden flex-wrap items-center gap-1.5 transition-all duration-300 md:flex ${
           isSidebarCollapsed
-            ? 'left-14 right-[24.5rem]'
-            : 'left-[23.25rem] right-[24.5rem] lg:left-[26.25rem] lg:right-[24.5rem]'
+            ? 'left-14 right-[22.5rem]'
+            : 'left-[23.25rem] right-[22.5rem] lg:left-[26.25rem] lg:right-[22.5rem]'
         }`}
         role="toolbar"
         aria-label="Quick map category filters"
@@ -1380,7 +1689,7 @@ export const CityMap: React.FC<CityMapProps> = ({
             },
             {
               id: 'commercial',
-              label: 'Malls & Mkt',
+              label: 'Malls & Markets',
               icon: <ShoppingBag className="h-3.5 w-3.5" />,
             },
             {
@@ -1421,6 +1730,126 @@ export const CityMap: React.FC<CityMapProps> = ({
         )}
       </div>
 
+      {/* Floating Map Tool Bar (Measure Distance / Inspect Coords) */}
+      {activeTool !== 'none' && (
+        <div className="pointer-events-auto fixed left-1/2 top-28 z-30 flex -translate-x-1/2 items-center gap-2.5 border border-[#1C1917]/25 bg-[#1C1917] px-4 py-2 text-xs text-[#F5F0E6] shadow-2xl md:top-16">
+          {activeTool === 'measure' ? (
+            <>
+              <Ruler className="h-4 w-4 shrink-0 text-[#E7C68E]" />
+              {(() => {
+                let totalKm = 0;
+                for (let i = 1; i < measurePoints.length; i += 1) {
+                  totalKm += haversineKm(measurePoints[i - 1], measurePoints[i]);
+                }
+                const distText =
+                  totalKm < 1
+                    ? `${Math.round(totalKm * 1000)} m`
+                    : `${totalKm.toFixed(2)} km`;
+                return (
+                  <span className="whitespace-nowrap font-mono">
+                    {measurePoints.length === 0
+                      ? 'Click map points to measure'
+                      : `${distText} (${measurePoints.length} pts)`}
+                  </span>
+                );
+              })()}
+              {measurePoints.length > 0 && (
+                <>
+                  <button
+                    type="button"
+                    onClick={() => setMeasurePoints((p) => p.slice(0, -1))}
+                    title="Undo last point"
+                    className="inline-flex items-center gap-1 border border-white/20 px-2 py-1 text-[11px] hover:border-[#E7C68E]"
+                  >
+                    <Undo2 className="h-3 w-3" />
+                    Undo
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setMeasurePoints([])}
+                    className="border border-white/20 px-2 py-1 text-[11px] hover:border-[#E7C68E]"
+                  >
+                    Clear
+                  </button>
+                </>
+              )}
+            </>
+          ) : (
+            <>
+              <Crosshair className="h-4 w-4 shrink-0 text-[#E7C68E]" />
+              {inspectedCoord ? (
+                <>
+                  <span className="whitespace-nowrap font-mono">
+                    {inspectedCoord[1].toFixed(5)}°N, {inspectedCoord[0].toFixed(5)}°E ·{' '}
+                    {isPointInsideCdo(inspectedCoord) ? 'Inside CDO' : 'Outside CDO'}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      navigator.clipboard?.writeText(
+                        `${inspectedCoord[1].toFixed(5)}, ${inspectedCoord[0].toFixed(5)}`
+                      );
+                      setCopiedCoord(true);
+                    }}
+                    className="inline-flex items-center gap-1 border border-white/20 px-2 py-1 text-[11px] hover:border-[#E7C68E]"
+                  >
+                    {copiedCoord ? (
+                      <Check className="h-3 w-3 text-emerald-400" />
+                    ) : (
+                      <Copy className="h-3 w-3" />
+                    )}
+                    {copiedCoord ? 'Copied' : 'Copy'}
+                  </button>
+                </>
+              ) : (
+                <span className="whitespace-nowrap font-mono">
+                  Click anywhere on the map to inspect coordinates
+                </span>
+              )}
+            </>
+          )}
+          <button
+            type="button"
+            onClick={() => {
+              setActiveTool('none');
+              setMeasurePoints([]);
+              setInspectedCoord(null);
+            }}
+            aria-label="Close map tool"
+            className="ml-1 border border-white/20 p-1 text-[#F5F0E6]/80 hover:text-white"
+          >
+            <X className="h-3.5 w-3.5" />
+          </button>
+        </div>
+      )}
+
+      <LayersControl
+        baseLayer={settings.baseLayer}
+        showTraffic={settings.showTraffic}
+        showBiking={settings.showBiking}
+        showAirQuality={settings.showAirQuality}
+        showEnvHazards={settings.showEnvHazards}
+        activeTool={activeTool}
+        isSidebarCollapsed={isSidebarCollapsed}
+        hasMobileDestination={Boolean(destination)}
+        onChangeBaseLayer={(baseLayer) => onUpdateSettings({ baseLayer })}
+        onToggleTraffic={onToggleTraffic}
+        onToggleBiking={() =>
+          onUpdateSettings({ showBiking: !settings.showBiking })
+        }
+        onToggleAirQuality={() =>
+          onUpdateSettings({ showAirQuality: !settings.showAirQuality })
+        }
+        onToggleEnvHazards={() =>
+          onUpdateSettings({ showEnvHazards: !settings.showEnvHazards })
+        }
+        onChangeTool={(tool) => {
+          setActiveTool(tool);
+          if (tool !== 'measure') setMeasurePoints([]);
+          if (tool !== 'coords') setInspectedCoord(null);
+        }}
+      />
+
       <MapControls
         mapMode={settings.mapMode}
         showTraffic={settings.showTraffic}
@@ -1453,7 +1882,12 @@ export const CityMap: React.FC<CityMapProps> = ({
               onBlurPoint={cancelHoverFocus}
               onSelect={(id) => {
                 cancelHoverFocus();
-                if (mapRef.current && mapRef.current.getZoom() >= POPUP_MIN_ZOOM) {
+                if (
+                  typeof window !== 'undefined' &&
+                  window.innerWidth >= 768 &&
+                  mapRef.current &&
+                  mapRef.current.getZoom() >= POPUP_MIN_ZOOM
+                ) {
                   dismissedFocusIdRef.current = null;
                   setFocusedPoint({ kind: 'spot', spot });
                 } else {
@@ -1484,7 +1918,12 @@ export const CityMap: React.FC<CityMapProps> = ({
               onBlurPoint={cancelHoverFocus}
               onSelect={(id) => {
                 cancelHoverFocus();
-                if (mapRef.current && mapRef.current.getZoom() >= POPUP_MIN_ZOOM) {
+                if (
+                  typeof window !== 'undefined' &&
+                  window.innerWidth >= 768 &&
+                  mapRef.current &&
+                  mapRef.current.getZoom() >= POPUP_MIN_ZOOM
+                ) {
                   dismissedFocusIdRef.current = null;
                   setFocusedPoint({ kind: 'attraction', attraction });
                 } else {
@@ -1528,7 +1967,12 @@ export const CityMap: React.FC<CityMapProps> = ({
               onBlurPoint={cancelHoverFocus}
               onSelect={(id) => {
                 cancelHoverFocus();
-                if (mapRef.current && mapRef.current.getZoom() >= POPUP_MIN_ZOOM) {
+                if (
+                  typeof window !== 'undefined' &&
+                  window.innerWidth >= 768 &&
+                  mapRef.current &&
+                  mapRef.current.getZoom() >= POPUP_MIN_ZOOM
+                ) {
                   dismissedFocusIdRef.current = null;
                   setFocusedPoint({ kind: 'hub', hub });
                 } else {
@@ -1560,6 +2004,8 @@ export const CityMap: React.FC<CityMapProps> = ({
       {markerContainersReady &&
         focusedPoint &&
         popupElRef.current &&
+        typeof window !== 'undefined' &&
+        window.innerWidth >= 768 &&
         createPortal(
           <CommutePopup
             kind={focusedPoint.kind}

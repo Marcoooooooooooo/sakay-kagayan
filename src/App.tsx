@@ -24,27 +24,33 @@ import {
 } from './utils/routeEngine';
 import { subscribeTerrainCacheCount } from './utils/terrainCache';
 import { CityMap } from './components/map/CityMap';
+import { AboutPage } from './components/pages/AboutPage';
 import { LandingPage } from './components/pages/LandingPage';
 import { MotorelaPage } from './components/pages/MotorelaPage';
 import { CreditsModal } from './components/ui/CreditsModal';
 import { DestinationSearchBox } from './components/ui/DestinationSearchBox';
 import { HeaderBar } from './components/ui/HeaderBar';
+import { InstallAppModal } from './components/ui/InstallAppModal';
 import { MapSidebar, type SidebarPanelMode } from './components/ui/MapSidebar';
 import { OriginSearchBox } from './components/ui/OriginSearchBox';
 import { SettingsPanel } from './components/ui/SettingsPanel';
 import { SpotCarousel } from './components/ui/SpotCarousel';
 import { SpotDrawer } from './components/ui/SpotDrawer';
+import { usePwaInstall } from './hooks/usePwaInstall';
 
 const TOMTOM_KEY_STORAGE = 'sakay-kagayan-tomtom-key';
 
 const getInitialSettings = (): AppSettings => ({
   mapMode: '2d',
+  baseLayer: 'default',
   contrastPreset: 'high-contrast',
   fareProfile: 'regular',
   showOriginPins: true,
   showLegend: true,
   showTraffic: false,
-  realistic3DSatellite: true,
+  showBiking: false,
+  showAirQuality: false,
+  showEnvHazards: false,
   animateRouteGlow: true,
   autoFitRoute: true,
   tomtomApiKey:
@@ -55,7 +61,7 @@ const getInitialSettings = (): AppSettings => ({
     '',
 });
 
-type ActiveView = 'landing' | 'map' | 'motorela';
+type ActiveView = 'landing' | 'map' | 'motorela' | 'about';
 
 const MOTORELA_SECTIONS = new Set([
   'origins',
@@ -63,6 +69,7 @@ const MOTORELA_SECTIONS = new Set([
   'blueprint',
   'craft',
   'routes-rta',
+  'gallery',
   'heritage-trail',
   'higala-guide',
 ]);
@@ -71,19 +78,24 @@ function parseHashRoute(): { view: ActiveView; sectionId: string | null } {
   if (typeof window === 'undefined') return { view: 'landing', sectionId: null };
   const raw = window.location.hash.replace(/^#\/?/, '').toLowerCase().trim();
   if (raw === 'map') return { view: 'map', sectionId: null };
+  if (raw === 'about') return { view: 'about', sectionId: null };
   if (raw === 'blueprint' || raw === 'motorela/blueprint') {
     return { view: 'motorela', sectionId: 'blueprint' };
   }
   if (raw === 'motorela') return { view: 'motorela', sectionId: null };
   if (raw.startsWith('motorela/')) {
-    const sec = raw.slice('motorela/'.length);
+    const rawSec = raw.slice('motorela/'.length);
+    const sec = rawSec === 'heritage-trail' ? 'gallery' : rawSec;
     return {
       view: 'motorela',
       sectionId: MOTORELA_SECTIONS.has(sec) ? sec : null,
     };
   }
   if (MOTORELA_SECTIONS.has(raw)) {
-    return { view: 'motorela', sectionId: raw };
+    return {
+      view: 'motorela',
+      sectionId: raw === 'heritage-trail' ? 'gallery' : raw,
+    };
   }
   return { view: 'landing', sectionId: null };
 }
@@ -114,6 +126,8 @@ export function App() {
   const [mobileSearchTab, setMobileSearchTab] = useState<'from' | 'to'>('to');
   const [isSettingsOpen, setIsSettingsOpen] = useState<boolean>(false);
   const [isCreditsOpen, setIsCreditsOpen] = useState<boolean>(false);
+  const [isInstallModalOpen, setIsInstallModalOpen] = useState<boolean>(false);
+  const { canPromptInstall, isInstalled, triggerInstall } = usePwaInstall();
 
   const [settings, setSettings] = useState<AppSettings>(getInitialSettings);
   const [terrainCacheCount, setTerrainCacheCount] = useState<number>(0);
@@ -127,13 +141,15 @@ export function App() {
     const targetHash =
       activeView === 'map'
         ? '#/map'
-        : activeView === 'motorela'
-          ? activeSection === 'blueprint'
-            ? '#/blueprint'
-            : activeSection
-              ? `#/motorela/${activeSection}`
-              : '#/motorela'
-          : '#/';
+        : activeView === 'about'
+          ? '#/about'
+          : activeView === 'motorela'
+            ? activeSection === 'blueprint'
+              ? '#/blueprint'
+              : activeSection
+                ? `#/motorela/${activeSection}`
+                : '#/motorela'
+            : '#/';
     const current = parseHashRoute();
     if (
       current.view !== activeView ||
@@ -368,60 +384,78 @@ export function App() {
 
   if (activeView === 'landing') {
     return (
-      <>
-        <LandingPage
-          onExploreMap={() => {
-            setActiveSection(null);
-            setActiveView('map');
-          }}
-          onOpenMotorela={() => {
-            setActiveSection(null);
-            setActiveView('motorela');
-          }}
-          onOpenBlueprint={() => {
-            setActiveSection('blueprint');
-            setActiveView('motorela');
-          }}
-          onExploreSpotOnMap={handleExploreSpotOnMap}
-          onOpenCredits={() => setIsCreditsOpen(true)}
-        />
-        <CreditsModal
-          isOpen={isCreditsOpen}
-          onClose={() => setIsCreditsOpen(false)}
-        />
-      </>
+      <LandingPage
+        onExploreMap={() => {
+          setActiveSection(null);
+          setActiveView('map');
+        }}
+        onOpenMotorela={() => {
+          setActiveSection(null);
+          setActiveView('motorela');
+        }}
+        onOpenBlueprint={() => {
+          setActiveSection('blueprint');
+          setActiveView('motorela');
+        }}
+        onExploreSpotOnMap={handleExploreSpotOnMap}
+        onOpenCredits={() => {
+          setActiveSection(null);
+          setActiveView('about');
+        }}
+      />
+    );
+  }
+
+  if (activeView === 'about') {
+    return (
+      <AboutPage
+        onGoLanding={() => {
+          setActiveSection(null);
+          setActiveView('landing');
+        }}
+        onGoMap={() => {
+          setActiveSection(null);
+          setActiveView('map');
+        }}
+        onGoMotorela={() => {
+          setActiveSection(null);
+          setActiveView('motorela');
+        }}
+      />
     );
   }
 
   if (activeView === 'motorela') {
     return (
-      <>
-        <MotorelaPage
-          targetSection={activeSection}
-          onNavigateSection={(sec) => {
-            setActiveView('motorela');
-            setActiveSection(sec);
-          }}
-          onGoLanding={() => {
-            setActiveSection(null);
-            setActiveView('landing');
-          }}
-          onBackToMap={() => {
-            setActiveSection(null);
-            setActiveView('map');
-          }}
-          onExploreSpotOnMap={handleExploreSpotOnMap}
-          onOpenCredits={() => setIsCreditsOpen(true)}
-        />
-        <CreditsModal
-          isOpen={isCreditsOpen}
-          onClose={() => setIsCreditsOpen(false)}
-        />
-      </>
+      <MotorelaPage
+        targetSection={activeSection}
+        onNavigateSection={(sec) => {
+          setActiveView('motorela');
+          setActiveSection(sec);
+        }}
+        onGoLanding={() => {
+          setActiveSection(null);
+          setActiveView('landing');
+        }}
+        onBackToMap={() => {
+          setActiveSection(null);
+          setActiveView('map');
+        }}
+        onExploreSpotOnMap={handleExploreSpotOnMap}
+        onOpenCredits={() => {
+          setActiveSection(null);
+          setActiveView('about');
+        }}
+      />
     );
   }
 
-  const mapActiveRoute = panelMode === 'directions' ? activeRoute : null;
+  const isMobileViewport =
+    typeof window !== 'undefined' && window.innerWidth < 768;
+  const mapActiveRoute =
+    panelMode === 'directions' || (isMobileViewport && destination !== null)
+      ? activeRoute
+      : null;
 
   return (
     <div className="relative h-[100dvh] w-full overflow-hidden bg-[#F5F0E6]">
@@ -446,6 +480,7 @@ export function App() {
         onSelectHub={handleSelectPresetHubById}
         onChangeMapMode={handleChangeMapMode}
         onToggleTraffic={handleToggleTraffic}
+        onUpdateSettings={updateSettings}
         onOpenSettings={handleOpenSettings}
       />
 
@@ -562,6 +597,8 @@ export function App() {
         onOpenMotorela={() => setActiveView('motorela')}
         onOpenSettings={handleOpenSettings}
         onOpenCredits={() => setIsCreditsOpen(true)}
+        onOpenInstallApp={() => setIsInstallModalOpen(true)}
+        isAppInstalled={isInstalled}
         spots={spots}
         attractions={attractions}
         hubs={hubs}
@@ -590,6 +627,18 @@ export function App() {
       <CreditsModal
         isOpen={isCreditsOpen}
         onClose={() => setIsCreditsOpen(false)}
+        onOpenAboutPage={() => {
+          setActiveSection(null);
+          setActiveView('about');
+        }}
+      />
+
+      <InstallAppModal
+        isOpen={isInstallModalOpen}
+        canPromptInstall={canPromptInstall}
+        isInstalled={isInstalled}
+        onTriggerInstall={triggerInstall}
+        onClose={() => setIsInstallModalOpen(false)}
       />
     </div>
   );

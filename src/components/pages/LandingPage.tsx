@@ -41,8 +41,8 @@ const HOW_IT_WORKS = [
     kicker: 'ON-DEMAND 3D',
     title: '2D, 2.5D & 3D Terrain',
     detail:
-      'Begin in fast flat 2D, tilt into 2.5D city buildings, or cache 3D satellite elevation only when you choose to explore.',
-    spec: 'Zero-Preload DEM & Satellite Cache',
+      'Begin in fast flat 2D, tilt into 2.5D city buildings, or switch to 3D terrain elevation and topographic layers only when you choose to explore.',
+    spec: 'On-Demand Elevation & Layers',
   },
 ];
 
@@ -186,7 +186,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                 beloved <em>motorela</em>.
               </p>
               <p>
-                Today, for ₱10 to ₱13, that same open-air craft threads narrow
+                Today, for ₱10 to ₱14, that same open-air craft threads narrow
                 Poblacion avenues between centuries-old cathedrals, bustling
                 markets, university campuses, and riverside parks. Sakay
                 Kagay-an maps every official route, real-time road speed, and
@@ -226,7 +226,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
               </div>
               <figcaption className="mt-3 flex items-baseline justify-between gap-4 border-b border-[#1C1917]/15 pb-3">
                 <span className="font-display text-lg italic text-[#1C1917]">
-                  Gaston Park, Cagayan de Misamis
+                  Gaston Park, Cagayan de Oro
                 </span>
                 <span className="font-mono text-xs uppercase tracking-[0.16em] text-[#1C1917]/55">
                   ₱10 from Cogon

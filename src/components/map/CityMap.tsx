@@ -779,34 +779,34 @@ export const CityMap: React.FC<CityMapProps> = ({
 
         trafficPopupRef.current?.remove();
         const container = document.createElement('div');
-        container.className = 'min-w-[190px] max-w-[240px] font-sans text-xs text-slate-800';
+        container.className = 'min-w-[220px] max-w-[270px] bg-[#F5F0E6] p-2 font-sans text-xs text-[#1C1917]';
 
         const titleEl = document.createElement('div');
-        titleEl.className = 'font-bold text-slate-900 leading-snug';
+        titleEl.className = 'font-display text-lg font-medium leading-snug text-[#1C1917]';
         titleEl.textContent = name;
 
         const statusRow = document.createElement('div');
-        statusRow.className = 'mt-1.5 flex items-center justify-between gap-2';
+        statusRow.className = 'mt-2 flex items-center justify-between gap-2 border-t border-[#1C1917]/15 pt-2';
 
         const statusLeft = document.createElement('span');
-        statusLeft.className = 'inline-flex items-center gap-1.5 font-semibold';
+        statusLeft.className = 'inline-flex items-center gap-1.5 text-xs font-semibold';
         const dot = document.createElement('span');
-        dot.className = 'inline-block h-2 w-2 rounded-full';
+        dot.className = 'inline-block h-2.5 w-2.5 rounded-full';
         dot.style.backgroundColor = color;
         statusLeft.appendChild(dot);
         statusLeft.appendChild(document.createTextNode(label));
 
         const badge = document.createElement('span');
         badge.className = isLive
-          ? 'rounded-full bg-emerald-100 px-1.5 py-0.5 text-[10px] font-bold text-emerald-800'
-          : 'rounded-full bg-slate-100 px-1.5 py-0.5 text-[10px] font-bold text-slate-600';
+          ? 'border border-emerald-700/30 bg-emerald-50 px-2 py-0.5 font-mono text-xs font-semibold text-emerald-800'
+          : 'border border-[#1C1917]/20 bg-[#EFE8DA] px-2 py-0.5 font-mono text-xs font-medium text-[#1C1917]';
         badge.textContent = badgeText;
 
         statusRow.appendChild(statusLeft);
         statusRow.appendChild(badge);
 
         const noteEl = document.createElement('div');
-        noteEl.className = 'mt-1 text-[11px] text-slate-600';
+        noteEl.className = 'mt-1.5 text-xs text-[#1C1917]/75';
         noteEl.textContent = delayNote;
 
         container.appendChild(titleEl);

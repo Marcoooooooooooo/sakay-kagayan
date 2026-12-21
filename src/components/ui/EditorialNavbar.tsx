@@ -54,7 +54,7 @@ export const EditorialNavbar: React.FC<EditorialNavbarProps> = ({
             <button
               type="button"
               onClick={onGoLanding}
-              className="relative shrink-0 whitespace-nowrap py-1 text-[11px] font-medium uppercase tracking-[0.2em] opacity-90 transition-opacity hover:opacity-100"
+              className="relative shrink-0 whitespace-nowrap py-1 text-xs font-medium uppercase tracking-[0.14em] opacity-90 transition-opacity hover:opacity-100"
             >
               Overview
               {activePage === 'landing' && (
@@ -68,7 +68,7 @@ export const EditorialNavbar: React.FC<EditorialNavbarProps> = ({
             <button
               type="button"
               onClick={onGoMotorela}
-              className="relative shrink-0 whitespace-nowrap py-1 text-[11px] font-medium uppercase tracking-[0.2em] opacity-90 transition-opacity hover:opacity-100"
+              className="relative shrink-0 whitespace-nowrap py-1 text-xs font-medium uppercase tracking-[0.14em] opacity-90 transition-opacity hover:opacity-100"
             >
               1964 Motorela
               {activePage === 'motorela' && (
@@ -82,7 +82,7 @@ export const EditorialNavbar: React.FC<EditorialNavbarProps> = ({
             <button
               type="button"
               onClick={onOpenCredits}
-              className="relative shrink-0 whitespace-nowrap py-1 text-[11px] font-medium uppercase tracking-[0.2em] opacity-90 transition-opacity hover:opacity-100"
+              className="relative shrink-0 whitespace-nowrap py-1 text-xs font-medium uppercase tracking-[0.14em] opacity-90 transition-opacity hover:opacity-100"
             >
               About
             </button>
@@ -93,7 +93,7 @@ export const EditorialNavbar: React.FC<EditorialNavbarProps> = ({
             <button
               type="button"
               onClick={onGoMap}
-              className={`inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap border px-4 py-2 text-[11px] font-semibold uppercase tracking-[0.18em] transition-colors ${ctaClass}`}
+              className={`inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap border px-4 py-2 text-xs font-semibold uppercase tracking-[0.18em] transition-colors ${ctaClass}`}
             >
               <span>Explore Map</span>
               <ArrowUpRight className="h-3.5 w-3.5" />
@@ -186,7 +186,7 @@ export const EditorialNavbar: React.FC<EditorialNavbarProps> = ({
               </button>
             </nav>
 
-            <p className="border-t border-[#1C1917]/15 pt-4 font-mono text-[10px] uppercase tracking-[0.18em] text-[#1C1917]/60">
+            <p className="border-t border-[#1C1917]/15 pt-4 font-mono text-xs uppercase tracking-[0.18em] text-[#1C1917]/60">
               Cagayan de Oro Cultural Heritage &amp; Commuter Guide
             </p>
           </motion.div>

@@ -266,14 +266,35 @@ export const SpotDrawer: React.FC<SpotDrawerProps> = ({
           </div>
         ) : (
           <div className="space-y-3.5">
-            <div>
-              <h3 className="font-mono text-[10px] font-bold uppercase tracking-wider text-slate-400">
-                Cultural Context
-              </h3>
-              <p className="mt-1 text-xs leading-relaxed text-slate-700 sm:text-[13px]">
-                {destination.spot.heritageBlurb}
-              </p>
+            <div className="space-y-3">
+              {(destination.spot.historyParagraphs ?? [
+                destination.spot.heritageBlurb,
+              ]).map((para, pIdx) => (
+                <p
+                  key={pIdx}
+                  className="text-xs leading-relaxed text-slate-700 sm:text-[13px]"
+                >
+                  {para}
+                </p>
+              ))}
             </div>
+
+            {destination.spot.timelineMilestones &&
+              destination.spot.timelineMilestones.length > 0 && (
+                <div className="border-y border-slate-200 py-2.5">
+                  <h3 className="font-mono text-xs font-bold uppercase tracking-wider text-slate-500">
+                    Timeline
+                  </h3>
+                  <div className="mt-1.5 space-y-1.5">
+                    {destination.spot.timelineMilestones.map((m) => (
+                      <p key={m.year} className="text-xs text-slate-700">
+                        <strong className="text-amber-800">{m.year}:</strong>{' '}
+                        {m.event}
+                      </p>
+                    ))}
+                  </div>
+                </div>
+              )}
 
             <div className="flex items-start gap-2.5 rounded-xl border border-teal-200 bg-teal-50/80 p-3">
               <Megaphone className="mt-0.5 h-4 w-4 shrink-0 text-teal-700" />

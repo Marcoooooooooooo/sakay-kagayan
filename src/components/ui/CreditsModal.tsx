@@ -29,35 +29,35 @@ export const CreditsModal: React.FC<CreditsModalProps> = ({
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-sm"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#14110E]/60 p-4 backdrop-blur-sm"
           onClick={onClose}
           role="dialog"
           aria-modal="true"
           aria-labelledby="credits-modal-title"
         >
           <motion.div
-            initial={{ opacity: 0, scale: 0.96, y: 12 }}
+            initial={{ opacity: 0, scale: 0.97, y: 10 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.96, y: 12 }}
+            exit={{ opacity: 0, scale: 0.97, y: 10 }}
             transition={{ duration: 0.2 }}
             onClick={(e) => e.stopPropagation()}
-            className="flex max-h-[88dvh] w-full max-w-2xl flex-col overflow-hidden rounded-3xl border border-amber-200/80 bg-ivory shadow-2xl"
+            className="flex max-h-[88dvh] w-full max-w-2xl flex-col overflow-hidden border border-[#1C1917]/25 bg-[#F5F0E6] text-[#1C1917] shadow-2xl"
           >
             {/* Tourism Colophon Header */}
-            <div className="flex items-center justify-between border-b border-amber-200/70 bg-espresso px-5 py-4 text-white">
+            <div className="flex items-center justify-between border-b border-[#1C1917]/15 bg-[#1C1917] px-6 py-4 text-[#F5F0E6]">
               <div className="flex items-center gap-3">
-                <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-amber-500 text-espresso shadow-sm">
+                <div className="flex h-10 w-10 items-center justify-center border border-[#E7C68E]/40 bg-[#E7C68E]/10 text-[#E7C68E]">
                   <MotorelaIcon className="h-5 w-5" />
                 </div>
                 <div>
-                  <span className="font-accent text-[10px] font-bold uppercase tracking-wider text-amber-300">
+                  <span className="font-mono text-xs uppercase tracking-[0.16em] text-[#E7C68E]">
                     Visit Cagayan de Oro • Project Colophon
                   </span>
                   <h2
                     id="credits-modal-title"
-                    className="font-display text-lg font-bold text-white"
+                    className="font-display text-2xl font-medium text-white"
                   >
-                    About &amp; Credits — Sakay Kagay-an
+                    About &amp; <span className="italic">Credits</span>
                   </h2>
                 </div>
               </div>
@@ -66,104 +66,106 @@ export const CreditsModal: React.FC<CreditsModalProps> = ({
                 type="button"
                 onClick={onClose}
                 aria-label="Close about and credits modal"
-                className="flex h-8 w-8 items-center justify-center rounded-full bg-white/10 text-slate-200 hover:bg-white/20"
+                className="flex h-8 w-8 items-center justify-center border border-white/20 text-[#F5F0E6]/80 hover:border-white/50 hover:text-white"
               >
                 <X className="h-4 w-4" />
               </button>
             </div>
 
             {/* Body */}
-            <div className="space-y-4 overflow-y-auto px-5 py-5 text-xs leading-relaxed text-slate-700">
+            <div className="space-y-5 overflow-y-auto px-6 py-5 text-xs leading-relaxed text-[#1C1917]/80">
               {/* Project Story */}
-              <div className="rounded-2xl border border-amber-200/80 bg-white p-4 shadow-xs">
+              <div className="border border-[#1C1917]/15 bg-white p-4">
                 <div className="flex items-center gap-2">
-                  <Compass className="h-4 w-4 text-kagayan-gold" />
-                  <h3 className="font-display text-sm font-bold text-espresso">
-                    Why Explore CDO by Public Transit?
+                  <Compass className="h-4 w-4 text-[#9A6B2F]" />
+                  <h3 className="font-display text-xl font-medium text-[#1C1917]">
+                    Why Sakay Kagay-an Exists
                   </h3>
                 </div>
-                <p className="mt-1.5 text-slate-600">
-                  <em>Sakay Kagay-an</em> is an interactive cultural tourism and
-                  commuter guide celebrating Cagayan de Oro’s{' '}
-                  <strong>1964 Motorela</strong>—invented by{' '}
-                  <strong>Rafael D. Floirendo Sr. (Patent #2243)</strong>. By
-                  mapping real jeepney, motorela, seaport, and airport routes
-                  alongside heritage landmarks, it invites travelers to experience
-                  the City of Golden Friendship without relying on private cars.
+                <p className="mt-2 text-xs leading-relaxed">
+                  <strong>Sakay Kagay-an</strong> is a cultural tourism and
+                  commuter navigation guide to{' '}
+                  <strong>Cagayan de Oro City</strong>, built to help both
+                  first-time visitors and locals explore museums, plazas,
+                  cathedrals, malls, and ports via sustainable public transit—centered
+                  around the city’s iconic <strong>1964 Motorela</strong>.
                 </p>
               </div>
 
-              {/* Institutional Credit & IP */}
+              {/* UP Diliman Arts 1 Course & Inventor Credit */}
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                <div className="rounded-2xl border border-slate-800 bg-espresso p-4 text-white">
-                  <p className="font-accent text-[10px] font-bold uppercase tracking-wider text-amber-300">
-                    Academic Context
+                <div className="border border-[#1C1917]/15 bg-[#EFE8DA]/75 p-4">
+                  <p className="font-mono text-xs font-semibold uppercase tracking-[0.14em] text-[#7A501C]">
+                    Academic Attribution
                   </p>
-                  <p className="mt-1.5 font-display text-sm font-bold leading-snug text-white">
+                  <p className="mt-1.5 text-xs font-medium text-[#1C1917]">
                     Arts 1 — Department of Art Studies, Asso. Prof. Gonzales,
                     University of the Philippines
                   </p>
                 </div>
 
-                <div className="flex items-start gap-2.5 rounded-2xl border border-amber-200/80 bg-white p-4">
-                  <Scale className="mt-0.5 h-4 w-4 shrink-0 text-kagayan-gold" />
-                  <div>
-                    <h3 className="font-display text-xs font-bold text-espresso">
-                      Intellectual Property Notice
-                    </h3>
-                    <p className="mt-1 text-[11px] leading-relaxed text-slate-600">
-                      The student author retains full intellectual property rights
-                      over this project and its derivatives. The UP Department of
-                      Art Studies holds non-profit educational dissemination
-                      rights.
-                    </p>
-                  </div>
+                <div className="border border-[#1C1917]/15 bg-[#EFE8DA]/75 p-4">
+                  <p className="font-mono text-xs font-semibold uppercase tracking-[0.14em] text-[#7A501C]">
+                    Heritage Invention
+                  </p>
+                  <p className="mt-1.5 text-xs font-medium text-[#1C1917]">
+                    Honoring <strong>Rafael D. Floirendo Sr.</strong>, creator
+                    of the 1964 Cagayan de Oro Motorela (Philippine Patent No.
+                    2243).
+                  </p>
                 </div>
               </div>
 
-              {/* Open Data & Cultural Partners (Tourism Acknowledgments) */}
+              {/* Cultural & Data Acknowledgments */}
               <div>
-                <div className="mb-2 flex items-center gap-1.5">
-                  <HeartHandshake className="h-4 w-4 text-teal-600" />
-                  <h3 className="font-display text-sm font-bold text-espresso">
-                    Map, Transit &amp; Cultural Acknowledgments
+                <div className="mb-2.5 flex items-center gap-2">
+                  <HeartHandshake className="h-4 w-4 text-[#0284C7]" />
+                  <h3 className="font-display text-xl font-medium text-[#1C1917]">
+                    Map, Route &amp; Photography Acknowledgments
                   </h3>
                 </div>
-                <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-                  {sourceAcknowledgments.map((src) => (
-                    <a
-                      key={src.id}
-                      href={src.url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="group flex flex-col justify-between rounded-2xl border border-amber-200/70 bg-white p-3 transition-colors hover:border-amber-400 hover:bg-amber-50/40"
+                <div className="divide-y divide-[#1C1917]/15 border-y border-[#1C1917]/15 bg-white">
+                  {sourceAcknowledgments.map((item) => (
+                    <div
+                      key={item.id}
+                      className="flex items-start justify-between gap-3 px-4 py-3"
                     >
                       <div>
-                        <div className="flex items-center justify-between gap-2">
-                          <span className="rounded-full bg-amber-100 px-2 py-0.5 font-accent text-[9px] font-bold uppercase tracking-wider text-amber-900">
-                            {src.category}
-                          </span>
-                          <ExternalLink className="h-3 w-3 text-slate-400 group-hover:text-amber-700" />
-                        </div>
-                        <p className="mt-1.5 font-display text-xs font-bold text-espresso">
-                          {src.name}
+                        <p className="font-semibold text-[#1C1917]">
+                          {item.name}
                         </p>
-                        <p className="mt-0.5 text-[11px] leading-snug text-slate-600">
-                          {src.description}
+                        <p className="mt-0.5 text-xs text-[#1C1917]/70">
+                          {item.description}
                         </p>
                       </div>
-                    </a>
+                      {item.url && (
+                        <a
+                          href={item.url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          aria-label={`Open ${item.name}`}
+                          className="shrink-0 border border-[#1C1917]/20 p-1.5 text-[#1C1917] hover:border-[#9A6B2F] hover:text-[#9A6B2F]"
+                        >
+                          <ExternalLink className="h-3.5 w-3.5" />
+                        </a>
+                      )}
+                    </div>
                   ))}
                 </div>
               </div>
 
-              {/* Traveler Fare Note */}
-              <p className="rounded-2xl border border-amber-200/70 bg-amber-50/70 p-3 text-[11px] text-amber-950">
-                <strong>Traveler Note:</strong> Displayed motorela, jeepney, and
-                airport shuttle fares (₱) and travel durations are approximate
-                guides and may vary with local Cagayan de Oro RTA and LTFRB
-                tariff updates.
-              </p>
+              {/* Intellectual Property & Tourism Note */}
+              <div className="flex items-start gap-2.5 border-l-2 border-[#9A6B2F] bg-[#EFE8DA]/60 p-3.5 text-[#1C1917]/80">
+                <Scale className="mt-0.5 h-4 w-4 shrink-0 text-[#9A6B2F]" />
+                <p className="text-xs leading-relaxed">
+                  <strong>Open Heritage &amp; Fare Notice:</strong> Base map
+                  data © OpenStreetMap contributors via OpenFreeMap. Landmark
+                  photography is credited to Wikimedia Commons contributors
+                  under CC BY-SA licenses. Fares (₱10–₱13 motorela; ₱13+
+                  jeepney) reflect standard Cagayan de Oro rates and include a
+                  20% discount toggle for Students, Senior Citizens, and PWDs.
+                </p>
+              </div>
             </div>
           </motion.div>
         </motion.div>

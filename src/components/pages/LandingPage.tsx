@@ -102,7 +102,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.7, delay: 0.12 }}
           >
-            <p className="font-mono text-[10px] uppercase tracking-[0.26em] text-[#D7B377] sm:text-[11px]">
+            <p className="font-mono text-xs uppercase tracking-[0.26em] text-[#D7B377] sm:text-[11px]">
               8.4772° N, 124.6459° E — Cagayan de Oro, Northern Mindanao
             </p>
 
@@ -125,7 +125,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
               <button
                 type="button"
                 onClick={onExploreMap}
-                className="inline-flex items-center gap-2.5 bg-[#F5F0E6] px-7 py-3.5 text-[11px] font-semibold uppercase tracking-[0.2em] text-[#1C1917] transition-colors hover:bg-[#E7C68E]"
+                className="inline-flex items-center gap-2.5 bg-[#F5F0E6] px-7 py-3.5 text-xs font-semibold uppercase tracking-[0.14em] text-[#1C1917] transition-colors hover:bg-[#E7C68E]"
               >
                 <Compass className="h-4 w-4" />
                 <span>Launch Interactive Map</span>
@@ -142,7 +142,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
             </div>
           </motion.div>
 
-          <div className="mt-12 flex items-center justify-between border-t border-white/15 pt-5 font-mono text-[10px] uppercase tracking-[0.22em] text-[#F5F0E6]/65">
+          <div className="mt-12 flex items-center justify-between border-t border-white/15 pt-5 font-mono text-xs uppercase tracking-[0.14em] text-[#F5F0E6]/65">
             <span>City of Golden Friendship • Heritage &amp; Commuter Atlas</span>
             <span className="hidden sm:inline">Scroll to Explore</span>
           </div>
@@ -159,7 +159,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
       >
         <div className="grid grid-cols-1 items-start gap-12 lg:grid-cols-12 lg:gap-16">
           <div className="lg:col-span-7">
-            <p className="font-mono text-[10px] uppercase tracking-[0.24em] text-[#9A6B2F]">
+            <p className="font-mono text-xs uppercase tracking-[0.14em] text-[#7A501C]">
               I. The Living Transit Guide
             </p>
             <h2 className="mt-3 font-display text-4xl font-light leading-[1.06] tracking-tight sm:text-5xl lg:text-6xl">
@@ -198,7 +198,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                   <p className="font-display text-3xl font-light italic text-[#1C1917] sm:text-4xl">
                     {item.figure}
                   </p>
-                  <p className="mt-1 font-mono text-[10px] uppercase tracking-[0.16em] text-[#1C1917]/60">
+                  <p className="mt-1 font-mono text-xs uppercase tracking-[0.16em] text-[#1C1917]/60">
                     {item.label}
                   </p>
                 </div>
@@ -220,7 +220,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                 <span className="font-display text-lg italic text-[#1C1917]">
                   Fig. 01 — Gaston Park, Cagayan de Misamis
                 </span>
-                <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-[#1C1917]/55">
+                <span className="font-mono text-xs uppercase tracking-[0.16em] text-[#1C1917]/55">
                   ₱10 from Cogon
                 </span>
               </figcaption>
@@ -234,7 +234,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
         <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-12">
           <div className="flex flex-wrap items-end justify-between gap-6 border-b border-[#1C1917]/15 pb-6">
             <div>
-              <p className="font-mono text-[10px] uppercase tracking-[0.24em] text-[#9A6B2F]">
+              <p className="font-mono text-xs uppercase tracking-[0.14em] text-[#7A501C]">
                 II. Curated Heritage Trail
               </p>
               <h2 className="mt-2 font-display text-4xl font-light tracking-tight sm:text-5xl">
@@ -246,7 +246,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
             <button
               type="button"
               onClick={onExploreMap}
-              className="inline-flex items-center gap-2 border-b border-[#1C1917] pb-1 text-[11px] font-semibold uppercase tracking-[0.2em] text-[#1C1917] transition-colors hover:border-[#9A6B2F] hover:text-[#9A6B2F]"
+              className="inline-flex items-center gap-2 border-b border-[#1C1917] pb-1 text-xs font-semibold uppercase tracking-[0.14em] text-[#1C1917] transition-colors hover:border-[#9A6B2F] hover:text-[#9A6B2F]"
             >
               <span>View All on Map</span>
               <ArrowUpRight className="h-3.5 w-3.5" />
@@ -274,7 +274,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                   )}
                 </div>
 
-                <div className="mt-4 flex items-center justify-between gap-2 font-mono text-[10px] uppercase tracking-[0.2em] text-[#9A6B2F]">
+                <div className="mt-4 flex items-center justify-between gap-2 font-mono text-xs uppercase tracking-[0.14em] text-[#7A501C]">
                   <span>FIG. 0{idx + 1}</span>
                   <span>{spot.category}</span>
                 </div>
@@ -292,7 +292,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                 <button
                   type="button"
                   onClick={() => onExploreSpotOnMap(spot.id)}
-                  className="mt-4 inline-flex items-center gap-1.5 border-b border-[#1C1917]/35 pb-0.5 text-[11px] font-semibold uppercase tracking-[0.18em] text-[#1C1917] transition-colors hover:border-[#9A6B2F] hover:text-[#9A6B2F]"
+                  className="mt-4 inline-flex items-center gap-1.5 border-b border-[#1C1917]/35 pb-0.5 text-xs font-semibold uppercase tracking-[0.18em] text-[#1C1917] transition-colors hover:border-[#9A6B2F] hover:text-[#9A6B2F]"
                 >
                   <span>Plan Route on Map</span>
                   <ArrowRight className="h-3.5 w-3.5" />
@@ -324,7 +324,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
           </div>
 
           <div className="lg:col-span-5">
-            <p className="font-mono text-[10px] uppercase tracking-[0.24em] text-[#D7B377]">
+            <p className="font-mono text-xs uppercase tracking-[0.14em] text-[#D7B377]">
               III. Philippine Patent No. 2243
             </p>
             <h2 className="mt-3 font-display text-4xl font-light leading-[1.04] tracking-tight sm:text-5xl">
@@ -344,7 +344,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
             <button
               type="button"
               onClick={onOpenMotorela}
-              className="mt-8 inline-flex items-center gap-2.5 border border-[#E7C68E]/60 px-6 py-3 text-[11px] font-semibold uppercase tracking-[0.2em] text-[#E7C68E] transition-colors hover:bg-[#E7C68E] hover:text-[#161412]"
+              className="mt-8 inline-flex items-center gap-2.5 border border-[#E7C68E]/60 px-6 py-3 text-xs font-semibold uppercase tracking-[0.14em] text-[#E7C68E] transition-colors hover:bg-[#E7C68E] hover:text-[#161412]"
             >
               <span>Read the Full Brochure</span>
               <ArrowRight className="h-3.5 w-3.5" />
@@ -357,7 +357,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
       <section className="mx-auto max-w-7xl px-5 py-20 sm:px-8 lg:px-12 lg:py-24">
         <div className="flex flex-wrap items-end justify-between gap-4 border-b border-[#1C1917]/15 pb-5">
           <div>
-            <p className="font-mono text-[10px] uppercase tracking-[0.24em] text-[#9A6B2F]">
+            <p className="font-mono text-xs uppercase tracking-[0.14em] text-[#7A501C]">
               IV. Navigating Cagayan de Oro
             </p>
             <h2 className="mt-2 font-display text-3xl font-light tracking-tight sm:text-5xl">
@@ -368,7 +368,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
           <button
             type="button"
             onClick={onExploreMap}
-            className="inline-flex items-center gap-2 bg-[#1C1917] px-6 py-3 text-[11px] font-semibold uppercase tracking-[0.2em] text-[#F5F0E6] transition-colors hover:bg-[#9A6B2F]"
+            className="inline-flex items-center gap-2 bg-[#1C1917] px-6 py-3 text-xs font-semibold uppercase tracking-[0.14em] text-[#F5F0E6] transition-colors hover:bg-[#9A6B2F]"
           >
             <span>Enter Interactive Map</span>
             <ArrowUpRight className="h-3.5 w-3.5" />
@@ -403,12 +403,12 @@ export const LandingPage: React.FC<LandingPageProps> = ({
             <span className="font-display text-lg font-medium text-[#1C1917]">
               Sakay <span className="italic font-normal">Kagay-an</span>
             </span>
-            <span className="ml-3 font-mono text-[10px] uppercase tracking-[0.16em]">
+            <span className="ml-3 font-mono text-xs uppercase tracking-[0.16em]">
               Arts 1 • UP Diliman • Cagayan de Oro City
             </span>
           </div>
 
-          <div className="flex items-center gap-6 font-mono text-[10px] uppercase tracking-[0.18em]">
+          <div className="flex items-center gap-6 font-mono text-xs uppercase tracking-[0.18em]">
             <button
               type="button"
               onClick={onOpenMotorela}

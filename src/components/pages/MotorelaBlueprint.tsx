@@ -114,7 +114,7 @@ export const MotorelaBlueprint: React.FC = () => {
         <div className="flex items-center gap-2.5">
           <Wrench className="h-4 w-4 text-amber-400" />
           <div>
-            <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-sky-300">
+            <p className="font-mono text-xs uppercase tracking-[0.14em] text-sky-300">
               DWG NO. CDO-1964-2243 • SIDE ELEVATION &amp; TOP CHASSIS PLAN
             </p>
             <h3 className="font-display text-xl font-medium text-white">
@@ -122,7 +122,7 @@ export const MotorelaBlueprint: React.FC = () => {
             </h3>
           </div>
         </div>
-        <span className="border border-amber-400/35 bg-amber-400/10 px-3 py-1 font-mono text-[10px] font-semibold uppercase tracking-[0.16em] text-amber-300">
+        <span className="border border-amber-400/35 bg-amber-400/10 px-3 py-1 font-mono text-xs font-semibold uppercase tracking-[0.16em] text-amber-300">
           PATENT NO. 2243 • 7 CALLOUTS
         </span>
       </div>
@@ -151,7 +151,7 @@ export const MotorelaBlueprint: React.FC = () => {
                     left: `${part.pos.xPct}%`,
                     top: `${part.pos.yPct}%`,
                   }}
-                  className={`group absolute -translate-x-1/2 -translate-y-1/2 flex h-7 w-7 items-center justify-center rounded-full border-2 font-mono text-[10px] font-bold shadow-lg transition-transform ${
+                  className={`group absolute -translate-x-1/2 -translate-y-1/2 flex h-7 w-7 items-center justify-center rounded-full border-2 font-mono text-xs font-bold shadow-lg transition-transform ${
                     isSelected
                       ? 'z-20 scale-125 border-white bg-amber-500 text-slate-950 ring-4 ring-amber-400/40'
                       : 'z-10 border-sky-300 bg-[#0A1E3D]/95 text-sky-100 hover:scale-110 hover:border-amber-300'
@@ -187,17 +187,17 @@ export const MotorelaBlueprint: React.FC = () => {
               transition={{ duration: 0.22 }}
             >
               <div className="flex items-center justify-between gap-2">
-                <p className="font-mono text-[10px] font-bold uppercase tracking-widest text-amber-400">
+                <p className="font-mono text-xs font-bold uppercase tracking-widest text-amber-400">
                   Callout {activePart.num} • {activePart.shortName}
                 </p>
-                <span className="rounded-full border border-sky-300/30 bg-sky-400/10 px-2 py-0.5 font-mono text-[9px] font-semibold uppercase text-sky-200">
+                <span className="rounded-full border border-sky-300/30 bg-sky-400/10 px-2 py-0.5 font-mono text-xs font-semibold uppercase text-sky-200">
                   {activePart.viewLabel}
                 </span>
               </div>
               <h4 className="mt-1.5 font-display text-lg font-bold text-white">
                 {activePart.title}
               </h4>
-              <p className="mt-1 font-mono text-[11px] text-sky-300">
+              <p className="mt-1 font-mono text-[13px] text-sky-300">
                 {activePart.spec}
               </p>
               <p className="mt-1 text-[11px] italic text-amber-200/80">
@@ -210,7 +210,7 @@ export const MotorelaBlueprint: React.FC = () => {
           </AnimatePresence>
 
           <div className="mt-5">
-            <p className="mb-2 font-mono text-[10px] uppercase tracking-wider text-slate-400">
+            <p className="mb-2 font-mono text-xs uppercase tracking-wider text-slate-400">
               Inspect Mechanical Parts
             </p>
             <div className="grid grid-cols-2 gap-1.5">
@@ -227,7 +227,7 @@ export const MotorelaBlueprint: React.FC = () => {
                         : 'border-sky-300/20 bg-[#0A1E3D] text-sky-200 hover:border-sky-300/50 hover:bg-sky-400/15'
                     }`}
                   >
-                    <span className="mr-1 font-mono text-[10px] opacity-80">
+                    <span className="mr-1 font-mono text-xs opacity-80">
                       {part.num}
                     </span>
                     {part.shortName}

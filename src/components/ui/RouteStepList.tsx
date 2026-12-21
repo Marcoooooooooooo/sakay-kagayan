@@ -81,18 +81,18 @@ export const RouteStepList: React.FC<RouteStepListProps> = ({
                 <div className="flex flex-wrap items-center justify-between gap-1.5">
                   <div className="flex flex-wrap items-center gap-1.5">
                     <span
-                      className={`inline-flex items-center px-2 py-0.5 font-mono text-[9px] font-bold uppercase tracking-wider ${meta.badgeClass}`}
+                      className={`inline-flex items-center px-2 py-0.5 font-mono text-xs font-bold uppercase tracking-wider ${meta.badgeClass}`}
                     >
                       {index + 1}. {meta.label}
                     </span>
                     {leg.routeCodeOrSign && (
-                      <span className="border border-[#1C1917]/15 bg-[#EFE8DA]/70 px-2 py-0.5 font-mono text-[10px] font-semibold text-[#1C1917]">
+                      <span className="border border-[#1C1917]/15 bg-[#EFE8DA]/70 px-2 py-0.5 font-mono text-xs font-semibold text-[#1C1917]">
                         {leg.routeCodeOrSign}
                       </span>
                     )}
                   </div>
 
-                  <div className="flex items-center gap-2 font-mono text-[11px] font-bold text-[#1C1917]">
+                  <div className="flex items-center gap-2 font-mono text-[13px] font-bold text-[#1C1917]">
                     <span>
                       {leg.fareEstimatePhp === 0
                         ? 'Free'
@@ -117,7 +117,7 @@ export const RouteStepList: React.FC<RouteStepListProps> = ({
       <div className="flex items-start gap-2.5 border-l-2 border-[#9A6B2F] bg-[#EFE8DA]/80 p-3 text-[#1C1917]">
         <Lightbulb className="mt-0.5 h-4 w-4 shrink-0 text-[#9A6B2F]" />
         <div>
-          <p className="font-mono text-[10px] font-bold uppercase tracking-[0.16em] text-[#9A6B2F]">
+          <p className="font-mono text-xs font-bold uppercase tracking-[0.16em] text-[#9A6B2F]">
             Local Commuter Tip
           </p>
           <p className="mt-0.5 text-xs leading-relaxed text-[#1C1917]/80">

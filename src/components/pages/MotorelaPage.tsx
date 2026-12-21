@@ -265,7 +265,7 @@ export const MotorelaPage: React.FC<MotorelaPageProps> = ({
         />
 
         <div className="relative mx-auto w-full max-w-7xl px-5 pb-10 pt-28 sm:px-8 lg:px-12">
-          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/15 pb-3 font-mono text-[10px] uppercase tracking-[0.22em] text-[#D7B377]">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/15 pb-3 font-mono text-xs uppercase tracking-[0.14em] text-[#D7B377]">
             <span>Visit Cagayan de Oro • Cultural Heritage Folio</span>
             <span>Established 1964 • Philippine Patent No. 2243</span>
           </div>
@@ -299,7 +299,7 @@ export const MotorelaPage: React.FC<MotorelaPageProps> = ({
               <button
                 type="button"
                 onClick={onBackToMap}
-                className="inline-flex items-center gap-2 bg-[#F5F0E6] px-6 py-3 text-[11px] font-semibold uppercase tracking-[0.2em] text-[#1C1917] transition-colors hover:bg-[#E7C68E]"
+                className="inline-flex items-center gap-2 bg-[#F5F0E6] px-6 py-3 text-xs font-semibold uppercase tracking-[0.14em] text-[#1C1917] transition-colors hover:bg-[#E7C68E]"
               >
                 <Compass className="h-4 w-4" />
                 <span>Plan Your Heritage Commute</span>
@@ -323,7 +323,7 @@ export const MotorelaPage: React.FC<MotorelaPageProps> = ({
                   idx > 0 ? 'lg:border-l lg:border-white/15 lg:pl-4' : ''
                 }`}
               >
-                <p className="font-mono text-[9px] uppercase tracking-[0.18em] text-[#D7B377]">
+                <p className="font-mono text-xs uppercase tracking-[0.18em] text-[#D7B377]">
                   {item.label}
                 </p>
                 <p className="mt-1 font-display text-lg font-normal text-white">
@@ -345,7 +345,7 @@ export const MotorelaPage: React.FC<MotorelaPageProps> = ({
             <a
               key={link.href}
               href={link.href}
-              className="shrink-0 whitespace-nowrap font-mono text-[10px] font-medium uppercase tracking-[0.2em] text-[#1C1917]/70 transition-colors hover:text-[#9A6B2F]"
+              className="shrink-0 whitespace-nowrap font-mono text-xs font-medium uppercase tracking-[0.14em] text-[#1C1917]/70 transition-colors hover:text-[#9A6B2F]"
             >
               {link.label}
             </a>
@@ -364,7 +364,7 @@ export const MotorelaPage: React.FC<MotorelaPageProps> = ({
           className="scroll-mt-24 space-y-12"
         >
           <div className="border-b border-[#1C1917]/20 pb-4">
-            <p className="font-mono text-[10px] uppercase tracking-[0.24em] text-[#9A6B2F]">
+            <p className="font-mono text-xs uppercase tracking-[0.14em] text-[#7A501C]">
               Chapter I • Origins &amp; Etymology
             </p>
             <h2 className="mt-2 font-display text-4xl font-light tracking-tight sm:text-5xl">
@@ -418,13 +418,13 @@ export const MotorelaPage: React.FC<MotorelaPageProps> = ({
                   motorela glides straight down old Poblacion streets—carrying
                   six neighbors face-to-face for the price of a snack.”
                 </p>
-                <footer className="mt-3 font-mono text-[10px] uppercase tracking-[0.2em] text-[#1C1917]/55">
+                <footer className="mt-3 font-mono text-xs uppercase tracking-[0.14em] text-[#1C1917]/55">
                   • Cagayan de Oro Urban Craft Tradition
                 </footer>
               </blockquote>
 
               <div className="border-y border-[#1C1917]/15 py-4 text-xs text-[#1C1917]/80">
-                <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-[#9A6B2F]">
+                <p className="font-mono text-xs uppercase tracking-[0.14em] text-[#7A501C]">
                   Etymology Note
                 </p>
                 <p className="mt-1.5 leading-relaxed">
@@ -445,14 +445,14 @@ export const MotorelaPage: React.FC<MotorelaPageProps> = ({
                   Motorela vs. Sidecar Tricycle vs. Jeepney
                 </span>
               </h3>
-              <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-[#9A6B2F]">
+              <span className="font-mono text-xs uppercase tracking-[0.14em] text-[#7A501C]">
                 Archival Spec Table
               </span>
             </div>
             <div className="overflow-x-auto border-y border-[#1C1917]/20">
               <table className="w-full min-w-[640px] border-collapse text-left text-xs">
                 <thead>
-                  <tr className="border-b border-[#1C1917]/15 bg-[#EFE8DA]/80 font-mono text-[10px] uppercase tracking-[0.16em] text-[#1C1917]/70">
+                  <tr className="border-b border-[#1C1917]/15 bg-[#EFE8DA]/80 font-mono text-xs uppercase tracking-[0.16em] text-[#1C1917]/70">
                     <th className="px-4 py-3.5">Feature</th>
                     <th className="px-4 py-3.5 text-[#9A6B2F]">
                       CDO Motorela (1964)
@@ -494,7 +494,7 @@ export const MotorelaPage: React.FC<MotorelaPageProps> = ({
           className="scroll-mt-24"
         >
           <div className="mb-10 border-b border-[#1C1917]/20 pb-4">
-            <p className="font-mono text-[10px] uppercase tracking-[0.24em] text-[#9A6B2F]">
+            <p className="font-mono text-xs uppercase tracking-[0.14em] text-[#7A501C]">
               Chapter II • Historical Chronicle
             </p>
             <h2 className="mt-2 font-display text-4xl font-light tracking-tight sm:text-5xl">
@@ -514,7 +514,7 @@ export const MotorelaPage: React.FC<MotorelaPageProps> = ({
                 className="grid grid-cols-1 gap-6 py-8 md:grid-cols-12 md:gap-10 md:py-10"
               >
                 <div className="md:col-span-4">
-                  <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-[#9A6B2F]">
+                  <p className="font-mono text-xs uppercase tracking-[0.14em] text-[#7A501C]">
                     {item.tag}
                   </p>
                   <p className="mt-1 font-display text-4xl font-light italic text-[#1C1917] sm:text-5xl">
@@ -548,7 +548,7 @@ export const MotorelaPage: React.FC<MotorelaPageProps> = ({
           className="scroll-mt-24"
         >
           <div className="mb-6 border-b border-[#1C1917]/20 pb-4">
-            <p className="font-mono text-[10px] uppercase tracking-[0.24em] text-[#9A6B2F]">
+            <p className="font-mono text-xs uppercase tracking-[0.14em] text-[#7A501C]">
               Chapter III • Vernacular Engineering
             </p>
             <h2 className="mt-2 font-display text-4xl font-light tracking-tight sm:text-5xl">
@@ -575,7 +575,7 @@ export const MotorelaPage: React.FC<MotorelaPageProps> = ({
           className="scroll-mt-24"
         >
           <div className="mb-8 border-b border-[#1C1917]/20 pb-4">
-            <p className="font-mono text-[10px] uppercase tracking-[0.24em] text-[#9A6B2F]">
+            <p className="font-mono text-xs uppercase tracking-[0.14em] text-[#7A501C]">
               Chapter IV • Culture, Aesthetics &amp; Social Space
             </p>
             <h2 className="mt-2 font-display text-4xl font-light tracking-tight sm:text-5xl">
@@ -596,7 +596,7 @@ export const MotorelaPage: React.FC<MotorelaPageProps> = ({
                   <span className="font-display text-2xl italic text-[#9A6B2F]">
                     {pillar.roman}
                   </span>
-                  <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-[#1C1917]/55">
+                  <span className="font-mono text-xs uppercase tracking-[0.14em] text-[#1C1917]/55">
                     {pillar.subtitle}
                   </span>
                 </div>
@@ -621,7 +621,7 @@ export const MotorelaPage: React.FC<MotorelaPageProps> = ({
           className="scroll-mt-24"
         >
           <div className="mb-8 border-b border-[#1C1917]/20 pb-4">
-            <p className="font-mono text-[10px] uppercase tracking-[0.24em] text-[#9A6B2F]">
+            <p className="font-mono text-xs uppercase tracking-[0.14em] text-[#7A501C]">
               Chapter V • Civic Transit &amp; Regulation
             </p>
             <h2 className="mt-2 font-display text-4xl font-light tracking-tight sm:text-5xl">
@@ -632,7 +632,7 @@ export const MotorelaPage: React.FC<MotorelaPageProps> = ({
 
           <div className="grid grid-cols-1 gap-8 border-b border-[#1C1917]/15 pb-10 lg:grid-cols-3">
             <div>
-              <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-[#9A6B2F]">
+              <p className="font-mono text-xs uppercase tracking-[0.14em] text-[#7A501C]">
                 01 • Network Structure
               </p>
               <h3 className="mt-2 font-display text-2xl font-normal text-[#1C1917]">
@@ -649,7 +649,7 @@ export const MotorelaPage: React.FC<MotorelaPageProps> = ({
             </div>
 
             <div className="border-t border-[#1C1917]/15 pt-6 lg:border-l lg:border-t-0 lg:pl-8 lg:pt-0">
-              <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-[#9A6B2F]">
+              <p className="font-mono text-xs uppercase tracking-[0.14em] text-[#7A501C]">
                 02 • Municipal Enforcement
               </p>
               <h3 className="mt-2 font-display text-2xl font-normal text-[#1C1917]">
@@ -665,7 +665,7 @@ export const MotorelaPage: React.FC<MotorelaPageProps> = ({
             </div>
 
             <div className="border-t border-[#1C1917]/15 pt-6 lg:border-l lg:border-t-0 lg:pl-8 lg:pt-0">
-              <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-[#9A6B2F]">
+              <p className="font-mono text-xs uppercase tracking-[0.14em] text-[#7A501C]">
                 03 • Statutory Discounts
               </p>
               <h3 className="mt-2 font-display text-2xl font-normal text-[#1C1917]">
@@ -693,7 +693,7 @@ export const MotorelaPage: React.FC<MotorelaPageProps> = ({
         >
           <div className="mb-10 flex flex-wrap items-end justify-between gap-4 border-b border-[#1C1917]/20 pb-4">
             <div>
-              <p className="font-mono text-[10px] uppercase tracking-[0.24em] text-[#9A6B2F]">
+              <p className="font-mono text-xs uppercase tracking-[0.14em] text-[#7A501C]">
                 Chapter VI • Car-Free Postcard Trail
               </p>
               <h2 className="mt-2 font-display text-4xl font-light tracking-tight sm:text-5xl">
@@ -706,7 +706,7 @@ export const MotorelaPage: React.FC<MotorelaPageProps> = ({
             <button
               type="button"
               onClick={onBackToMap}
-              className="inline-flex items-center gap-1.5 border-b border-[#1C1917] pb-1 text-[11px] font-semibold uppercase tracking-[0.2em] text-[#1C1917] transition-colors hover:border-[#9A6B2F] hover:text-[#9A6B2F]"
+              className="inline-flex items-center gap-1.5 border-b border-[#1C1917] pb-1 text-xs font-semibold uppercase tracking-[0.14em] text-[#1C1917] transition-colors hover:border-[#9A6B2F] hover:text-[#9A6B2F]"
             >
               <span>Open Route Finder</span>
               <ArrowUpRight className="h-3.5 w-3.5" />
@@ -729,7 +729,7 @@ export const MotorelaPage: React.FC<MotorelaPageProps> = ({
 
                 <figcaption className="mt-4 flex flex-1 flex-col justify-between">
                   <div>
-                    <div className="flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.18em] text-[#9A6B2F]">
+                    <div className="flex items-center justify-between font-mono text-xs uppercase tracking-[0.14em] text-[#7A501C]">
                       <span>FIG. 0{idx + 1}</span>
                       <span>{spot.category}</span>
                     </div>
@@ -748,7 +748,7 @@ export const MotorelaPage: React.FC<MotorelaPageProps> = ({
                     <button
                       type="button"
                       onClick={() => onExploreSpotOnMap(spot.id)}
-                      className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.18em] text-[#1C1917] transition-colors hover:text-[#9A6B2F]"
+                      className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-[0.18em] text-[#1C1917] transition-colors hover:text-[#9A6B2F]"
                     >
                       <span>Route on Map</span>
                       <ArrowRight className="h-3.5 w-3.5" />
@@ -770,7 +770,7 @@ export const MotorelaPage: React.FC<MotorelaPageProps> = ({
           className="scroll-mt-24"
         >
           <div className="mb-8 border-b border-[#1C1917]/20 pb-4">
-            <p className="font-mono text-[10px] uppercase tracking-[0.24em] text-[#9A6B2F]">
+            <p className="font-mono text-xs uppercase tracking-[0.14em] text-[#7A501C]">
               Chapter VII • Visitor Field Guide
             </p>
             <h2 className="mt-2 font-display text-4xl font-light tracking-tight sm:text-5xl">
@@ -818,7 +818,7 @@ export const MotorelaPage: React.FC<MotorelaPageProps> = ({
                           transition={{ duration: 0.22 }}
                           className="overflow-hidden pb-4 text-xs"
                         >
-                          <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-[#9A6B2F]">
+                          <p className="font-mono text-xs uppercase tracking-[0.16em] text-[#9A6B2F]">
                             Pronunciation: {item.pronunciation}
                           </p>
                           <p className="mt-1.5 font-light leading-relaxed text-[#1C1917]/80">
@@ -834,7 +834,7 @@ export const MotorelaPage: React.FC<MotorelaPageProps> = ({
 
             {/* Editorial Field Notes */}
             <aside className="bg-[#161412] p-7 text-[#F5F0E6] lg:col-span-5">
-              <p className="font-mono text-[10px] uppercase tracking-[0.22em] text-[#D7B377]">
+              <p className="font-mono text-xs uppercase tracking-[0.14em] text-[#D7B377]">
                 First-Timer Field Notes
               </p>
               <h3 className="mt-2 font-display text-3xl font-light">
@@ -890,7 +890,7 @@ export const MotorelaPage: React.FC<MotorelaPageProps> = ({
         {/* ARCHIVAL BROCHURE COLOPHON FOOTER */}
         <footer className="flex flex-wrap items-center justify-between gap-6 border-t border-[#1C1917]/25 pt-10">
           <div>
-            <p className="font-mono text-[10px] uppercase tracking-[0.22em] text-[#9A6B2F]">
+            <p className="font-mono text-xs uppercase tracking-[0.14em] text-[#7A501C]">
               Sakay Kagay-an • Cagayan de Oro City
             </p>
             <h2 className="mt-1 font-display text-3xl font-light text-[#1C1917]">
@@ -904,14 +904,14 @@ export const MotorelaPage: React.FC<MotorelaPageProps> = ({
               href="https://en.wikipedia.org/wiki/Motorela"
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 border border-[#1C1917]/25 px-4 py-2.5 text-[11px] font-medium uppercase tracking-[0.18em] text-[#1C1917] transition-colors hover:border-[#1C1917]"
+              className="inline-flex items-center gap-1.5 border border-[#1C1917]/25 px-4 py-2.5 text-xs font-medium uppercase tracking-[0.18em] text-[#1C1917] transition-colors hover:border-[#1C1917]"
             >
               Wikipedia Archive <ExternalLink className="h-3.5 w-3.5" />
             </a>
             <button
               type="button"
               onClick={onBackToMap}
-              className="inline-flex items-center gap-2 bg-[#1C1917] px-6 py-2.5 text-[11px] font-semibold uppercase tracking-[0.2em] text-[#F5F0E6] transition-colors hover:bg-[#9A6B2F]"
+              className="inline-flex items-center gap-2 bg-[#1C1917] px-6 py-2.5 text-xs font-semibold uppercase tracking-[0.14em] text-[#F5F0E6] transition-colors hover:bg-[#9A6B2F]"
             >
               <span>Open Interactive Map</span>
               <ArrowUpRight className="h-3.5 w-3.5" />

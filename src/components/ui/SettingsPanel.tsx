@@ -63,7 +63,7 @@ export const SettingsPanel: React.FC<SettingsPanelProps> = ({
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          className="fixed inset-0 z-50 flex justify-end bg-slate-950/45 backdrop-blur-xs"
+          className="fixed inset-0 z-50 flex justify-end bg-[#14110E]/55 backdrop-blur-xs"
           onClick={onClose}
           role="dialog"
           aria-modal="true"
@@ -73,23 +73,23 @@ export const SettingsPanel: React.FC<SettingsPanelProps> = ({
             initial={{ x: '100%' }}
             animate={{ x: 0 }}
             exit={{ x: '100%' }}
-            transition={{ type: 'spring', damping: 30, stiffness: 320 }}
+            transition={{ type: 'spring', damping: 32, stiffness: 320 }}
             onClick={(e) => e.stopPropagation()}
-            className="flex h-full w-full max-w-sm flex-col border-l border-[#1C1917]/20 bg-[#F5F0E6] shadow-2xl"
+            className="flex h-full w-full max-w-sm flex-col border-l border-[#1C1917]/20 bg-[#F5F0E6] text-[#1C1917] shadow-2xl"
           >
             {/* Header */}
             <div className="flex items-center justify-between border-b border-[#1C1917]/15 bg-[#1C1917] px-5 py-4 text-[#F5F0E6]">
-              <div className="flex items-center gap-2.5">
+              <div className="flex items-center gap-3">
                 <Sliders className="h-4 w-4 text-[#E7C68E]" />
                 <div>
                   <h2
                     id="settings-panel-title"
-                    className="font-display text-lg font-medium"
+                    className="font-display text-xl font-medium leading-tight"
                   >
                     Map &amp; Commuter <span className="italic">Settings</span>
                   </h2>
-                  <p className="font-mono text-[10px] uppercase tracking-wider text-[#F5F0E6]/65">
-                    3D terrain, traffic, contrast &amp; fares
+                  <p className="mt-0.5 font-mono text-xs uppercase tracking-[0.12em] text-[#F5F0E6]/70">
+                    3D Terrain, Traffic &amp; Fares
                   </p>
                 </div>
               </div>
@@ -97,35 +97,35 @@ export const SettingsPanel: React.FC<SettingsPanelProps> = ({
                 type="button"
                 onClick={onClose}
                 aria-label="Close settings"
-                className="flex h-8 w-8 items-center justify-center rounded-full bg-white/10 text-slate-200 hover:bg-white/20"
+                className="flex h-8 w-8 items-center justify-center border border-white/20 text-[#F5F0E6]/80 transition-colors hover:border-white/50 hover:text-white"
               >
                 <X className="h-4 w-4" />
               </button>
             </div>
 
             {/* Body */}
-            <div className="flex-1 space-y-3 overflow-y-auto p-4 text-xs">
+            <div className="flex-1 divide-y divide-[#1C1917]/15 overflow-y-auto text-xs">
               {/* Group 1: Map Mode & Lazy 3D Terrain */}
-              <div className="rounded-2xl border border-slate-200 bg-slate-50/70">
+              <div>
                 <button
                   type="button"
                   onClick={() => toggleGroup('mapMode')}
-                  className="flex w-full items-center justify-between px-3.5 py-2.5 font-extrabold text-slate-900"
+                  className="flex w-full items-center justify-between bg-[#EFE8DA]/60 px-5 py-3.5 text-left transition-colors hover:bg-[#EFE8DA]"
                 >
-                  <span className="flex items-center gap-2">
-                    <Mountain className="h-4 w-4 text-amber-600" />
+                  <span className="flex items-center gap-2.5 font-display text-lg font-medium text-[#1C1917]">
+                    <Mountain className="h-4 w-4 text-[#9A6B2F]" />
                     Map View &amp; Realistic 3D
                   </span>
                   {openGroups.mapMode ? (
-                    <ChevronDown className="h-4 w-4 text-slate-400" />
+                    <ChevronDown className="h-4 w-4 text-[#1C1917]/60" />
                   ) : (
-                    <ChevronRight className="h-4 w-4 text-slate-400" />
+                    <ChevronRight className="h-4 w-4 text-[#1C1917]/60" />
                   )}
                 </button>
 
                 {openGroups.mapMode && (
-                  <div className="space-y-2.5 border-t border-slate-200/80 px-3.5 py-3">
-                    <div className="grid grid-cols-3 gap-1.5">
+                  <div className="space-y-3 border-t border-[#1C1917]/10 px-5 py-4">
+                    <div className="grid grid-cols-3 gap-2">
                       {(
                         [
                           { id: '2d', label: '2D Flat', desc: 'Fastest' },
@@ -144,16 +144,16 @@ export const SettingsPanel: React.FC<SettingsPanelProps> = ({
                             type="button"
                             onClick={() => onUpdateSettings({ mapMode: m.id })}
                             aria-pressed={active}
-                            className={`rounded-xl border p-2 text-center transition-colors ${
+                            className={`border p-2.5 text-center transition-colors ${
                               active
-                                ? 'border-slate-900 bg-slate-900 text-white shadow-sm'
-                                : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-100'
+                                ? 'border-[#1C1917] bg-[#1C1917] text-[#F5F0E6]'
+                                : 'border-[#1C1917]/20 bg-white text-[#1C1917] hover:border-[#9A6B2F]'
                             }`}
                           >
-                            <p className="font-extrabold">{m.label}</p>
+                            <p className="font-semibold">{m.label}</p>
                             <p
-                              className={`text-[10px] ${
-                                active ? 'text-amber-300' : 'text-slate-400'
+                              className={`mt-0.5 font-mono text-xs ${
+                                active ? 'text-[#E7C68E]' : 'text-[#1C1917]/60'
                               }`}
                             >
                               {m.desc}
@@ -163,12 +163,12 @@ export const SettingsPanel: React.FC<SettingsPanelProps> = ({
                       })}
                     </div>
 
-                    <label className="flex cursor-pointer items-center justify-between gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2">
+                    <label className="flex cursor-pointer items-center justify-between gap-3 border border-[#1C1917]/15 bg-white px-3.5 py-2.5">
                       <div>
-                        <p className="font-bold text-slate-800">
+                        <p className="font-semibold text-[#1C1917]">
                           Realistic Satellite + Buildings in 3D
                         </p>
-                        <p className="text-[10px] text-slate-500">
+                        <p className="mt-0.5 text-xs text-[#1C1917]/65">
                           Drapes Esri imagery + 3D buildings &amp; roads
                         </p>
                       </div>
@@ -180,16 +180,16 @@ export const SettingsPanel: React.FC<SettingsPanelProps> = ({
                             realistic3DSatellite: e.target.checked,
                           })
                         }
-                        className="h-4 w-4 accent-amber-600"
+                        className="h-4 w-4 accent-[#9A6B2F]"
                       />
                     </label>
 
-                    <div className="flex items-center justify-between gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2">
+                    <div className="flex items-center justify-between gap-2 border border-[#1C1917]/15 bg-white px-3.5 py-2.5">
                       <div>
-                        <p className="font-bold text-slate-800">
+                        <p className="font-semibold text-[#1C1917]">
                           3D Terrain &amp; Imagery Cache
                         </p>
-                        <p className="text-[11px] text-slate-500">
+                        <p className="mt-0.5 text-xs text-[#1C1917]/65">
                           {terrainCacheCount === 0
                             ? 'Not loaded (0 tiles — zero preload)'
                             : `Cached ${terrainCacheCount} tiles locally`}
@@ -199,9 +199,9 @@ export const SettingsPanel: React.FC<SettingsPanelProps> = ({
                         <button
                           type="button"
                           onClick={() => void clearTerrainCache()}
-                          className="inline-flex items-center gap-1 rounded-lg bg-rose-50 px-2 py-1 text-[11px] font-bold text-rose-700 hover:bg-rose-100"
+                          className="inline-flex items-center gap-1 border border-rose-300 bg-rose-50 px-2.5 py-1 text-xs font-semibold text-rose-800 hover:bg-rose-100"
                         >
-                          <Trash2 className="h-3 w-3" />
+                          <Trash2 className="h-3.5 w-3.5" />
                           Clear
                         </button>
                       )}
@@ -211,31 +211,31 @@ export const SettingsPanel: React.FC<SettingsPanelProps> = ({
               </div>
 
               {/* Group 2: Traffic Corridors */}
-              <div className="rounded-2xl border border-slate-200 bg-slate-50/70">
+              <div>
                 <button
                   type="button"
                   onClick={() => toggleGroup('traffic')}
-                  className="flex w-full items-center justify-between px-3.5 py-2.5 font-extrabold text-slate-900"
+                  className="flex w-full items-center justify-between bg-[#EFE8DA]/60 px-5 py-3.5 text-left transition-colors hover:bg-[#EFE8DA]"
                 >
-                  <span className="flex items-center gap-2">
-                    <Activity className="h-4 w-4 text-emerald-600" />
+                  <span className="flex items-center gap-2.5 font-display text-lg font-medium text-[#1C1917]">
+                    <Activity className="h-4 w-4 text-emerald-700" />
                     Traffic Corridors (Live PHT)
                   </span>
                   {openGroups.traffic ? (
-                    <ChevronDown className="h-4 w-4 text-slate-400" />
+                    <ChevronDown className="h-4 w-4 text-[#1C1917]/60" />
                   ) : (
-                    <ChevronRight className="h-4 w-4 text-slate-400" />
+                    <ChevronRight className="h-4 w-4 text-[#1C1917]/60" />
                   )}
                 </button>
 
                 {openGroups.traffic && (
-                  <div className="space-y-2 border-t border-slate-200/80 px-3.5 py-3">
-                    <label className="flex cursor-pointer items-center justify-between gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2">
+                  <div className="space-y-3 border-t border-[#1C1917]/10 px-5 py-4">
+                    <label className="flex cursor-pointer items-center justify-between gap-3 border border-[#1C1917]/15 bg-white px-3.5 py-2.5">
                       <div>
-                        <p className="font-bold text-slate-800">
+                        <p className="font-semibold text-[#1C1917]">
                           Show CDO Traffic Areas
                         </p>
-                        <p className="text-[10px] text-slate-500">
+                        <p className="mt-0.5 text-xs text-[#1C1917]/65">
                           Real-time TomTom speeds snapped to 18 CDO OSM roads
                         </p>
                       </div>
@@ -245,18 +245,18 @@ export const SettingsPanel: React.FC<SettingsPanelProps> = ({
                         onChange={(e) =>
                           onUpdateSettings({ showTraffic: e.target.checked })
                         }
-                        className="h-4 w-4 accent-emerald-600"
+                        className="h-4 w-4 accent-[#9A6B2F]"
                       />
                     </label>
 
-                    <div className="rounded-xl border border-slate-200 bg-white p-2.5">
+                    <div className="border border-[#1C1917]/15 bg-white p-3">
                       <div className="flex items-center justify-between gap-2">
-                        <label className="block text-[10px] font-bold uppercase tracking-wide text-slate-500">
-                          TomTom Live Traffic Flow Key
+                        <label className="font-mono text-xs font-medium uppercase tracking-wider text-[#1C1917]/70">
+                          TomTom Traffic Key
                         </label>
                         {settings.tomtomApiKey.trim() && (
-                          <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-[9px] font-extrabold uppercase text-emerald-800">
-                            Live TomTom Active
+                          <span className="border border-emerald-700/30 bg-emerald-50 px-2 py-0.5 font-mono text-xs font-semibold text-emerald-800">
+                            Live Active
                           </span>
                         )}
                       </div>
@@ -267,7 +267,7 @@ export const SettingsPanel: React.FC<SettingsPanelProps> = ({
                           onUpdateSettings({ tomtomApiKey: e.target.value })
                         }
                         placeholder="Paste key for live TomTom speed telemetry..."
-                        className="mt-1 w-full rounded-lg border border-slate-200 px-2.5 py-1.5 text-xs text-slate-800 focus:border-amber-400 focus:outline-none"
+                        className="mt-2 w-full border border-[#1C1917]/20 bg-[#FAF7F2] px-3 py-2 text-xs text-[#1C1917] focus:border-[#9A6B2F] focus:outline-none"
                       />
                     </div>
                   </div>
@@ -275,25 +275,25 @@ export const SettingsPanel: React.FC<SettingsPanelProps> = ({
               </div>
 
               {/* Group 3: Road & Surface Contrast */}
-              <div className="rounded-2xl border border-slate-200 bg-slate-50/70">
+              <div>
                 <button
                   type="button"
                   onClick={() => toggleGroup('contrast')}
-                  className="flex w-full items-center justify-between px-3.5 py-2.5 font-extrabold text-slate-900"
+                  className="flex w-full items-center justify-between bg-[#EFE8DA]/60 px-5 py-3.5 text-left transition-colors hover:bg-[#EFE8DA]"
                 >
-                  <span className="flex items-center gap-2">
-                    <Layers className="h-4 w-4 text-teal-600" />
+                  <span className="flex items-center gap-2.5 font-display text-lg font-medium text-[#1C1917]">
+                    <Layers className="h-4 w-4 text-[#0284C7]" />
                     Road &amp; Surface Contrast
                   </span>
                   {openGroups.contrast ? (
-                    <ChevronDown className="h-4 w-4 text-slate-400" />
+                    <ChevronDown className="h-4 w-4 text-[#1C1917]/60" />
                   ) : (
-                    <ChevronRight className="h-4 w-4 text-slate-400" />
+                    <ChevronRight className="h-4 w-4 text-[#1C1917]/60" />
                   )}
                 </button>
 
                 {openGroups.contrast && (
-                  <div className="grid grid-cols-3 gap-1.5 border-t border-slate-200/80 px-3.5 py-3">
+                  <div className="grid grid-cols-3 gap-2 border-t border-[#1C1917]/10 px-5 py-4">
                     {(
                       [
                         {
@@ -326,16 +326,14 @@ export const SettingsPanel: React.FC<SettingsPanelProps> = ({
                             onUpdateSettings({ contrastPreset: c.id })
                           }
                           aria-pressed={active}
-                          className={`flex flex-col items-center gap-1.5 rounded-xl border p-2 transition-colors ${
+                          className={`flex flex-col items-center gap-1.5 border p-2.5 transition-colors ${
                             active
-                              ? 'border-slate-900 bg-slate-900 text-white'
-                              : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-100'
+                              ? 'border-[#1C1917] bg-[#1C1917] text-[#F5F0E6]'
+                              : 'border-[#1C1917]/20 bg-white text-[#1C1917] hover:border-[#9A6B2F]'
                           }`}
                         >
-                          <span
-                            className={`h-4 w-8 rounded-md border-2 ${c.swatch}`}
-                          />
-                          <span className="text-[11px] font-bold leading-tight">
+                          <span className={`h-4 w-8 border-2 ${c.swatch}`} />
+                          <span className="text-xs font-semibold leading-tight">
                             {c.label}
                           </span>
                         </button>
@@ -346,25 +344,25 @@ export const SettingsPanel: React.FC<SettingsPanelProps> = ({
               </div>
 
               {/* Group 4: Fare Profile */}
-              <div className="rounded-2xl border border-slate-200 bg-slate-50/70">
+              <div>
                 <button
                   type="button"
                   onClick={() => toggleGroup('fares')}
-                  className="flex w-full items-center justify-between px-3.5 py-2.5 font-extrabold text-slate-900"
+                  className="flex w-full items-center justify-between bg-[#EFE8DA]/60 px-5 py-3.5 text-left transition-colors hover:bg-[#EFE8DA]"
                 >
-                  <span className="flex items-center gap-2">
-                    <Coins className="h-4 w-4 text-amber-600" />
+                  <span className="flex items-center gap-2.5 font-display text-lg font-medium text-[#1C1917]">
+                    <Coins className="h-4 w-4 text-[#9A6B2F]" />
                     Commuter Fare Profile
                   </span>
                   {openGroups.fares ? (
-                    <ChevronDown className="h-4 w-4 text-slate-400" />
+                    <ChevronDown className="h-4 w-4 text-[#1C1917]/60" />
                   ) : (
-                    <ChevronRight className="h-4 w-4 text-slate-400" />
+                    <ChevronRight className="h-4 w-4 text-[#1C1917]/60" />
                   )}
                 </button>
 
                 {openGroups.fares && (
-                  <div className="grid grid-cols-2 gap-1.5 border-t border-slate-200/80 px-3.5 py-3">
+                  <div className="grid grid-cols-2 gap-2 border-t border-[#1C1917]/10 px-5 py-4">
                     {(
                       [
                         { id: 'regular', label: 'Regular Fare' },
@@ -381,10 +379,10 @@ export const SettingsPanel: React.FC<SettingsPanelProps> = ({
                           type="button"
                           onClick={() => onUpdateSettings({ fareProfile: f.id })}
                           aria-pressed={active}
-                          className={`rounded-xl border px-2.5 py-2 text-left text-[11px] font-bold transition-colors ${
+                          className={`border px-3 py-2.5 text-left text-xs font-semibold transition-colors ${
                             active
-                              ? 'border-amber-500 bg-amber-50 text-amber-950 ring-1 ring-amber-400'
-                              : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-100'
+                              ? 'border-[#9A6B2F] bg-[#EFE8DA] text-[#1C1917] ring-1 ring-[#9A6B2F]'
+                              : 'border-[#1C1917]/20 bg-white text-[#1C1917]/80 hover:border-[#9A6B2F]'
                           }`}
                         >
                           {f.label}
@@ -396,25 +394,25 @@ export const SettingsPanel: React.FC<SettingsPanelProps> = ({
               </div>
 
               {/* Group 5: Display & Map Toggles */}
-              <div className="rounded-2xl border border-slate-200 bg-slate-50/70">
+              <div>
                 <button
                   type="button"
                   onClick={() => toggleGroup('display')}
-                  className="flex w-full items-center justify-between px-3.5 py-2.5 font-extrabold text-slate-900"
+                  className="flex w-full items-center justify-between bg-[#EFE8DA]/60 px-5 py-3.5 text-left transition-colors hover:bg-[#EFE8DA]"
                 >
-                  <span className="flex items-center gap-2">
-                    <Eye className="h-4 w-4 text-indigo-600" />
+                  <span className="flex items-center gap-2.5 font-display text-lg font-medium text-[#1C1917]">
+                    <Eye className="h-4 w-4 text-[#1C1917]/75" />
                     Map &amp; Interface Options
                   </span>
                   {openGroups.display ? (
-                    <ChevronDown className="h-4 w-4 text-slate-400" />
+                    <ChevronDown className="h-4 w-4 text-[#1C1917]/60" />
                   ) : (
-                    <ChevronRight className="h-4 w-4 text-slate-400" />
+                    <ChevronRight className="h-4 w-4 text-[#1C1917]/60" />
                   )}
                 </button>
 
                 {openGroups.display && (
-                  <div className="space-y-2 border-t border-slate-200/80 px-3.5 py-3">
+                  <div className="space-y-2 border-t border-[#1C1917]/10 px-5 py-4">
                     {(
                       [
                         {
@@ -423,7 +421,7 @@ export const SettingsPanel: React.FC<SettingsPanelProps> = ({
                         },
                         {
                           key: 'showLegend',
-                          label: 'Show transit & traffic legend on map',
+                          label: 'Show transit mode legend on map',
                         },
                         {
                           key: 'animateRouteGlow',
@@ -437,9 +435,9 @@ export const SettingsPanel: React.FC<SettingsPanelProps> = ({
                     ).map((item) => (
                       <label
                         key={item.key}
-                        className="flex cursor-pointer items-center justify-between gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2"
+                        className="flex cursor-pointer items-center justify-between gap-3 border border-[#1C1917]/15 bg-white px-3.5 py-2.5"
                       >
-                        <span className="font-semibold text-slate-700">
+                        <span className="font-medium text-[#1C1917]">
                           {item.label}
                         </span>
                         <input
@@ -448,7 +446,7 @@ export const SettingsPanel: React.FC<SettingsPanelProps> = ({
                           onChange={(e) =>
                             onUpdateSettings({ [item.key]: e.target.checked })
                           }
-                          className="h-4 w-4 accent-amber-600"
+                          className="h-4 w-4 accent-[#9A6B2F]"
                         />
                       </label>
                     ))}

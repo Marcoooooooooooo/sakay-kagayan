@@ -341,8 +341,8 @@ export const MapSidebar: React.FC<MapSidebarProps> = ({
             <h1 className="font-display text-xl font-medium tracking-tight leading-none">
               Sakay <span className="italic font-normal text-[#E7C68E]">Kagay-an</span>
             </h1>
-            <p className="mt-0.5 font-mono text-[9px] uppercase tracking-[0.18em] text-[#F5F0E6]/65">
-              Cagayan de Oro Transit Atlas
+            <p className="mt-1 font-mono text-xs uppercase tracking-[0.12em] text-[#F5F0E6]/75">
+              CDO Transit Atlas
             </p>
           </button>
 
@@ -351,7 +351,7 @@ export const MapSidebar: React.FC<MapSidebarProps> = ({
               type="button"
               onClick={onOpenMotorela}
               title="1964 Motorela Cultural Folio"
-              className="border border-[#E7C68E]/40 bg-[#E7C68E]/10 px-2.5 py-1 font-mono text-[10px] font-medium uppercase tracking-[0.15em] text-[#E7C68E] transition-colors hover:bg-[#E7C68E] hover:text-[#1C1917]"
+              className="border border-[#E7C68E]/40 bg-[#E7C68E]/10 px-2.5 py-1 font-mono text-xs font-medium uppercase tracking-[0.1em] text-[#E7C68E] transition-colors hover:bg-[#E7C68E] hover:text-[#1C1917]"
             >
               1964 Folio
             </button>
@@ -410,7 +410,7 @@ export const MapSidebar: React.FC<MapSidebarProps> = ({
                   }}
                   title="Directions"
                   aria-label="Open Directions"
-                  className="flex h-full items-center gap-1 border-l border-[#1C1917]/15 bg-[#1C1917] px-3 py-2.5 font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-[#E7C68E] transition-colors hover:bg-[#9A6B2F] hover:text-white"
+                  className="flex h-full items-center gap-1 border-l border-[#1C1917]/15 bg-[#1C1917] px-3 py-2.5 font-mono text-xs font-semibold uppercase tracking-[0.12em] text-[#E7C68E] transition-colors hover:bg-[#9A6B2F] hover:text-white"
                 >
                   <Navigation className="h-3.5 w-3.5" />
                   <span>Go</span>
@@ -469,7 +469,7 @@ export const MapSidebar: React.FC<MapSidebarProps> = ({
                   </button>
                 ))}
 
-                <div className="bg-[#EFE8DA]/50 px-4 py-2 font-mono text-[10px] uppercase tracking-[0.18em] text-[#9A6B2F]">
+                <div className="bg-[#EFE8DA]/50 px-4 py-2 font-mono text-xs uppercase tracking-[0.12em] text-[#7A501C]">
                   <span className="inline-flex items-center gap-1.5">
                     {isSearching && <Loader2 className="h-3 w-3 animate-spin" />}
                     {isSearching
@@ -519,7 +519,7 @@ export const MapSidebar: React.FC<MapSidebarProps> = ({
             ) : (
               <>
                 {/* Category Tabs */}
-                <div className="grid grid-cols-3 border-b border-[#1C1917]/15 bg-[#F5F0E6] font-mono text-[10px] uppercase tracking-[0.16em]">
+                <div className="grid grid-cols-3 border-b border-[#1C1917]/15 bg-[#F5F0E6] font-mono text-xs uppercase tracking-[0.1em]">
                   {(
                     [
                       { id: 'heritage', label: 'Heritage (6)' },
@@ -563,7 +563,7 @@ export const MapSidebar: React.FC<MapSidebarProps> = ({
                             className="h-16 w-20 shrink-0 rounded-none border border-[#1C1917]/15"
                           />
                           <div className="min-w-0 flex-1">
-                            <p className="font-mono text-[9px] uppercase tracking-[0.18em] text-[#9A6B2F]">
+                            <p className="font-mono text-xs uppercase tracking-[0.12em] text-[#7A501C]">
                               FIG. 0{idx + 1} • {spot.category}
                             </p>
                             <p className="mt-0.5 truncate font-display text-lg font-medium leading-snug text-[#1C1917] group-hover:text-[#9A6B2F]">
@@ -604,7 +604,7 @@ export const MapSidebar: React.FC<MapSidebarProps> = ({
                             </div>
                           )}
                           <div className="min-w-0 flex-1">
-                            <p className="font-mono text-[9px] uppercase tracking-[0.18em] text-[#9A6B2F]">
+                            <p className="font-mono text-xs uppercase tracking-[0.12em] text-[#7A501C]">
                               {hub.area} • {hub.kind}
                             </p>
                             <p className="mt-0.5 truncate font-display text-lg font-medium leading-snug text-[#1C1917] group-hover:text-[#9A6B2F]">
@@ -677,7 +677,7 @@ export const MapSidebar: React.FC<MapSidebarProps> = ({
                   </div>
                 ) : (
                   <div className="flex h-28 items-end border-b border-[#1C1917]/15 bg-[#1C1917] px-5 pb-4 text-[#F5F0E6]">
-                    <div className="flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.2em] text-[#E7C68E]">
+                    <div className="flex items-center gap-2 font-mono text-xs uppercase tracking-[0.14em] text-[#E7C68E]">
                       <MapPin className="h-3.5 w-3.5" />
                       <span>Cagayan de Oro Place</span>
                     </div>
@@ -685,7 +685,7 @@ export const MapSidebar: React.FC<MapSidebarProps> = ({
                 )}
 
                 <div className="p-5">
-                  <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-[#9A6B2F]">
+                  <p className="font-mono text-xs uppercase tracking-[0.14em] text-[#7A501C]">
                     {destination.type === 'heritage'
                       ? destination.spot.category
                       : 'CDO Location'}
@@ -707,7 +707,7 @@ export const MapSidebar: React.FC<MapSidebarProps> = ({
                       className="flex flex-col items-center justify-center gap-1 bg-[#1C1917] py-2.5 text-[#F5F0E6] transition-colors hover:bg-[#9A6B2F]"
                     >
                       <Navigation className="h-4 w-4" />
-                      <span className="font-mono text-[9px] font-semibold uppercase tracking-[0.16em]">
+                      <span className="font-mono text-xs font-semibold uppercase tracking-[0.1em]">
                         Directions
                       </span>
                     </button>
@@ -718,7 +718,7 @@ export const MapSidebar: React.FC<MapSidebarProps> = ({
                       className="flex flex-col items-center justify-center gap-1 border border-[#1C1917]/20 bg-white py-2.5 text-[#1C1917] transition-colors hover:border-[#9A6B2F] hover:text-[#9A6B2F]"
                     >
                       <MapPin className="h-4 w-4" />
-                      <span className="font-mono text-[9px] font-semibold uppercase tracking-[0.16em]">
+                      <span className="font-mono text-xs font-semibold uppercase tracking-[0.1em]">
                         Start Here
                       </span>
                     </button>
@@ -746,54 +746,109 @@ export const MapSidebar: React.FC<MapSidebarProps> = ({
                       className="flex flex-col items-center justify-center gap-1 border border-[#1C1917]/20 bg-white py-2.5 text-[#1C1917] transition-colors hover:border-[#9A6B2F] hover:text-[#9A6B2F]"
                     >
                       <ExternalLink className="h-4 w-4" />
-                      <span className="font-mono text-[9px] font-semibold uppercase tracking-[0.16em]">
+                      <span className="font-mono text-xs font-semibold uppercase tracking-[0.1em]">
                         OSM Map
                       </span>
                     </a>
                   </div>
 
-                  {/* Overview / Heritage Tabs */}
+                  {/* Overview & History / Timeline & Sources Tabs */}
                   {destination.type === 'heritage' && (
-                    <div className="mt-4 grid grid-cols-2 border-b border-[#1C1917]/15 font-mono text-[10px] uppercase tracking-[0.16em]">
+                    <div className="mt-4 grid grid-cols-2 border-b border-[#1C1917]/15 font-mono text-xs uppercase tracking-[0.1em]">
                       <button
                         type="button"
                         onClick={() => setPlaceTab('overview')}
-                        className={`border-b-2 py-2 text-center ${
+                        className={`border-b-2 py-2.5 text-center ${
                           placeTab === 'overview'
                             ? 'border-[#9A6B2F] font-semibold text-[#1C1917]'
                             : 'border-transparent text-[#1C1917]/55'
                         }`}
                       >
-                        Overview
+                        Overview &amp; History
                       </button>
                       <button
                         type="button"
                         onClick={() => setPlaceTab('heritage')}
-                        className={`border-b-2 py-2 text-center ${
+                        className={`border-b-2 py-2.5 text-center ${
                           placeTab === 'heritage'
                             ? 'border-[#9A6B2F] font-semibold text-[#1C1917]'
                             : 'border-transparent text-[#1C1917]/55'
                         }`}
                       >
-                        Heritage &amp; Links
+                        Timeline &amp; Sources
                       </button>
                     </div>
                   )}
 
                   {destination.type !== 'heritage' || placeTab === 'overview' ? (
-                    <div className="mt-4 space-y-4 text-xs leading-relaxed text-[#1C1917]/80">
-                      <p className="font-mono text-[10px] text-[#1C1917]/60">
-                        {destination.type === 'heritage'
-                          ? `${destination.spot.coordinates[1].toFixed(4)}° N, ${destination.spot.coordinates[0].toFixed(4)}° E`
-                          : `${destination.coordinates[1].toFixed(4)}° N, ${destination.coordinates[0].toFixed(4)}° E`}{' '}
-                        — Cagayan de Oro City
-                      </p>
-
-                      {destination.type === 'heritage' && (
+                    <div className="mt-4 space-y-4 text-xs leading-relaxed text-[#1C1917]/85">
+                      {destination.type === 'heritage' ? (
                         <>
-                          <p>{destination.spot.heritageBlurb}</p>
+                          {/* Quick Facts Ledger */}
+                          <div className="divide-y divide-[#1C1917]/15 border-y border-[#1C1917]/15 bg-white text-xs">
+                            {destination.spot.yearEstablished && (
+                              <div className="flex justify-between gap-3 px-3 py-2">
+                                <span className="font-mono text-xs uppercase text-[#7A501C]">
+                                  Established
+                                </span>
+                                <span className="text-right font-semibold text-[#1C1917]">
+                                  {destination.spot.yearEstablished}
+                                </span>
+                              </div>
+                            )}
+                            {destination.spot.address && (
+                              <div className="px-3 py-2">
+                                <span className="font-mono text-xs uppercase text-[#7A501C]">
+                                  Address:{' '}
+                                </span>
+                                <span className="text-[#1C1917]">
+                                  {destination.spot.address}
+                                </span>
+                              </div>
+                            )}
+                            {destination.spot.visitingInfo && (
+                              <div className="px-3 py-2">
+                                <span className="font-mono text-xs uppercase text-[#7A501C]">
+                                  Visiting:{' '}
+                                </span>
+                                <span className="text-[#1C1917]/80">
+                                  {destination.spot.visitingInfo}
+                                </span>
+                              </div>
+                            )}
+                          </div>
+
+                          {/* Multi-paragraph History */}
+                          <div className="space-y-3">
+                            <h3 className="font-display text-xl font-medium text-[#1C1917]">
+                              Historical Context
+                            </h3>
+                            {(destination.spot.historyParagraphs ?? [
+                              destination.spot.heritageBlurb,
+                            ]).map((para, pIdx) => (
+                              <p key={pIdx} className="leading-relaxed">
+                                {para}
+                              </p>
+                            ))}
+                          </div>
+
+                          {/* Architectural & Cultural Highlights */}
+                          {destination.spot.highlights &&
+                            destination.spot.highlights.length > 0 && (
+                              <div className="border-t border-[#1C1917]/15 pt-3">
+                                <h3 className="font-display text-xl font-medium text-[#1C1917]">
+                                  Highlights
+                                </h3>
+                                <ul className="mt-2 space-y-1.5 pl-4 text-xs text-[#1C1917]/80 list-disc">
+                                  {destination.spot.highlights.map((hl) => (
+                                    <li key={hl}>{hl}</li>
+                                  ))}
+                                </ul>
+                              </div>
+                            )}
+
                           <div className="border-l-2 border-[#9A6B2F] bg-[#EFE8DA]/60 p-3">
-                            <p className="flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.16em] text-[#9A6B2F]">
+                            <p className="flex items-center gap-1.5 font-mono text-xs uppercase tracking-[0.12em] text-[#7A501C]">
                               <Megaphone className="h-3.5 w-3.5" />
                               Public-Space Note
                             </p>
@@ -802,14 +857,20 @@ export const MapSidebar: React.FC<MapSidebarProps> = ({
                             </p>
                           </div>
                         </>
+                      ) : (
+                        <p className="font-mono text-xs text-[#1C1917]/70">
+                          {destination.coordinates[1].toFixed(4)}° N,{' '}
+                          {destination.coordinates[0].toFixed(4)}° E — Cagayan
+                          de Oro City
+                        </p>
                       )}
 
                       {previewRouteForPlace && (
                         <div className="border border-[#1C1917]/15 bg-white p-3.5">
-                          <p className="font-mono text-[9px] uppercase tracking-[0.18em] text-[#9A6B2F]">
+                          <p className="font-mono text-xs uppercase tracking-[0.12em] text-[#7A501C]">
                             Quick Estimate From {originShortLabel}
                           </p>
-                          <div className="mt-2 flex items-center gap-4 text-xs font-semibold text-[#1C1917]">
+                          <div className="mt-1.5 flex items-center gap-3 text-xs font-semibold text-[#1C1917]">
                             <span>{previewRouteForPlace.totalFareRangePhp}</span>
                             <span>•</span>
                             <span>{previewRouteForPlace.totalDurationMin} min</span>
@@ -824,25 +885,70 @@ export const MapSidebar: React.FC<MapSidebarProps> = ({
                       )}
                     </div>
                   ) : (
-                    <div className="mt-4 divide-y divide-[#1C1917]/10 border-b border-[#1C1917]/10">
-                      {destination.spot.externalLinks.map((link) => (
-                        <a
-                          key={link.url}
-                          href={link.url}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="flex items-center justify-between gap-2 py-3 text-xs font-medium text-[#1C1917] hover:text-[#9A6B2F]"
-                        >
-                          <div className="flex min-w-0 items-center gap-2">
-                            <span className="border border-[#1C1917]/20 px-1.5 py-0.5 font-mono text-[9px] uppercase">
-                              {SOURCE_BADGE_LABEL[link.sourceType] ??
-                                link.sourceType}
-                            </span>
-                            <span className="truncate">{link.label}</span>
+                    <div className="mt-4 space-y-5 text-xs">
+                      {/* Chronological Milestones */}
+                      {destination.spot.timelineMilestones &&
+                        destination.spot.timelineMilestones.length > 0 && (
+                          <div>
+                            <h3 className="font-display text-xl font-medium text-[#1C1917]">
+                              Chronology
+                            </h3>
+                            <div className="mt-2 divide-y divide-[#1C1917]/15 border-y border-[#1C1917]/15 bg-white">
+                              {destination.spot.timelineMilestones.map((m) => (
+                                <div key={m.year} className="px-3 py-2.5">
+                                  <p className="font-display text-base italic font-medium text-[#7A501C]">
+                                    {m.year}
+                                  </p>
+                                  <p className="mt-0.5 text-xs leading-relaxed text-[#1C1917]/80">
+                                    {m.event}
+                                  </p>
+                                </div>
+                              ))}
+                            </div>
                           </div>
-                          <ExternalLink className="h-3.5 w-3.5 shrink-0 opacity-60" />
-                        </a>
-                      ))}
+                        )}
+
+                      {/* Sources */}
+                      {destination.spot.sources &&
+                        destination.spot.sources.length > 0 && (
+                          <div>
+                            <h3 className="font-display text-xl font-medium text-[#1C1917]">
+                              Sources &amp; Archives
+                            </h3>
+                            <ul className="mt-2 space-y-1.5 pl-4 text-xs text-[#1C1917]/75 list-disc">
+                              {destination.spot.sources.map((src) => (
+                                <li key={src}>{src}</li>
+                              ))}
+                            </ul>
+                          </div>
+                        )}
+
+                      {/* External Links */}
+                      <div>
+                        <h3 className="font-display text-xl font-medium text-[#1C1917]">
+                          Further Reading &amp; Maps
+                        </h3>
+                        <div className="mt-2 divide-y divide-[#1C1917]/15 border-y border-[#1C1917]/15 bg-white">
+                          {destination.spot.externalLinks.map((link) => (
+                            <a
+                              key={link.url}
+                              href={link.url}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="flex items-center justify-between gap-2 px-3 py-3 text-xs font-medium text-[#1C1917] hover:text-[#9A6B2F]"
+                            >
+                              <div className="flex min-w-0 items-center gap-2">
+                                <span className="border border-[#1C1917]/20 bg-[#EFE8DA]/60 px-2 py-0.5 font-mono text-xs uppercase">
+                                  {SOURCE_BADGE_LABEL[link.sourceType] ??
+                                    link.sourceType}
+                                </span>
+                                <span className="truncate">{link.label}</span>
+                              </div>
+                              <ExternalLink className="h-3.5 w-3.5 shrink-0 opacity-60" />
+                            </a>
+                          ))}
+                        </div>
+                      </div>
                     </div>
                   )}
                 </div>
@@ -865,7 +971,7 @@ export const MapSidebar: React.FC<MapSidebarProps> = ({
                     setDirQuery('');
                     onChangePanelMode(destination ? 'place' : 'explore');
                   }}
-                  className="inline-flex items-center gap-1.5 font-mono text-[10px] font-semibold uppercase tracking-[0.16em] text-[#1C1917] hover:text-[#9A6B2F]"
+                  className="inline-flex items-center gap-1.5 font-mono text-xs font-semibold uppercase tracking-[0.12em] text-[#1C1917] hover:text-[#9A6B2F]"
                 >
                   <ArrowLeft className="h-3.5 w-3.5" />
                   <span>{destination ? 'Back to Place' : 'Explore'}</span>
@@ -880,7 +986,7 @@ export const MapSidebar: React.FC<MapSidebarProps> = ({
                 <div className="min-w-0 flex-1 space-y-2">
                   {/* FROM */}
                   <div className="relative flex items-center border border-[#1C1917]/20 bg-white focus-within:border-[#9A6B2F]">
-                    <span className="pl-2.5 font-mono text-[9px] font-bold uppercase tracking-wider text-[#9A6B2F]">
+                    <span className="pl-2.5 font-mono text-xs font-bold uppercase tracking-wider text-[#7A501C]">
                       From
                     </span>
                     <input
@@ -914,7 +1020,7 @@ export const MapSidebar: React.FC<MapSidebarProps> = ({
 
                   {/* TO */}
                   <div className="relative flex items-center border border-[#1C1917]/20 bg-white focus-within:border-[#9A6B2F]">
-                    <span className="pl-2.5 font-mono text-[9px] font-bold uppercase tracking-wider text-[#0284C7]">
+                    <span className="pl-2.5 font-mono text-xs font-bold uppercase tracking-wider text-[#0284C7]">
                       To
                     </span>
                     <input
@@ -968,7 +1074,7 @@ export const MapSidebar: React.FC<MapSidebarProps> = ({
                     setEditingField(null);
                     onStartPickOnMap();
                   }}
-                  className={`flex items-center justify-center gap-1.5 border py-1.5 font-mono text-[10px] font-semibold uppercase tracking-[0.12em] transition-colors ${
+                  className={`flex items-center justify-center gap-1.5 border py-1.5 font-mono text-xs font-semibold uppercase tracking-[0.1em] transition-colors ${
                     isPickingOrigin
                       ? 'border-rose-700 bg-rose-700 text-white'
                       : 'border-[#1C1917]/20 bg-white text-[#1C1917] hover:border-[#9A6B2F]'
@@ -981,7 +1087,7 @@ export const MapSidebar: React.FC<MapSidebarProps> = ({
                 <button
                   type="button"
                   onClick={handleUseMyLocation}
-                  className="flex items-center justify-center gap-1.5 border border-[#1C1917]/20 bg-white py-1.5 font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-[#1C1917] transition-colors hover:border-[#9A6B2F]"
+                  className="flex items-center justify-center gap-1.5 border border-[#1C1917]/20 bg-white py-1.5 font-mono text-xs font-semibold uppercase tracking-[0.1em] text-[#1C1917] transition-colors hover:border-[#9A6B2F]"
                 >
                   <LocateFixed className="h-3 w-3 text-[#9A6B2F]" />
                   <span>Use My GPS</span>
@@ -999,7 +1105,7 @@ export const MapSidebar: React.FC<MapSidebarProps> = ({
               <div className="min-h-0 flex-1 overflow-y-auto divide-y divide-[#1C1917]/10 bg-white">
                 {dirQuery.trim().length < 2 ? (
                   <>
-                    <p className="bg-[#EFE8DA]/60 px-4 py-2 font-mono text-[9px] uppercase tracking-[0.18em] text-[#9A6B2F]">
+                    <p className="bg-[#EFE8DA]/60 px-4 py-2 font-mono text-xs uppercase tracking-[0.12em] text-[#7A501C]">
                       {editingField === 'from'
                         ? 'Suggested Starting Hubs, Malls & Ports'
                         : 'Suggested Heritage Landmarks'}
@@ -1096,7 +1202,7 @@ export const MapSidebar: React.FC<MapSidebarProps> = ({
                       </button>
                     ))}
 
-                    <div className="bg-[#EFE8DA]/60 px-4 py-2 font-mono text-[9px] uppercase tracking-[0.18em] text-[#9A6B2F]">
+                    <div className="bg-[#EFE8DA]/60 px-4 py-2 font-mono text-xs uppercase tracking-[0.12em] text-[#7A501C]">
                       <span className="inline-flex items-center gap-1.5">
                         {isSearching && (
                           <Loader2 className="h-3 w-3 animate-spin" />
@@ -1137,8 +1243,8 @@ export const MapSidebar: React.FC<MapSidebarProps> = ({
                     {/* Hairline Route Summary Ledger */}
                     <div className="grid grid-cols-3 border-y border-[#1C1917]/15 bg-white py-3 text-center">
                       <div>
-                        <p className="flex items-center justify-center gap-1 font-mono text-[9px] uppercase tracking-wider text-[#9A6B2F]">
-                          <Wallet className="h-3 w-3" />
+                        <p className="flex items-center justify-center gap-1 font-mono text-xs uppercase tracking-wider text-[#7A501C]">
+                          <Wallet className="h-3.5 w-3.5" />
                           Fare
                         </p>
                         <p className="mt-0.5 text-xs font-bold text-[#1C1917]">
@@ -1146,8 +1252,8 @@ export const MapSidebar: React.FC<MapSidebarProps> = ({
                         </p>
                       </div>
                       <div className="border-x border-[#1C1917]/15">
-                        <p className="flex items-center justify-center gap-1 font-mono text-[9px] uppercase tracking-wider text-[#9A6B2F]">
-                          <Clock className="h-3 w-3" />
+                        <p className="flex items-center justify-center gap-1 font-mono text-xs uppercase tracking-wider text-[#7A501C]">
+                          <Clock className="h-3.5 w-3.5" />
                           Time
                         </p>
                         <p className="mt-0.5 text-xs font-bold text-[#1C1917]">
@@ -1155,8 +1261,8 @@ export const MapSidebar: React.FC<MapSidebarProps> = ({
                         </p>
                       </div>
                       <div>
-                        <p className="flex items-center justify-center gap-1 font-mono text-[9px] uppercase tracking-wider text-[#9A6B2F]">
-                          <RouteIcon className="h-3 w-3" />
+                        <p className="flex items-center justify-center gap-1 font-mono text-xs uppercase tracking-wider text-[#7A501C]">
+                          <RouteIcon className="h-3.5 w-3.5" />
                           Dist
                         </p>
                         <p className="mt-0.5 text-xs font-bold text-[#1C1917]">

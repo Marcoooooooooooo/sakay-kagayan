@@ -89,6 +89,13 @@ export interface HeritageSpot {
   advocacyNote: string; // 1 sentence connecting site to commuter/public-space access
   externalLinks: ExternalLink[];
   imageUrl?: string;
+  yearEstablished?: string;
+  address?: string;
+  visitingInfo?: string;
+  historyParagraphs?: string[];
+  highlights?: string[];
+  timelineMilestones?: { year: string; event: string }[];
+  sources?: string[];
 }
 
 export interface RouteLeg {

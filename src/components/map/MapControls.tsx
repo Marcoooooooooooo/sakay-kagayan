@@ -52,7 +52,7 @@ export const MapControls: React.FC<MapControlsProps> = ({
                 ? 'Live TomTom traffic active (click any road for live km/h)'
                 : 'CDO traffic corridors active'
             }
-            className={`flex items-center gap-1.5 border px-3 py-1.5 font-mono text-[10px] font-semibold uppercase tracking-[0.14em] shadow-md backdrop-blur-md transition-colors ${
+            className={`flex items-center gap-1.5 border px-3 py-1.5 font-mono text-xs font-semibold uppercase tracking-[0.14em] shadow-md backdrop-blur-md transition-colors ${
               showTraffic
                 ? 'border-[#1C1917] bg-[#1C1917] text-[#E7C68E]'
                 : 'border-[#1C1917]/20 bg-[#F5F0E6]/95 text-[#1C1917] hover:bg-white'
@@ -86,7 +86,7 @@ export const MapControls: React.FC<MapControlsProps> = ({
                   onClick={() => onChangeMapMode(opt.value)}
                   aria-pressed={active}
                   title={opt.title}
-                  className={`px-2.5 py-1 font-mono text-[10px] font-semibold uppercase tracking-wider transition-colors ${
+                  className={`px-2.5 py-1 font-mono text-xs font-semibold uppercase tracking-wider transition-colors ${
                     active
                       ? 'bg-[#1C1917] text-[#E7C68E]'
                       : 'text-[#1C1917]/75 hover:bg-white'
@@ -142,7 +142,7 @@ export const MapControls: React.FC<MapControlsProps> = ({
 
       {hasActiveRoute && showLegend && (
         <div
-          className="pointer-events-auto fixed bottom-10 right-3 z-10 hidden flex-wrap items-center gap-3.5 border border-[#1C1917]/20 bg-[#F5F0E6]/95 px-3.5 py-1.5 font-mono text-[10px] font-medium uppercase tracking-[0.12em] text-[#1C1917] shadow-md backdrop-blur-md md:flex"
+          className="pointer-events-auto fixed bottom-10 right-3 z-10 hidden flex-wrap items-center gap-3.5 border border-[#1C1917]/20 bg-[#F5F0E6]/95 px-3.5 py-1.5 font-mono text-xs font-medium uppercase tracking-[0.12em] text-[#1C1917] shadow-md backdrop-blur-md md:flex"
           aria-label="Transit mode map legend"
         >
           <span className="flex items-center gap-1.5">

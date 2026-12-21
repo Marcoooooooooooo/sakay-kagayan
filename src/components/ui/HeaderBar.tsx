@@ -45,7 +45,7 @@ export const HeaderBar: React.FC<HeaderBarProps> = ({
             <h1 className="truncate font-display text-base font-medium tracking-tight text-[#1C1917]">
               Sakay <span className="italic">Kagay-an</span>
             </h1>
-            <p className="truncate font-mono text-[9px] uppercase tracking-[0.14em] text-[#1C1917]/65">
+            <p className="truncate font-mono text-xs uppercase tracking-[0.14em] text-[#1C1917]/65">
               Visit CDO • Transit Atlas
             </p>
           </div>
@@ -57,7 +57,7 @@ export const HeaderBar: React.FC<HeaderBarProps> = ({
             onClick={onOpenMotorelaPage}
             aria-label="1964 Motorela History & Blueprint"
             title="1964 Motorela Folio"
-            className="flex h-10 items-center gap-1 border border-[#1C1917] bg-[#1C1917] px-2.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-[#E7C68E] shadow-lg transition-transform active:scale-95"
+            className="flex h-10 items-center gap-1 border border-[#1C1917] bg-[#1C1917] px-2.5 font-mono text-xs font-semibold uppercase tracking-wider text-[#E7C68E] shadow-lg transition-transform active:scale-95"
           >
             <MotorelaIcon className="h-3.5 w-3.5" />
             <span>1964</span>

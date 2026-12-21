@@ -1,0 +1,1208 @@
+import React, { useEffect, useMemo, useState } from 'react';
+import { AnimatePresence, motion } from 'framer-motion';
+import {
+  Anchor,
+  ArrowLeft,
+  ArrowLeftRight,
+  ChevronLeft,
+  ChevronRight,
+  Clock,
+  Crosshair,
+  ExternalLink,
+  Info,
+  Loader2,
+  LocateFixed,
+  MapPin,
+  Megaphone,
+  Navigation,
+  Plane,
+  Route as RouteIcon,
+  Search,
+  Settings2,
+  ShoppingBag,
+  Sparkles,
+  Wallet,
+  X,
+} from 'lucide-react';
+import type {
+  CommuteRoute,
+  DestinationPoint,
+  FareProfile,
+  HeritageSpot,
+  HubKind,
+  OriginPoint,
+  TransitHub,
+} from '../../types';
+import { type GeocodedPlace, searchCdoPlaces } from '../../utils/geocoder';
+import { resolveAnyToAnyRoute } from '../../utils/routeEngine';
+import { MotorelaIcon } from '../icons/CustomIcons';
+import { RouteStepList } from './RouteStepList';
+import { SpotThumbnail } from './SpotThumbnail';
+
+export type SidebarPanelMode = 'explore' | 'place' | 'directions';
+
+interface MapSidebarProps {
+  panelMode: SidebarPanelMode;
+  isCollapsed: boolean;
+  onToggleCollapse: () => void;
+  onChangePanelMode: (mode: SidebarPanelMode) => void;
+  onGoLanding: () => void;
+  onOpenMotorela: () => void;
+  onOpenSettings: () => void;
+  onOpenCredits: () => void;
+  spots: HeritageSpot[];
+  hubs: TransitHub[];
+  origin: OriginPoint;
+  destination: DestinationPoint | null;
+  activeRoute: CommuteRoute | null;
+  fareProfile: FareProfile;
+  tomtomApiKey: string;
+  isPickingOrigin: boolean;
+  onStartPickOnMap: () => void;
+  onSelectPresetHubAsOrigin: (hub: TransitHub) => void;
+  onUseCustomOrigin: (origin: OriginPoint) => void;
+  onSelectDestination: (dest: DestinationPoint, nextMode?: SidebarPanelMode) => void;
+  onClearDestination: () => void;
+  onSwapOriginDest: () => void;
+}
+
+const SOURCE_BADGE_LABEL: Record<string, string> = {
+  official: 'Official',
+  archive: 'Archive',
+  article: 'Article',
+  map: 'Map',
+};
+
+function renderHubIcon(kind: HubKind) {
+  if (kind === 'seaport') return <Anchor className="h-3.5 w-3.5 text-[#9A6B2F]" />;
+  if (kind === 'airport') return <Plane className="h-3.5 w-3.5 text-[#9A6B2F]" />;
+  if (kind === 'mall') return <ShoppingBag className="h-3.5 w-3.5 text-[#9A6B2F]" />;
+  return <MotorelaIcon className="h-3.5 w-3.5 text-[#9A6B2F]" />;
+}
+
+export const MapSidebar: React.FC<MapSidebarProps> = ({
+  panelMode,
+  isCollapsed,
+  onToggleCollapse,
+  onChangePanelMode,
+  onGoLanding,
+  onOpenMotorela,
+  onOpenSettings,
+  onOpenCredits,
+  spots,
+  hubs,
+  origin,
+  destination,
+  activeRoute,
+  fareProfile,
+  tomtomApiKey,
+  isPickingOrigin,
+  onStartPickOnMap,
+  onSelectPresetHubAsOrigin,
+  onUseCustomOrigin,
+  onSelectDestination,
+  onClearDestination,
+  onSwapOriginDest,
+}) => {
+  // Explore / Place search box state
+  const [exploreQuery, setExploreQuery] = useState('');
+  const [exploreCategory, setExploreCategory] = useState<
+    'heritage' | 'hubs' | 'ports'
+  >('heritage');
+  const [placeTab, setPlaceTab] = useState<'overview' | 'heritage'>('overview');
+
+  // Directions inline field editor state
+  const [editingField, setEditingField] = useState<'from' | 'to' | null>(null);
+  const [dirQuery, setDirQuery] = useState('');
+  const [gpsStatus, setGpsStatus] = useState<string | null>(null);
+
+  // Live geocoded places (shared by Explore search and Directions inline search)
+  const activeQuery = editingField ? dirQuery : exploreQuery;
+  const [livePlaces, setLivePlaces] = useState<GeocodedPlace[]>([]);
+  const [isSearching, setIsSearching] = useState(false);
+
+  const destId =
+    destination?.type === 'heritage'
+      ? destination.spot.id
+      : destination?.id ?? null;
+
+  useEffect(() => {
+    setPlaceTab('overview');
+  }, [destId]);
+
+  useEffect(() => {
+    const q = activeQuery.trim();
+    if (q.length < 2) {
+      setLivePlaces([]);
+      setIsSearching(false);
+      return;
+    }
+
+    const controller = new AbortController();
+    setIsSearching(true);
+    const timer = window.setTimeout(() => {
+      searchCdoPlaces(q, controller.signal, tomtomApiKey).then((places) => {
+        if (!controller.signal.aborted) {
+          setLivePlaces(places);
+          setIsSearching(false);
+        }
+      });
+    }, 260);
+
+    return () => {
+      window.clearTimeout(timer);
+      controller.abort();
+    };
+  }, [activeQuery, tomtomApiKey]);
+
+  const matchingSpots = useMemo(() => {
+    const q = activeQuery.trim().toLowerCase();
+    if (!q) return [];
+    return spots.filter((s) =>
+      `${s.name} ${s.subtitle} ${s.category}`.toLowerCase().includes(q)
+    );
+  }, [activeQuery, spots]);
+
+  const matchingHubs = useMemo(() => {
+    const q = activeQuery.trim().toLowerCase();
+    if (!q) return [];
+    return hubs
+      .filter((h) =>
+        `${h.name} ${h.shortName} ${h.area} ${(h.aliases ?? []).join(' ')}`
+          .toLowerCase()
+          .includes(q)
+      )
+      .slice(0, 5);
+  }, [activeQuery, hubs]);
+
+  const originLabel =
+    origin.type === 'preset' ? origin.hub.name : origin.label;
+  const originShortLabel =
+    origin.type === 'preset' ? origin.hub.shortName : origin.shortLabel;
+
+  const destLabel = destination
+    ? destination.type === 'heritage'
+      ? destination.spot.name
+      : destination.name
+    : '';
+
+  const handleUseMyLocation = () => {
+    if (!navigator.geolocation) {
+      setGpsStatus('Geolocation is not supported in this browser.');
+      return;
+    }
+    setGpsStatus('Locating...');
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        setGpsStatus(null);
+        onUseCustomOrigin({
+          type: 'custom',
+          id: 'custom-gps',
+          label: 'My Current Location (GPS)',
+          shortLabel: 'My Location',
+          coordinates: [
+            Math.round(pos.coords.longitude * 100000) / 100000,
+            Math.round(pos.coords.latitude * 100000) / 100000,
+          ],
+        });
+        setEditingField(null);
+        setDirQuery('');
+      },
+      () => {
+        setGpsStatus('Location permission denied or unavailable.');
+      },
+      { enableHighAccuracy: false, timeout: 6000 }
+    );
+  };
+
+  const handleSelectExplorePlace = (dest: DestinationPoint) => {
+    setExploreQuery('');
+    onSelectDestination(dest, 'place');
+  };
+
+  const handleSelectDirectionsEntry = (
+    entry:
+      | { kind: 'spot'; spot: HeritageSpot }
+      | { kind: 'hub'; hub: TransitHub }
+      | { kind: 'place'; place: GeocodedPlace }
+  ) => {
+    if (editingField === 'from') {
+      if (entry.kind === 'hub') {
+        onSelectPresetHubAsOrigin(entry.hub);
+      } else if (entry.kind === 'spot') {
+        onUseCustomOrigin({
+          type: 'custom',
+          id: `from-${entry.spot.id}`,
+          label: entry.spot.name,
+          shortLabel:
+            entry.spot.name.length > 24
+              ? `${entry.spot.name.slice(0, 22)}…`
+              : entry.spot.name,
+          coordinates: entry.spot.coordinates,
+        });
+      } else {
+        onUseCustomOrigin({
+          type: 'custom',
+          id: entry.place.id,
+          label: entry.place.name,
+          shortLabel: entry.place.shortName,
+          coordinates: entry.place.coordinates,
+        });
+      }
+    } else {
+      if (entry.kind === 'spot') {
+        onSelectDestination({ type: 'heritage', spot: entry.spot }, 'directions');
+      } else if (entry.kind === 'hub') {
+        onSelectDestination(
+          {
+            type: 'place',
+            id: `dest-${entry.hub.id}`,
+            name: entry.hub.name,
+            shortName: entry.hub.shortName,
+            subtitle: entry.hub.area,
+            coordinates: entry.hub.coordinates,
+          },
+          'directions'
+        );
+      } else {
+        onSelectDestination(
+          {
+            type: 'place',
+            id: entry.place.id,
+            name: entry.place.name,
+            shortName: entry.place.shortName,
+            subtitle: entry.place.subtitle,
+            coordinates: entry.place.coordinates,
+          },
+          'directions'
+        );
+      }
+    }
+    setEditingField(null);
+    setDirQuery('');
+  };
+
+  const handleStartFromSelectedPlace = () => {
+    if (!destination) return;
+    if (destination.type === 'heritage') {
+      onUseCustomOrigin({
+        type: 'custom',
+        id: `from-${destination.spot.id}`,
+        label: destination.spot.name,
+        shortLabel:
+          destination.spot.name.length > 24
+            ? `${destination.spot.name.slice(0, 22)}…`
+            : destination.spot.name,
+        coordinates: destination.spot.coordinates,
+      });
+    } else {
+      onUseCustomOrigin({
+        type: 'custom',
+        id: `from-${destination.id}`,
+        label: destination.name,
+        shortLabel: destination.shortName,
+        coordinates: destination.coordinates,
+      });
+    }
+    onClearDestination();
+    onChangePanelMode('directions');
+    setEditingField('to');
+  };
+
+  const previewRouteForPlace = useMemo(() => {
+    if (!destination || panelMode !== 'place') return null;
+    return resolveAnyToAnyRoute(origin, destination, fareProfile);
+  }, [destination, fareProfile, origin, panelMode]);
+
+  const displayedHubs = useMemo(() => {
+    if (exploreCategory === 'ports') {
+      return hubs.filter((h) => h.kind === 'seaport' || h.kind === 'airport');
+    }
+    return hubs.filter((h) => h.kind === 'hub' || h.kind === 'mall');
+  }, [exploreCategory, hubs]);
+
+  return (
+    <>
+      {/* Attached Full-Height Left Editorial Sidebar (Desktop >= 768px) */}
+      <aside
+        aria-label="Sakay Kagay-an navigator"
+        className={`pointer-events-auto fixed bottom-0 left-0 top-0 z-20 hidden w-[22.5rem] flex-col border-r border-[#1C1917]/15 bg-[#F5F0E6] text-[#1C1917] shadow-2xl transition-transform duration-300 ease-out md:flex lg:w-[25.5rem] ${
+          isCollapsed ? '-translate-x-full' : 'translate-x-0'
+        }`}
+      >
+        {/* Top Editorial Masthead */}
+        <div className="flex shrink-0 items-center justify-between gap-2 border-b border-[#1C1917]/15 bg-[#1C1917] px-4 py-3 text-[#F5F0E6]">
+          <button
+            type="button"
+            onClick={onGoLanding}
+            title="Return to Sakay Kagay-an Landing Page"
+            className="text-left transition-opacity hover:opacity-85"
+          >
+            <h1 className="font-display text-xl font-medium tracking-tight leading-none">
+              Sakay <span className="italic font-normal text-[#E7C68E]">Kagay-an</span>
+            </h1>
+            <p className="mt-0.5 font-mono text-[9px] uppercase tracking-[0.18em] text-[#F5F0E6]/65">
+              Cagayan de Oro Transit Atlas
+            </p>
+          </button>
+
+          <div className="flex items-center gap-1.5">
+            <button
+              type="button"
+              onClick={onOpenMotorela}
+              title="1964 Motorela Cultural Folio"
+              className="border border-[#E7C68E]/40 bg-[#E7C68E]/10 px-2.5 py-1 font-mono text-[10px] font-medium uppercase tracking-[0.15em] text-[#E7C68E] transition-colors hover:bg-[#E7C68E] hover:text-[#1C1917]"
+            >
+              1964 Folio
+            </button>
+            <button
+              type="button"
+              onClick={onOpenSettings}
+              title="Map & Commuter Settings"
+              aria-label="Open map and commuter settings"
+              className="flex h-7 w-7 items-center justify-center border border-white/15 text-[#F5F0E6]/80 transition-colors hover:border-white/40 hover:text-white"
+            >
+              <Settings2 className="h-3.5 w-3.5" />
+            </button>
+            <button
+              type="button"
+              onClick={onOpenCredits}
+              title="About & Credits"
+              aria-label="About and Credits"
+              className="flex h-7 w-7 items-center justify-center border border-white/15 text-[#F5F0E6]/80 transition-colors hover:border-white/40 hover:text-white"
+            >
+              <Info className="h-3.5 w-3.5" />
+            </button>
+          </div>
+        </div>
+
+        {/* ============================================================
+            MODE 1: EXPLORE (Google Maps Single Search Bar + Directory)
+           ============================================================ */}
+        {panelMode === 'explore' && (
+          <div className="flex min-h-0 flex-1 flex-col">
+            <div className="border-b border-[#1C1917]/15 bg-[#EFE8DA]/80 p-3.5">
+              <div className="relative flex items-center border border-[#1C1917]/25 bg-white shadow-xs focus-within:border-[#9A6B2F]">
+                <Search className="pointer-events-none ml-3 h-4 w-4 shrink-0 text-[#9A6B2F]" />
+                <input
+                  type="text"
+                  value={exploreQuery}
+                  onChange={(e) => setExploreQuery(e.target.value)}
+                  placeholder="Search CDO place, barangay, mall..."
+                  aria-label="Search any place in Cagayan de Oro"
+                  className="w-full bg-transparent py-2.5 pl-2.5 pr-2 text-xs font-medium text-[#1C1917] placeholder:text-[#1C1917]/45 focus:outline-none"
+                />
+                {exploreQuery && (
+                  <button
+                    type="button"
+                    onClick={() => setExploreQuery('')}
+                    aria-label="Clear search"
+                    className="p-1.5 text-[#1C1917]/50 hover:text-[#1C1917]"
+                  >
+                    <X className="h-3.5 w-3.5" />
+                  </button>
+                )}
+                <button
+                  type="button"
+                  onClick={() => {
+                    onChangePanelMode('directions');
+                    setEditingField(destination ? null : 'to');
+                  }}
+                  title="Directions"
+                  aria-label="Open Directions"
+                  className="flex h-full items-center gap-1 border-l border-[#1C1917]/15 bg-[#1C1917] px-3 py-2.5 font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-[#E7C68E] transition-colors hover:bg-[#9A6B2F] hover:text-white"
+                >
+                  <Navigation className="h-3.5 w-3.5" />
+                  <span>Go</span>
+                </button>
+              </div>
+            </div>
+
+            {exploreQuery.trim().length >= 2 ? (
+              <div className="min-h-0 flex-1 overflow-y-auto divide-y divide-[#1C1917]/10">
+                {matchingSpots.map((spot) => (
+                  <button
+                    key={spot.id}
+                    type="button"
+                    onClick={() =>
+                      handleSelectExplorePlace({ type: 'heritage', spot })
+                    }
+                    className="flex w-full items-center gap-3 px-4 py-3 text-left transition-colors hover:bg-[#EFE8DA]/70"
+                  >
+                    <Sparkles className="h-4 w-4 shrink-0 text-[#9A6B2F]" />
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate font-display text-lg font-medium leading-tight text-[#1C1917]">
+                        {spot.name}
+                      </p>
+                      <p className="truncate text-[11px] text-[#1C1917]/65">
+                        Heritage Landmark • {spot.subtitle}
+                      </p>
+                    </div>
+                  </button>
+                ))}
+
+                {matchingHubs.map((hub) => (
+                  <button
+                    key={hub.id}
+                    type="button"
+                    onClick={() =>
+                      handleSelectExplorePlace({
+                        type: 'place',
+                        id: `hubdest-${hub.id}`,
+                        name: hub.name,
+                        shortName: hub.shortName,
+                        subtitle: `${hub.area} • ${hub.kind}`,
+                        coordinates: hub.coordinates,
+                      })
+                    }
+                    className="flex w-full items-center gap-3 px-4 py-3 text-left transition-colors hover:bg-[#EFE8DA]/70"
+                  >
+                    {renderHubIcon(hub.kind)}
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate text-xs font-semibold text-[#1C1917]">
+                        {hub.name}
+                      </p>
+                      <p className="truncate text-[11px] text-[#1C1917]/60">
+                        {hub.area} • {hub.kind}
+                      </p>
+                    </div>
+                  </button>
+                ))}
+
+                <div className="bg-[#EFE8DA]/50 px-4 py-2 font-mono text-[10px] uppercase tracking-[0.18em] text-[#9A6B2F]">
+                  <span className="inline-flex items-center gap-1.5">
+                    {isSearching && <Loader2 className="h-3 w-3 animate-spin" />}
+                    {isSearching
+                      ? 'Searching Cagayan de Oro...'
+                      : `Places in Cagayan de Oro (${livePlaces.length})`}
+                  </span>
+                </div>
+
+                {livePlaces.map((place) => (
+                  <button
+                    key={place.id}
+                    type="button"
+                    onClick={() =>
+                      handleSelectExplorePlace({
+                        type: 'place',
+                        id: place.id,
+                        name: place.name,
+                        shortName: place.shortName,
+                        subtitle: place.subtitle,
+                        coordinates: place.coordinates,
+                      })
+                    }
+                    className="flex w-full items-center gap-3 px-4 py-3 text-left transition-colors hover:bg-[#EFE8DA]/70"
+                  >
+                    <MapPin className="h-4 w-4 shrink-0 text-[#1C1917]/60" />
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate text-xs font-semibold text-[#1C1917]">
+                        {place.name}
+                      </p>
+                      <p className="truncate text-[11px] text-[#1C1917]/60">
+                        {place.subtitle}
+                      </p>
+                    </div>
+                  </button>
+                ))}
+
+                {!isSearching &&
+                  matchingSpots.length === 0 &&
+                  matchingHubs.length === 0 &&
+                  livePlaces.length === 0 && (
+                    <p className="px-4 py-8 text-center text-xs text-[#1C1917]/60">
+                      No matching places found in Cagayan de Oro. Try another
+                      barangay, street, or use Directions → Pick on Map.
+                    </p>
+                  )}
+              </div>
+            ) : (
+              <>
+                {/* Category Tabs */}
+                <div className="grid grid-cols-3 border-b border-[#1C1917]/15 bg-[#F5F0E6] font-mono text-[10px] uppercase tracking-[0.16em]">
+                  {(
+                    [
+                      { id: 'heritage', label: 'Heritage (6)' },
+                      { id: 'hubs', label: 'Hubs & Malls' },
+                      { id: 'ports', label: 'Ports & Air' },
+                    ] as const
+                  ).map((tab) => {
+                    const active = exploreCategory === tab.id;
+                    return (
+                      <button
+                        key={tab.id}
+                        type="button"
+                        onClick={() => setExploreCategory(tab.id)}
+                        className={`border-b-2 py-2.5 text-center transition-colors ${
+                          active
+                            ? 'border-[#9A6B2F] font-semibold text-[#1C1917]'
+                            : 'border-transparent text-[#1C1917]/55 hover:text-[#1C1917]'
+                        }`}
+                      >
+                        {tab.label}
+                      </button>
+                    );
+                  })}
+                </div>
+
+                <div className="min-h-0 flex-1 overflow-y-auto divide-y divide-[#1C1917]/10">
+                  {exploreCategory === 'heritage'
+                    ? spots.map((spot, idx) => (
+                        <button
+                          key={spot.id}
+                          type="button"
+                          onClick={() =>
+                            handleSelectExplorePlace({ type: 'heritage', spot })
+                          }
+                          className="group flex w-full items-start gap-3.5 px-4 py-3.5 text-left transition-colors hover:bg-[#EFE8DA]/65"
+                        >
+                          <SpotThumbnail
+                            imageUrl={spot.imageUrl}
+                            alt={spot.name}
+                            spot={spot}
+                            className="h-16 w-20 shrink-0 rounded-none border border-[#1C1917]/15"
+                          />
+                          <div className="min-w-0 flex-1">
+                            <p className="font-mono text-[9px] uppercase tracking-[0.18em] text-[#9A6B2F]">
+                              FIG. 0{idx + 1} • {spot.category}
+                            </p>
+                            <p className="mt-0.5 truncate font-display text-lg font-medium leading-snug text-[#1C1917] group-hover:text-[#9A6B2F]">
+                              {spot.name}
+                            </p>
+                            <p className="truncate font-display text-sm italic text-[#1C1917]/65">
+                              {spot.subtitle}
+                            </p>
+                          </div>
+                        </button>
+                      ))
+                    : displayedHubs.map((hub) => (
+                        <button
+                          key={hub.id}
+                          type="button"
+                          onClick={() =>
+                            handleSelectExplorePlace({
+                              type: 'place',
+                              id: `hubdest-${hub.id}`,
+                              name: hub.name,
+                              shortName: hub.shortName,
+                              subtitle: `${hub.area} • ${hub.kind}`,
+                              coordinates: hub.coordinates,
+                            })
+                          }
+                          className="group flex w-full items-start gap-3.5 px-4 py-3.5 text-left transition-colors hover:bg-[#EFE8DA]/65"
+                        >
+                          {hub.imageUrl ? (
+                            <img
+                              src={hub.imageUrl}
+                              alt={hub.shortName}
+                              loading="lazy"
+                              className="h-14 w-16 shrink-0 border border-[#1C1917]/15 object-cover"
+                            />
+                          ) : (
+                            <div className="flex h-14 w-16 shrink-0 items-center justify-center border border-[#1C1917]/15 bg-[#EFE8DA]">
+                              {renderHubIcon(hub.kind)}
+                            </div>
+                          )}
+                          <div className="min-w-0 flex-1">
+                            <p className="font-mono text-[9px] uppercase tracking-[0.18em] text-[#9A6B2F]">
+                              {hub.area} • {hub.kind}
+                            </p>
+                            <p className="mt-0.5 truncate font-display text-lg font-medium leading-snug text-[#1C1917] group-hover:text-[#9A6B2F]">
+                              {hub.name}
+                            </p>
+                            <p className="line-clamp-1 text-[11px] text-[#1C1917]/65">
+                              {hub.description}
+                            </p>
+                          </div>
+                        </button>
+                      ))}
+                </div>
+              </>
+            )}
+          </div>
+        )}
+
+        {/* ============================================================
+            MODE 2: PLACE VIEW (Google Maps Single-Place Inspection)
+           ============================================================ */}
+        {panelMode === 'place' && destination && (
+          <AnimatePresence mode="wait">
+            <motion.div
+              key={destId ?? 'place'}
+              initial={{ opacity: 0, x: -10 }}
+              animate={{ opacity: 1, x: 0 }}
+              exit={{ opacity: 0, x: -10 }}
+              transition={{ duration: 0.18 }}
+              className="flex min-h-0 flex-1 flex-col"
+            >
+              {/* Google-Maps-style top bar with Back + Place Name + Clear */}
+              <div className="flex items-center gap-2 border-b border-[#1C1917]/15 bg-[#EFE8DA]/90 px-3 py-2.5">
+                <button
+                  type="button"
+                  onClick={() => {
+                    onClearDestination();
+                    onChangePanelMode('explore');
+                  }}
+                  aria-label="Back to search"
+                  className="flex h-8 w-8 shrink-0 items-center justify-center border border-[#1C1917]/15 bg-white text-[#1C1917] hover:bg-[#1C1917] hover:text-white"
+                >
+                  <ArrowLeft className="h-4 w-4" />
+                </button>
+                <div className="min-w-0 flex-1 truncate bg-white px-3 py-1.5 text-xs font-semibold text-[#1C1917] border border-[#1C1917]/15">
+                  {destLabel}
+                </div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    onClearDestination();
+                    onChangePanelMode('explore');
+                  }}
+                  aria-label="Close place"
+                  className="flex h-8 w-8 shrink-0 items-center justify-center border border-[#1C1917]/15 bg-white text-[#1C1917]/70 hover:text-[#1C1917]"
+                >
+                  <X className="h-4 w-4" />
+                </button>
+              </div>
+
+              {/* Scrollable Single-Place Body */}
+              <div className="min-h-0 flex-1 overflow-y-auto">
+                {destination.type === 'heritage' ? (
+                  <div className="relative h-48 w-full overflow-hidden border-b border-[#1C1917]/15 bg-[#1C1917]">
+                    <SpotThumbnail
+                      imageUrl={destination.spot.imageUrl}
+                      alt={destination.spot.name}
+                      spot={destination.spot}
+                      className="h-full w-full rounded-none"
+                    />
+                  </div>
+                ) : (
+                  <div className="flex h-28 items-end border-b border-[#1C1917]/15 bg-[#1C1917] px-5 pb-4 text-[#F5F0E6]">
+                    <div className="flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.2em] text-[#E7C68E]">
+                      <MapPin className="h-3.5 w-3.5" />
+                      <span>Cagayan de Oro Place</span>
+                    </div>
+                  </div>
+                )}
+
+                <div className="p-5">
+                  <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-[#9A6B2F]">
+                    {destination.type === 'heritage'
+                      ? destination.spot.category
+                      : 'CDO Location'}
+                  </p>
+                  <h2 className="mt-1 font-display text-3xl font-normal leading-[1.06] text-[#1C1917]">
+                    {destLabel}
+                  </h2>
+                  <p className="mt-1 font-display text-lg italic text-[#1C1917]/70">
+                    {destination.type === 'heritage'
+                      ? destination.spot.subtitle
+                      : destination.subtitle}
+                  </p>
+
+                  {/* Google-Maps-style Action Strip */}
+                  <div className="mt-5 grid grid-cols-3 gap-2 border-y border-[#1C1917]/15 py-3.5">
+                    <button
+                      type="button"
+                      onClick={() => onChangePanelMode('directions')}
+                      className="flex flex-col items-center justify-center gap-1 bg-[#1C1917] py-2.5 text-[#F5F0E6] transition-colors hover:bg-[#9A6B2F]"
+                    >
+                      <Navigation className="h-4 w-4" />
+                      <span className="font-mono text-[9px] font-semibold uppercase tracking-[0.16em]">
+                        Directions
+                      </span>
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={handleStartFromSelectedPlace}
+                      className="flex flex-col items-center justify-center gap-1 border border-[#1C1917]/20 bg-white py-2.5 text-[#1C1917] transition-colors hover:border-[#9A6B2F] hover:text-[#9A6B2F]"
+                    >
+                      <MapPin className="h-4 w-4" />
+                      <span className="font-mono text-[9px] font-semibold uppercase tracking-[0.16em]">
+                        Start Here
+                      </span>
+                    </button>
+
+                    <a
+                      href={`https://www.openstreetmap.org/?mlat=${
+                        destination.type === 'heritage'
+                          ? destination.spot.coordinates[1]
+                          : destination.coordinates[1]
+                      }&mlon=${
+                        destination.type === 'heritage'
+                          ? destination.spot.coordinates[0]
+                          : destination.coordinates[0]
+                      }#map=17/${
+                        destination.type === 'heritage'
+                          ? destination.spot.coordinates[1]
+                          : destination.coordinates[1]
+                      }/${
+                        destination.type === 'heritage'
+                          ? destination.spot.coordinates[0]
+                          : destination.coordinates[0]
+                      }`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="flex flex-col items-center justify-center gap-1 border border-[#1C1917]/20 bg-white py-2.5 text-[#1C1917] transition-colors hover:border-[#9A6B2F] hover:text-[#9A6B2F]"
+                    >
+                      <ExternalLink className="h-4 w-4" />
+                      <span className="font-mono text-[9px] font-semibold uppercase tracking-[0.16em]">
+                        OSM Map
+                      </span>
+                    </a>
+                  </div>
+
+                  {/* Overview / Heritage Tabs */}
+                  {destination.type === 'heritage' && (
+                    <div className="mt-4 grid grid-cols-2 border-b border-[#1C1917]/15 font-mono text-[10px] uppercase tracking-[0.16em]">
+                      <button
+                        type="button"
+                        onClick={() => setPlaceTab('overview')}
+                        className={`border-b-2 py-2 text-center ${
+                          placeTab === 'overview'
+                            ? 'border-[#9A6B2F] font-semibold text-[#1C1917]'
+                            : 'border-transparent text-[#1C1917]/55'
+                        }`}
+                      >
+                        Overview
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setPlaceTab('heritage')}
+                        className={`border-b-2 py-2 text-center ${
+                          placeTab === 'heritage'
+                            ? 'border-[#9A6B2F] font-semibold text-[#1C1917]'
+                            : 'border-transparent text-[#1C1917]/55'
+                        }`}
+                      >
+                        Heritage &amp; Links
+                      </button>
+                    </div>
+                  )}
+
+                  {destination.type !== 'heritage' || placeTab === 'overview' ? (
+                    <div className="mt-4 space-y-4 text-xs leading-relaxed text-[#1C1917]/80">
+                      <p className="font-mono text-[10px] text-[#1C1917]/60">
+                        {destination.type === 'heritage'
+                          ? `${destination.spot.coordinates[1].toFixed(4)}° N, ${destination.spot.coordinates[0].toFixed(4)}° E`
+                          : `${destination.coordinates[1].toFixed(4)}° N, ${destination.coordinates[0].toFixed(4)}° E`}{' '}
+                        — Cagayan de Oro City
+                      </p>
+
+                      {destination.type === 'heritage' && (
+                        <>
+                          <p>{destination.spot.heritageBlurb}</p>
+                          <div className="border-l-2 border-[#9A6B2F] bg-[#EFE8DA]/60 p-3">
+                            <p className="flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.16em] text-[#9A6B2F]">
+                              <Megaphone className="h-3.5 w-3.5" />
+                              Public-Space Note
+                            </p>
+                            <p className="mt-1 text-xs text-[#1C1917]/85">
+                              {destination.spot.advocacyNote}
+                            </p>
+                          </div>
+                        </>
+                      )}
+
+                      {previewRouteForPlace && (
+                        <div className="border border-[#1C1917]/15 bg-white p-3.5">
+                          <p className="font-mono text-[9px] uppercase tracking-[0.18em] text-[#9A6B2F]">
+                            Quick Estimate From {originShortLabel}
+                          </p>
+                          <div className="mt-2 flex items-center gap-4 text-xs font-semibold text-[#1C1917]">
+                            <span>{previewRouteForPlace.totalFareRangePhp}</span>
+                            <span>•</span>
+                            <span>{previewRouteForPlace.totalDurationMin} min</span>
+                            {previewRouteForPlace.distanceKm !== undefined && (
+                              <>
+                                <span>•</span>
+                                <span>{previewRouteForPlace.distanceKm} km</span>
+                              </>
+                            )}
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  ) : (
+                    <div className="mt-4 divide-y divide-[#1C1917]/10 border-b border-[#1C1917]/10">
+                      {destination.spot.externalLinks.map((link) => (
+                        <a
+                          key={link.url}
+                          href={link.url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="flex items-center justify-between gap-2 py-3 text-xs font-medium text-[#1C1917] hover:text-[#9A6B2F]"
+                        >
+                          <div className="flex min-w-0 items-center gap-2">
+                            <span className="border border-[#1C1917]/20 px-1.5 py-0.5 font-mono text-[9px] uppercase">
+                              {SOURCE_BADGE_LABEL[link.sourceType] ??
+                                link.sourceType}
+                            </span>
+                            <span className="truncate">{link.label}</span>
+                          </div>
+                          <ExternalLink className="h-3.5 w-3.5 shrink-0 opacity-60" />
+                        </a>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              </div>
+            </motion.div>
+          </AnimatePresence>
+        )}
+
+        {/* ============================================================
+            MODE 3: DIRECTIONS (Clean Google Maps From/To + Step List)
+           ============================================================ */}
+        {panelMode === 'directions' && (
+          <div className="flex min-h-0 flex-1 flex-col">
+            <div className="border-b border-[#1C1917]/15 bg-[#EFE8DA]/90 p-3.5">
+              <div className="mb-2.5 flex items-center justify-between">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setEditingField(null);
+                    setDirQuery('');
+                    onChangePanelMode(destination ? 'place' : 'explore');
+                  }}
+                  className="inline-flex items-center gap-1.5 font-mono text-[10px] font-semibold uppercase tracking-[0.16em] text-[#1C1917] hover:text-[#9A6B2F]"
+                >
+                  <ArrowLeft className="h-3.5 w-3.5" />
+                  <span>{destination ? 'Back to Place' : 'Explore'}</span>
+                </button>
+                <span className="font-display text-lg italic text-[#1C1917]">
+                  Commute Directions
+                </span>
+              </div>
+
+              {/* Stacked From / To Boxes + Swap */}
+              <div className="flex items-stretch gap-2">
+                <div className="min-w-0 flex-1 space-y-2">
+                  {/* FROM */}
+                  <div className="relative flex items-center border border-[#1C1917]/20 bg-white focus-within:border-[#9A6B2F]">
+                    <span className="pl-2.5 font-mono text-[9px] font-bold uppercase tracking-wider text-[#9A6B2F]">
+                      From
+                    </span>
+                    <input
+                      type="text"
+                      value={editingField === 'from' ? dirQuery : originLabel}
+                      onFocus={() => {
+                        setEditingField('from');
+                        setDirQuery('');
+                      }}
+                      onChange={(e) => {
+                        setEditingField('from');
+                        setDirQuery(e.target.value);
+                      }}
+                      placeholder="Search origin (Carmen, Pagatpat, Cogon...)"
+                      aria-label="Starting point"
+                      className="w-full bg-transparent px-2 py-2 text-xs font-medium text-[#1C1917] focus:outline-none"
+                    />
+                    {editingField === 'from' && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setEditingField(null);
+                          setDirQuery('');
+                        }}
+                        className="pr-2 text-[#1C1917]/50 hover:text-[#1C1917]"
+                      >
+                        <X className="h-3.5 w-3.5" />
+                      </button>
+                    )}
+                  </div>
+
+                  {/* TO */}
+                  <div className="relative flex items-center border border-[#1C1917]/20 bg-white focus-within:border-[#9A6B2F]">
+                    <span className="pl-2.5 font-mono text-[9px] font-bold uppercase tracking-wider text-[#0284C7]">
+                      To
+                    </span>
+                    <input
+                      type="text"
+                      value={editingField === 'to' ? dirQuery : destLabel}
+                      onFocus={() => {
+                        setEditingField('to');
+                        setDirQuery('');
+                      }}
+                      onChange={(e) => {
+                        setEditingField('to');
+                        setDirQuery(e.target.value);
+                      }}
+                      placeholder="Choose destination in Cagayan de Oro..."
+                      aria-label="Destination"
+                      className="w-full bg-transparent px-2 py-2 text-xs font-medium text-[#1C1917] focus:outline-none"
+                    />
+                    {editingField === 'to' && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setEditingField(null);
+                          setDirQuery('');
+                        }}
+                        className="pr-2 text-[#1C1917]/50 hover:text-[#1C1917]"
+                      >
+                        <X className="h-3.5 w-3.5" />
+                      </button>
+                    )}
+                  </div>
+                </div>
+
+                {destination && (
+                  <button
+                    type="button"
+                    onClick={onSwapOriginDest}
+                    title="Swap origin and destination"
+                    aria-label="Swap origin and destination"
+                    className="flex w-9 shrink-0 items-center justify-center border border-[#1C1917]/20 bg-white text-[#1C1917] transition-colors hover:bg-[#1C1917] hover:text-white"
+                  >
+                    <ArrowLeftRight className="h-4 w-4" />
+                  </button>
+                )}
+              </div>
+
+              {/* Quick Pin / GPS Actions */}
+              <div className="mt-2 grid grid-cols-2 gap-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setEditingField(null);
+                    onStartPickOnMap();
+                  }}
+                  className={`flex items-center justify-center gap-1.5 border py-1.5 font-mono text-[10px] font-semibold uppercase tracking-[0.12em] transition-colors ${
+                    isPickingOrigin
+                      ? 'border-rose-700 bg-rose-700 text-white'
+                      : 'border-[#1C1917]/20 bg-white text-[#1C1917] hover:border-[#9A6B2F]'
+                  }`}
+                >
+                  <Crosshair className="h-3 w-3" />
+                  <span>{isPickingOrigin ? 'Click Map...' : 'Pick on Map'}</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={handleUseMyLocation}
+                  className="flex items-center justify-center gap-1.5 border border-[#1C1917]/20 bg-white py-1.5 font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-[#1C1917] transition-colors hover:border-[#9A6B2F]"
+                >
+                  <LocateFixed className="h-3 w-3 text-[#9A6B2F]" />
+                  <span>Use My GPS</span>
+                </button>
+              </div>
+              {gpsStatus && (
+                <p className="mt-1.5 text-[11px] text-[#1C1917]/70">
+                  {gpsStatus}
+                </p>
+              )}
+            </div>
+
+            {/* Inline Autocomplete Dropdown OR Route Instructions */}
+            {editingField ? (
+              <div className="min-h-0 flex-1 overflow-y-auto divide-y divide-[#1C1917]/10 bg-white">
+                {dirQuery.trim().length < 2 ? (
+                  <>
+                    <p className="bg-[#EFE8DA]/60 px-4 py-2 font-mono text-[9px] uppercase tracking-[0.18em] text-[#9A6B2F]">
+                      {editingField === 'from'
+                        ? 'Suggested Starting Hubs, Malls & Ports'
+                        : 'Suggested Heritage Landmarks'}
+                    </p>
+                    {(editingField === 'from' ? hubs : spots).map((item) =>
+                      editingField === 'from' ? (
+                        <button
+                          key={item.id}
+                          type="button"
+                          onClick={() =>
+                            handleSelectDirectionsEntry({
+                              kind: 'hub',
+                              hub: item as TransitHub,
+                            })
+                          }
+                          className="flex w-full items-center gap-2.5 px-4 py-2.5 text-left hover:bg-[#EFE8DA]/50"
+                        >
+                          {renderHubIcon((item as TransitHub).kind)}
+                          <div className="min-w-0 flex-1">
+                            <p className="truncate text-xs font-semibold text-[#1C1917]">
+                              {item.name}
+                            </p>
+                            <p className="truncate text-[10px] text-[#1C1917]/60">
+                              {(item as TransitHub).area}
+                            </p>
+                          </div>
+                        </button>
+                      ) : (
+                        <button
+                          key={item.id}
+                          type="button"
+                          onClick={() =>
+                            handleSelectDirectionsEntry({
+                              kind: 'spot',
+                              spot: item as HeritageSpot,
+                            })
+                          }
+                          className="flex w-full items-center gap-2.5 px-4 py-2.5 text-left hover:bg-[#EFE8DA]/50"
+                        >
+                          <Sparkles className="h-3.5 w-3.5 shrink-0 text-[#9A6B2F]" />
+                          <div className="min-w-0 flex-1">
+                            <p className="truncate text-xs font-semibold text-[#1C1917]">
+                              {item.name}
+                            </p>
+                            <p className="truncate text-[10px] text-[#1C1917]/60">
+                              {(item as HeritageSpot).subtitle}
+                            </p>
+                          </div>
+                        </button>
+                      )
+                    )}
+                  </>
+                ) : (
+                  <>
+                    {matchingSpots.map((spot) => (
+                      <button
+                        key={spot.id}
+                        type="button"
+                        onClick={() =>
+                          handleSelectDirectionsEntry({ kind: 'spot', spot })
+                        }
+                        className="flex w-full items-center gap-2.5 px-4 py-2.5 text-left hover:bg-[#EFE8DA]/50"
+                      >
+                        <Sparkles className="h-3.5 w-3.5 shrink-0 text-[#9A6B2F]" />
+                        <div className="min-w-0 flex-1">
+                          <p className="truncate text-xs font-semibold text-[#1C1917]">
+                            {spot.name}
+                          </p>
+                          <p className="truncate text-[10px] text-[#1C1917]/60">
+                            Heritage Landmark • {spot.subtitle}
+                          </p>
+                        </div>
+                      </button>
+                    ))}
+
+                    {matchingHubs.map((hub) => (
+                      <button
+                        key={hub.id}
+                        type="button"
+                        onClick={() =>
+                          handleSelectDirectionsEntry({ kind: 'hub', hub })
+                        }
+                        className="flex w-full items-center gap-2.5 px-4 py-2.5 text-left hover:bg-[#EFE8DA]/50"
+                      >
+                        {renderHubIcon(hub.kind)}
+                        <div className="min-w-0 flex-1">
+                          <p className="truncate text-xs font-semibold text-[#1C1917]">
+                            {hub.name}
+                          </p>
+                          <p className="truncate text-[10px] text-[#1C1917]/60">
+                            {hub.area} • {hub.kind}
+                          </p>
+                        </div>
+                      </button>
+                    ))}
+
+                    <div className="bg-[#EFE8DA]/60 px-4 py-2 font-mono text-[9px] uppercase tracking-[0.18em] text-[#9A6B2F]">
+                      <span className="inline-flex items-center gap-1.5">
+                        {isSearching && (
+                          <Loader2 className="h-3 w-3 animate-spin" />
+                        )}
+                        {isSearching
+                          ? 'Searching Cagayan de Oro places...'
+                          : `Places in Cagayan de Oro (${livePlaces.length})`}
+                      </span>
+                    </div>
+
+                    {livePlaces.map((place) => (
+                      <button
+                        key={place.id}
+                        type="button"
+                        onClick={() =>
+                          handleSelectDirectionsEntry({ kind: 'place', place })
+                        }
+                        className="flex w-full items-center gap-2.5 px-4 py-2.5 text-left hover:bg-[#EFE8DA]/50"
+                      >
+                        <MapPin className="h-3.5 w-3.5 shrink-0 text-[#1C1917]/60" />
+                        <div className="min-w-0 flex-1">
+                          <p className="truncate text-xs font-semibold text-[#1C1917]">
+                            {place.name}
+                          </p>
+                          <p className="truncate text-[10px] text-[#1C1917]/60">
+                            {place.subtitle}
+                          </p>
+                        </div>
+                      </button>
+                    ))}
+                  </>
+                )}
+              </div>
+            ) : (
+              <div className="min-h-0 flex-1 overflow-y-auto p-4">
+                {activeRoute && destination ? (
+                  <div className="space-y-4">
+                    {/* Hairline Route Summary Ledger */}
+                    <div className="grid grid-cols-3 border-y border-[#1C1917]/15 bg-white py-3 text-center">
+                      <div>
+                        <p className="flex items-center justify-center gap-1 font-mono text-[9px] uppercase tracking-wider text-[#9A6B2F]">
+                          <Wallet className="h-3 w-3" />
+                          Fare
+                        </p>
+                        <p className="mt-0.5 text-xs font-bold text-[#1C1917]">
+                          {activeRoute.totalFareRangePhp}
+                        </p>
+                      </div>
+                      <div className="border-x border-[#1C1917]/15">
+                        <p className="flex items-center justify-center gap-1 font-mono text-[9px] uppercase tracking-wider text-[#9A6B2F]">
+                          <Clock className="h-3 w-3" />
+                          Time
+                        </p>
+                        <p className="mt-0.5 text-xs font-bold text-[#1C1917]">
+                          {activeRoute.totalDurationMin} min
+                        </p>
+                      </div>
+                      <div>
+                        <p className="flex items-center justify-center gap-1 font-mono text-[9px] uppercase tracking-wider text-[#9A6B2F]">
+                          <RouteIcon className="h-3 w-3" />
+                          Dist
+                        </p>
+                        <p className="mt-0.5 text-xs font-bold text-[#1C1917]">
+                          {activeRoute.distanceKm ?? '—'} km
+                        </p>
+                      </div>
+                    </div>
+
+                    <RouteStepList
+                      legs={activeRoute.legs}
+                      commuterTip={activeRoute.commuterTip}
+                    />
+                  </div>
+                ) : (
+                  <div className="border border-[#1C1917]/15 bg-white p-5 text-center">
+                    <p className="font-display text-xl italic text-[#1C1917]">
+                      Select a destination above
+                    </p>
+                    <p className="mt-1 text-xs text-[#1C1917]/65">
+                      Type any Cagayan de Oro street, barangay, school, or
+                      heritage landmark in the <strong>To:</strong> field.
+                    </p>
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
+        )}
+      </aside>
+
+      {/* Google-Maps-Style Edge Collapse Handle */}
+      <button
+        type="button"
+        onClick={onToggleCollapse}
+        aria-label={isCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+        title={isCollapsed ? 'Show panel' : 'Collapse panel'}
+        className={`pointer-events-auto fixed top-1/2 z-20 hidden h-14 w-6 -translate-y-1/2 items-center justify-center border border-l-0 border-[#1C1917]/20 bg-[#F5F0E6] text-[#1C1917] shadow-md transition-all duration-300 ease-out hover:bg-[#1C1917] hover:text-[#E7C68E] md:flex ${
+          isCollapsed ? 'left-0' : 'left-[22.5rem] lg:left-[25.5rem]'
+        }`}
+      >
+        {isCollapsed ? (
+          <ChevronRight className="h-4 w-4" />
+        ) : (
+          <ChevronLeft className="h-4 w-4" />
+        )}
+      </button>
+    </>
+  );
+};

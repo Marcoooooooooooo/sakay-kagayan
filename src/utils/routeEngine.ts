@@ -9,7 +9,6 @@ import type {
   TransitHub,
 } from '../types';
 import { corridors } from '../data/corridors';
-import { hubs } from '../data/hubs';
 import { routes as baseRoutes } from '../data/routes';
 
 const EARTH_RADIUS_KM = 6371;
@@ -70,20 +69,6 @@ function applyDiscount(
     totalFareRangePhp: formatFareRange(discountedLegs),
     distanceKm,
   };
-}
-
-function findNearestHub(coords: LngLat): TransitHub {
-  let best = hubs[0];
-  let bestDist = haversineKm(coords, best.coordinates);
-  for (let i = 1; i < hubs.length; i += 1) {
-    const candidate = hubs[i];
-    const dist = haversineKm(coords, candidate.coordinates);
-    if (dist < bestDist) {
-      best = candidate;
-      bestDist = dist;
-    }
-  }
-  return best;
 }
 
 function resolvePresetRoute(hub: TransitHub, spot: HeritageSpot): CommuteRoute {
@@ -188,7 +173,12 @@ export function resolveCommuteRoute(
   }
 
   const directDistKm = haversineKm(origin.coordinates, spot.coordinates);
-  if (directDistKm <= 0.45) {
+  const streetPath =
+    snappedFirstLegPath && snappedFirstLegPath.length >= 2
+      ? snappedFirstLegPath
+      : [origin.coordinates, spot.coordinates];
+
+  if (directDistKm <= 0.55) {
     const walkMin = Math.max(2, Math.round((directDistKm / 4.2) * 60));
     const directWalk: CommuteRoute = {
       id: `route-custom-${spot.id}`,
@@ -202,88 +192,71 @@ export function resolveCommuteRoute(
       legs: [
         {
           mode: 'walk',
-          instruction: `Walk directly from your starting point toward ${spot.name}.`,
+          instruction: `Walk directly from ${origin.shortLabel} toward ${spot.name}.`,
           routeCodeOrSign: 'Direct Heritage Walk',
           fareEstimatePhp: 0,
           durationMinutes: walkMin,
-          path:
-            snappedFirstLegPath && snappedFirstLegPath.length >= 2
-              ? snappedFirstLegPath
-              : [origin.coordinates, spot.coordinates],
+          path: streetPath,
         },
       ],
     };
     return applyDiscount(directWalk, fareProfile);
   }
 
-  const nearestHub = findNearestHub(origin.coordinates);
-  const accessDistKm = haversineKm(origin.coordinates, nearestHub.coordinates);
-  const tailRoute = resolvePresetRoute(nearestHub, spot);
-
-  if (accessDistKm <= 0.2) {
+  if (directDistKm <= 3.8) {
+    const mins = Math.max(6, Math.round((directDistKm / 14) * 60));
+    const isCarmenArea =
+      origin.coordinates[0] < 124.641 &&
+      origin.coordinates[1] > 8.468 &&
+      origin.coordinates[1] < 8.49;
+    const legs: RouteLeg[] = [
+      {
+        mode: 'motorela',
+        instruction: `Board a motorela from ${origin.shortLabel} bound for ${spot.name}.`,
+        routeCodeOrSign: isCarmenArea
+          ? 'Carmen – Divisoria Motorela'
+          : 'CDO Downtown Motorela',
+        fareEstimatePhp: 10,
+        durationMinutes: mins,
+        path: streetPath,
+      },
+    ];
     return applyDiscount(
       {
-        ...tailRoute,
+        id: `route-custom-${spot.id}`,
         fromHubId: origin.id,
+        toSpotId: spot.id,
+        totalFareRangePhp: formatFareRange(legs),
+        totalDurationMin: mins,
+        commuterTip: `Board directly near ${origin.shortLabel}; tell the driver "${spot.name}" before hopping in and say "Lugar lang!" when approaching.`,
         isEstimatedFromCustomPin: true,
+        legs,
       },
       fareProfile
     );
   }
 
-  const leg1Path =
-    snappedFirstLegPath && snappedFirstLegPath.length >= 2
-      ? snappedFirstLegPath
-      : [origin.coordinates, nearestHub.coordinates];
-
-  let firstLeg: RouteLeg;
-  if (accessDistKm <= 0.65) {
-    const walkMin = Math.max(3, Math.round((accessDistKm / 4.2) * 60));
-    firstLeg = {
-      mode: 'walk',
-      instruction: `Walk to ${nearestHub.name} (${nearestHub.area}) to catch your main ride.`,
-      routeCodeOrSign: `Walk → ${nearestHub.shortName}`,
-      fareEstimatePhp: 0,
-      durationMinutes: walkMin,
-      path: leg1Path,
-    };
-  } else if (accessDistKm <= 3.5) {
-    const mins = Math.max(5, Math.round((accessDistKm / 14) * 60));
-    firstLeg = {
-      mode: 'motorela',
-      instruction: `Flag a nearby motorela and ask to be dropped at ${nearestHub.shortName}.`,
-      routeCodeOrSign: `To ${nearestHub.shortName}`,
-      fareEstimatePhp: 10,
-      durationMinutes: mins,
-      path: leg1Path,
-    };
-  } else {
-    const mins = Math.max(10, Math.round((accessDistKm / 18) * 60));
-    const fare = Math.min(35, 13 + Math.round((accessDistKm - 3.5) * 2.5));
-    firstLeg = {
+  const mins = Math.max(12, Math.round((directDistKm / 17) * 60));
+  const fare = Math.min(45, Math.max(13, Math.round(13 + (directDistKm - 3.8) * 2.2)));
+  const lptrpSign = inferLptrpJeepneyLabel(origin.coordinates, spot.coordinates);
+  const legs: RouteLeg[] = [
+    {
       mode: 'jeepney',
-      instruction: `Take a highway jeepney or multicab toward ${nearestHub.name} (${nearestHub.area}).`,
-      routeCodeOrSign: inferLptrpJeepneyLabel(
-        origin.coordinates,
-        nearestHub.coordinates
-      ),
+      instruction: `Board a ${lptrpSign} from ${origin.shortLabel} toward ${spot.name}.`,
+      routeCodeOrSign: lptrpSign,
       fareEstimatePhp: fare,
       durationMinutes: mins,
-      path: leg1Path,
-    };
-  }
-
-  const legs = [firstLeg, ...tailRoute.legs];
-  const totalDurationMin = legs.reduce((s, l) => s + l.durationMinutes, 0);
-
+      path: streetPath,
+    },
+  ];
   return applyDiscount(
     {
       id: `route-custom-${spot.id}`,
       fromHubId: origin.id,
       toSpotId: spot.id,
       totalFareRangePhp: formatFareRange(legs),
-      totalDurationMin,
-      commuterTip: `First leg is street-snapped via ${nearestHub.shortName}. ${tailRoute.commuterTip}`,
+      totalDurationMin: mins,
+      commuterTip: `Route follows real Cagayan de Oro streets from ${origin.shortLabel}. Confirm the signboard with the driver before boarding.`,
       isEstimatedFromCustomPin: true,
       legs,
     },
@@ -498,12 +471,11 @@ export async function snapDestinationRouteToRoad(
 
   if (destination.type === 'heritage') {
     if (origin.type !== 'custom') return {};
-    const directDistKm = haversineKm(originCoords, destination.spot.coordinates);
-    const target =
-      directDistKm <= 0.45
-        ? destination.spot.coordinates
-        : findNearestHub(originCoords).coordinates;
-    const firstLeg = await fetchOsrmRoadPath(originCoords, target, signal);
+    const firstLeg = await fetchOsrmRoadPath(
+      originCoords,
+      destination.spot.coordinates,
+      signal
+    );
     return { firstLeg };
   }
 

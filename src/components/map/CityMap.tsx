@@ -461,6 +461,28 @@ export const CityMap: React.FC<CityMapProps> = ({
       spot: HeritageSpot | null,
       route: CommuteRoute | null
     ) => {
+      if (!route) {
+        const isMobile = window.innerWidth < 768;
+        const mode = settingsRef.current.mapMode;
+        map.flyTo({
+          center: endCoords,
+          zoom: 16,
+          padding: isMobile
+            ? {
+                top: 96,
+                right: 24,
+                bottom: Math.round(window.innerHeight * 0.42),
+                left: 24,
+              }
+            : { top: 60, right: 64, bottom: 60, left: 420 },
+          pitch: mode === '2d' ? 0 : spot?.cameraPitch ?? 52,
+          bearing:
+            mode === '2d' ? 0 : spot?.cameraBearing ?? cityConfig.defaultBearing,
+          duration: 800,
+        });
+        return;
+      }
+
       const bounds = computeRouteBounds(startCoords, endCoords, route);
       const isMobile = window.innerWidth < 768;
       const mode = settingsRef.current.mapMode;
@@ -473,7 +495,7 @@ export const CityMap: React.FC<CityMapProps> = ({
               bottom: Math.round(window.innerHeight * 0.45),
               left: 48,
             }
-          : { top: 64, right: 72, bottom: 64, left: 432 },
+          : { top: 64, right: 72, bottom: 64, left: 428 },
         pitch: mode === '2d' ? 0 : spot?.cameraPitch ?? 52,
         bearing:
           mode === '2d' ? 0 : spot?.cameraBearing ?? cityConfig.defaultBearing,
@@ -965,12 +987,12 @@ export const CityMap: React.FC<CityMapProps> = ({
     const map = mapRef.current;
     const marker = customOriginMarkerRef.current;
     if (!map || !marker) return;
-    if (origin.type === 'custom') {
+    if (origin.type === 'custom' && activeRoute !== null) {
       marker.setLngLat(origin.coordinates).addTo(map);
     } else {
       marker.remove();
     }
-  }, [origin]);
+  }, [activeRoute, origin]);
 
   useEffect(() => {
     const map = mapRef.current;
@@ -1038,7 +1060,7 @@ export const CityMap: React.FC<CityMapProps> = ({
 
     syncRouteSources(map, activeRoute);
 
-    const routeKey = `${originId}::${destId ?? ''}`;
+    const routeKey = `${originId}::${destId ?? ''}::${activeRoute ? 'dir' : 'place'}`;
     if (
       destCoords &&
       settings.autoFitRoute &&

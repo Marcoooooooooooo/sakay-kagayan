@@ -75,21 +75,21 @@ export const SettingsPanel: React.FC<SettingsPanelProps> = ({
             exit={{ x: '100%' }}
             transition={{ type: 'spring', damping: 30, stiffness: 320 }}
             onClick={(e) => e.stopPropagation()}
-            className="flex h-full w-full max-w-sm flex-col border-l border-slate-200 bg-white shadow-2xl"
+            className="flex h-full w-full max-w-sm flex-col border-l border-[#1C1917]/20 bg-[#F5F0E6] shadow-2xl"
           >
             {/* Header */}
-            <div className="flex items-center justify-between border-b border-slate-100 bg-slate-900 px-5 py-4 text-white">
+            <div className="flex items-center justify-between border-b border-[#1C1917]/15 bg-[#1C1917] px-5 py-4 text-[#F5F0E6]">
               <div className="flex items-center gap-2.5">
-                <Sliders className="h-4 w-4 text-amber-400" />
+                <Sliders className="h-4 w-4 text-[#E7C68E]" />
                 <div>
                   <h2
                     id="settings-panel-title"
-                    className="font-display text-sm font-bold"
+                    className="font-display text-lg font-medium"
                   >
-                    Map &amp; Commuter Settings
+                    Map &amp; Commuter <span className="italic">Settings</span>
                   </h2>
-                  <p className="text-[11px] text-slate-300">
-                    Realistic 3D, traffic, contrast &amp; fares
+                  <p className="font-mono text-[10px] uppercase tracking-wider text-[#F5F0E6]/65">
+                    3D terrain, traffic, contrast &amp; fares
                   </p>
                 </div>
               </div>

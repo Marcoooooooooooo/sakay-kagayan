@@ -36,17 +36,17 @@ export const HeaderBar: React.FC<HeaderBarProps> = ({
           type="button"
           onClick={onGoLanding}
           title="Back to Landing Page"
-          className="pointer-events-auto flex min-w-0 flex-1 items-center gap-2 rounded-2xl border border-amber-200/80 bg-ivory/95 px-3 py-1.5 text-left shadow-lg backdrop-blur-md"
+          className="pointer-events-auto flex min-w-0 flex-1 items-center gap-2 border border-[#1C1917]/20 bg-[#F5F0E6]/95 px-3 py-1.5 text-left shadow-lg backdrop-blur-md"
         >
-          <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-espresso text-amber-400">
+          <div className="flex h-7 w-7 shrink-0 items-center justify-center bg-[#1C1917] text-[#E7C68E]">
             <MotorelaIcon className="h-4 w-4" />
           </div>
           <div className="min-w-0">
-            <h1 className="truncate font-display text-base font-medium tracking-tight text-espresso">
+            <h1 className="truncate font-display text-base font-medium tracking-tight text-[#1C1917]">
               Sakay <span className="italic">Kagay-an</span>
             </h1>
-            <p className="truncate text-[10px] font-medium text-slate-600">
-              Visit CDO • Heritage Transit
+            <p className="truncate font-mono text-[9px] uppercase tracking-[0.14em] text-[#1C1917]/65">
+              Visit CDO • Transit Atlas
             </p>
           </div>
         </button>
@@ -56,10 +56,10 @@ export const HeaderBar: React.FC<HeaderBarProps> = ({
             type="button"
             onClick={onOpenMotorelaPage}
             aria-label="1964 Motorela History & Blueprint"
-            title="1964 Motorela Blueprint"
-            className="flex h-10 items-center gap-1 rounded-2xl border border-amber-300 bg-amber-500 px-2.5 text-xs font-extrabold text-white shadow-lg transition-transform hover:bg-amber-600 active:scale-95"
+            title="1964 Motorela Folio"
+            className="flex h-10 items-center gap-1 border border-[#1C1917] bg-[#1C1917] px-2.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-[#E7C68E] shadow-lg transition-transform active:scale-95"
           >
-            <MotorelaIcon className="h-4 w-4" />
+            <MotorelaIcon className="h-3.5 w-3.5" />
             <span>1964</span>
           </button>
           <button
@@ -67,7 +67,7 @@ export const HeaderBar: React.FC<HeaderBarProps> = ({
             onClick={onOpenSettings}
             aria-label="Open map and commuter settings"
             title="Settings"
-            className="flex h-10 w-10 items-center justify-center rounded-2xl border border-slate-200/90 bg-white/95 text-slate-700 shadow-lg backdrop-blur-md transition-transform hover:bg-slate-50 active:scale-95"
+            className="flex h-10 w-10 items-center justify-center border border-[#1C1917]/20 bg-[#F5F0E6]/95 text-[#1C1917] shadow-lg backdrop-blur-md transition-transform active:scale-95"
           >
             <Settings2 className="h-4 w-4" />
           </button>
@@ -76,7 +76,7 @@ export const HeaderBar: React.FC<HeaderBarProps> = ({
             onClick={onOpenCredits}
             aria-label="About and Academic Credits"
             title="About & Credits"
-            className="flex h-10 w-10 items-center justify-center rounded-2xl border border-slate-200/90 bg-white/95 text-slate-700 shadow-lg backdrop-blur-md transition-transform hover:bg-slate-50 active:scale-95"
+            className="flex h-10 w-10 items-center justify-center border border-[#1C1917]/20 bg-[#F5F0E6]/95 text-[#1C1917] shadow-lg backdrop-blur-md transition-transform active:scale-95"
           >
             <Info className="h-4 w-4" />
           </button>
@@ -88,12 +88,12 @@ export const HeaderBar: React.FC<HeaderBarProps> = ({
         type="button"
         onClick={onToggleOriginSheet}
         aria-expanded={isOriginSheetOpen}
-        className="pointer-events-auto inline-flex w-fit max-w-[calc(100vw-8.5rem)] items-center gap-1.5 rounded-full border border-slate-200/90 bg-white/95 px-3 py-1.5 text-xs font-bold text-slate-800 shadow-md backdrop-blur-md"
+        className="pointer-events-auto inline-flex w-fit max-w-[calc(100vw-8.5rem)] items-center gap-1.5 border border-[#1C1917]/20 bg-[#F5F0E6]/95 px-3 py-1.5 text-xs font-semibold text-[#1C1917] shadow-md backdrop-blur-md"
       >
-        <MapPin className="h-3.5 w-3.5 shrink-0 text-amber-600" />
+        <MapPin className="h-3.5 w-3.5 shrink-0 text-[#9A6B2F]" />
         <span className="truncate">From: {originLabel} • Search CDO</span>
         <ChevronDown
-          className={`h-3.5 w-3.5 shrink-0 text-slate-500 transition-transform ${
+          className={`h-3.5 w-3.5 shrink-0 text-[#1C1917]/60 transition-transform ${
             isOriginSheetOpen ? 'rotate-180' : ''
           }`}
         />

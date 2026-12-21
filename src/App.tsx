@@ -1,18 +1,9 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { AnimatePresence, motion } from 'framer-motion';
 import {
-  ArrowLeftRight,
-  ChevronDown,
-  ChevronLeft,
-  ChevronRight,
-  Clock,
-  Info,
-  MapPin,
-  Route,
-  Settings2,
-  Wallet,
-  X,
-} from 'lucide-react';
+  AnimatePresence,
+  motion,
+} from 'framer-motion';
+import { X } from 'lucide-react';
 import type {
   AppSettings,
   DestinationPoint,
@@ -30,18 +21,17 @@ import {
   snapDestinationRouteToRoad,
 } from './utils/routeEngine';
 import { subscribeTerrainCacheCount } from './utils/terrainCache';
-import { MotorelaIcon } from './components/icons/CustomIcons';
 import { CityMap } from './components/map/CityMap';
 import { LandingPage } from './components/pages/LandingPage';
 import { MotorelaPage } from './components/pages/MotorelaPage';
 import { CreditsModal } from './components/ui/CreditsModal';
 import { DestinationSearchBox } from './components/ui/DestinationSearchBox';
 import { HeaderBar } from './components/ui/HeaderBar';
+import { MapSidebar, type SidebarPanelMode } from './components/ui/MapSidebar';
 import { OriginSearchBox } from './components/ui/OriginSearchBox';
 import { SettingsPanel } from './components/ui/SettingsPanel';
 import { SpotCarousel } from './components/ui/SpotCarousel';
 import { SpotDrawer } from './components/ui/SpotDrawer';
-import { SpotThumbnail } from './components/ui/SpotThumbnail';
 
 const TOMTOM_KEY_STORAGE = 'sakay-kagayan-tomtom-key';
 
@@ -85,9 +75,9 @@ export function App() {
     mainLeg?: LngLat[] | null;
   }>({});
 
-  // Collapsible panels & modals
+  // Google-Maps-style panel state & modals
+  const [panelMode, setPanelMode] = useState<SidebarPanelMode>('explore');
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState<boolean>(false);
-  const [isOriginSectionOpen, setIsOriginSectionOpen] = useState<boolean>(true);
   const [isMobileSearchOpen, setIsMobileSearchOpen] = useState<boolean>(false);
   const [mobileSearchTab, setMobileSearchTab] = useState<'from' | 'to'>('to');
   const [isSettingsOpen, setIsSettingsOpen] = useState<boolean>(false);
@@ -156,7 +146,16 @@ export function App() {
   const handleSelectPresetHubById = useCallback((hubId: string) => {
     const found = hubs.find((h) => h.id === hubId);
     if (!found) return;
-    setOrigin({ type: 'preset', hub: found });
+    setDestination({
+      type: 'place',
+      id: `hubdest-${found.id}`,
+      name: found.name,
+      shortName: found.shortName,
+      subtitle: `${found.area} • ${found.kind}`,
+      coordinates: found.coordinates,
+    });
+    setPanelMode('place');
+    setIsSidebarCollapsed(false);
     setIsPickingOrigin(false);
   }, []);
 
@@ -205,6 +204,7 @@ export function App() {
     const found = spots.find((s) => s.id === id);
     if (!found) return;
     setDestination({ type: 'heritage', spot: found });
+    setPanelMode('place');
     setIsSidebarCollapsed(false);
   }, []);
 
@@ -212,10 +212,20 @@ export function App() {
     const found = spots.find((s) => s.id === id);
     if (found) {
       setDestination({ type: 'heritage', spot: found });
+      setPanelMode('directions');
       setIsSidebarCollapsed(false);
     }
     setActiveView('map');
   }, []);
+
+  const handleSelectDestination = useCallback(
+    (dest: DestinationPoint, nextMode: SidebarPanelMode = 'place') => {
+      setDestination(dest);
+      setPanelMode(nextMode);
+      setIsSidebarCollapsed(false);
+    },
+    []
+  );
 
   const handleSwapOriginAndDest = useCallback(() => {
     if (!destination) return;
@@ -325,18 +335,17 @@ export function App() {
     );
   }
 
-  const originShortLabel =
-    origin.type === 'preset' ? origin.hub.shortName : origin.shortLabel;
+  const mapActiveRoute = panelMode === 'directions' ? activeRoute : null;
 
   return (
-    <div className="relative h-[100dvh] w-full overflow-hidden bg-slate-100">
+    <div className="relative h-[100dvh] w-full overflow-hidden bg-[#F5F0E6]">
       <CityMap
         cityConfig={cityConfig}
         hubs={hubs}
         spots={spots}
         origin={origin}
         destination={destination}
-        activeRoute={activeRoute}
+        activeRoute={mapActiveRoute}
         settings={settings}
         isPickingOrigin={isPickingOrigin}
         onCancelPickOrigin={handleCancelPickOrigin}
@@ -441,229 +450,38 @@ export function App() {
           setIsMobileSearchOpen(true);
         }}
         onSwapOriginDest={handleSwapOriginAndDest}
-        onClose={() => setDestination(null)}
+        onClose={() => {
+          setDestination(null);
+          setPanelMode('explore');
+        }}
         variant="mobile"
       />
 
-      {/* Desktop Re-open Sidebar Pill (when collapsed) */}
-      {isSidebarCollapsed && (
-        <button
-          type="button"
-          onClick={() => setIsSidebarCollapsed(false)}
-          className="pointer-events-auto fixed left-4 top-4 z-20 hidden items-center gap-2 rounded-2xl border border-slate-200 bg-espresso px-3.5 py-2.5 text-xs font-extrabold text-white shadow-xl transition-transform hover:bg-slate-800 md:flex"
-        >
-          <MotorelaIcon className="h-4 w-4 text-amber-400" />
-          <span>Open Route Finder</span>
-          <ChevronRight className="h-4 w-4 text-slate-400" />
-        </button>
-      )}
-
-      {/* Desktop Floating Collapsible Left Sidebar (>= 768px) */}
-      {!isSidebarCollapsed && (
-        <aside
-          aria-label="Sakay Kagay-an navigator"
-          className="pointer-events-auto fixed left-4 top-4 bottom-4 z-20 hidden w-[24.5rem] flex-col overflow-hidden rounded-3xl border border-amber-200/70 bg-ivory/95 shadow-2xl backdrop-blur-md md:flex"
-        >
-          <div className="border-b border-slate-800 bg-espresso px-4 py-3.5 text-white">
-            <div className="flex items-center justify-between gap-2">
-              <button
-                type="button"
-                onClick={() => setActiveView('landing')}
-                title="Back to Sakay Kagay-an Landing Page"
-                className="flex items-center gap-2.5 text-left transition-opacity hover:opacity-85"
-              >
-                <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-amber-500 text-espresso shadow-sm">
-                  <MotorelaIcon className="h-5 w-5" />
-                </div>
-                <div>
-                  <h1 className="font-display text-lg font-medium tracking-tight">
-                    Sakay <span className="italic">Kagay-an</span>
-                  </h1>
-                  <p className="text-[11px] text-amber-200/90">
-                    Visit CDO • Heritage &amp; Commuter Guide
-                  </p>
-                </div>
-              </button>
-
-              <div className="flex items-center gap-1">
-                <button
-                  type="button"
-                  onClick={() => setActiveView('motorela')}
-                  title="1964 Motorela History & Blueprint"
-                  className="flex h-8 items-center gap-1 rounded-full bg-amber-500/20 px-2.5 text-[11px] font-bold text-amber-300 transition-colors hover:bg-amber-500/30"
-                >
-                  <MotorelaIcon className="h-3.5 w-3.5" />
-                  <span>1964</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={handleOpenSettings}
-                  title="Map & Commuter Settings"
-                  aria-label="Open map and commuter settings"
-                  className="flex h-8 w-8 items-center justify-center rounded-full bg-white/10 text-slate-200 transition-colors hover:bg-white/20"
-                >
-                  <Settings2 className="h-4 w-4" />
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setIsCreditsOpen(true)}
-                  title="About & Credits"
-                  aria-label="About and Academic Credits"
-                  className="flex h-8 w-8 items-center justify-center rounded-full bg-white/10 text-slate-200 transition-colors hover:bg-white/20"
-                >
-                  <Info className="h-4 w-4" />
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setIsSidebarCollapsed(true)}
-                  title="Collapse sidebar"
-                  aria-label="Collapse sidebar"
-                  className="flex h-8 w-8 items-center justify-center rounded-full bg-white/10 text-slate-200 transition-colors hover:bg-white/20"
-                >
-                  <ChevronLeft className="h-4 w-4" />
-                </button>
-              </div>
-            </div>
-          </div>
-
-          {/* Collapsible Starting Point Search */}
-          <div className="border-b border-slate-200/80 bg-slate-50/80">
-            <div className="flex items-center justify-between px-4 py-2">
-              <button
-                type="button"
-                onClick={() => setIsOriginSectionOpen((v) => !v)}
-                aria-expanded={isOriginSectionOpen}
-                className="flex min-w-0 flex-1 items-center justify-between text-left"
-              >
-                <span className="flex min-w-0 items-center gap-1.5 text-xs font-extrabold text-slate-800">
-                  <MapPin className="h-3.5 w-3.5 shrink-0 text-amber-600" />
-                  <span className="truncate">
-                    From:{' '}
-                    <span className="text-amber-700">{originShortLabel}</span>
-                  </span>
-                </span>
-                <span className="flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-slate-500">
-                  {isOriginSectionOpen ? 'Hide' : 'Change'}
-                  <ChevronDown
-                    className={`h-3.5 w-3.5 transition-transform ${
-                      isOriginSectionOpen ? 'rotate-180' : ''
-                    }`}
-                  />
-                </span>
-              </button>
-
-              {destination && (
-                <button
-                  type="button"
-                  onClick={handleSwapOriginAndDest}
-                  title="Swap origin and destination"
-                  aria-label="Swap origin and destination"
-                  className="ml-2 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-white text-slate-600 ring-1 ring-slate-200 hover:bg-slate-100"
-                >
-                  <ArrowLeftRight className="h-3 w-3" />
-                </button>
-              )}
-            </div>
-
-            {isOriginSectionOpen && (
-              <div className="border-t border-slate-200/70 px-4 pb-3 pt-2.5">
-                <OriginSearchBox
-                  hubs={hubs}
-                  origin={origin}
-                  isPickingOrigin={isPickingOrigin}
-                  onSelectPresetHub={handleSelectPresetHub}
-                  onStartPickOnMap={() => setIsPickingOrigin(true)}
-                  onUseCustomOrigin={handleUseCustomOrigin}
-                />
-              </div>
-            )}
-          </div>
-
-          <AnimatePresence mode="wait">
-            {destination ? (
-              <SpotDrawer
-                destination={destination}
-                origin={origin}
-                route={activeRoute}
-                fareProfile={settings.fareProfile}
-                onChangeOriginClick={() => setIsOriginSectionOpen(true)}
-                onSwapOriginDest={handleSwapOriginAndDest}
-                onClose={() => setDestination(null)}
-                variant="desktop"
-              />
-            ) : (
-              <div className="flex min-h-0 flex-1 flex-col overflow-y-auto px-4 py-3">
-                {/* Search ANY destination in CDO */}
-                <div className="mb-3">
-                  <DestinationSearchBox
-                    spots={spots}
-                    hubs={hubs}
-                    onSelectDestination={setDestination}
-                  />
-                </div>
-
-                <div className="mb-2.5 flex items-center justify-between">
-                  <h2 className="text-xs font-extrabold uppercase tracking-wider text-slate-500">
-                    Heritage Destinations ({spots.length})
-                  </h2>
-                  <span className="text-[11px] font-semibold text-amber-700">
-                    From {originShortLabel}
-                  </span>
-                </div>
-
-                <div className="space-y-2">
-                  {spots.map((spot) => {
-                    const previewRoute = resolveAnyToAnyRoute(
-                      origin,
-                      { type: 'heritage', spot },
-                      settings.fareProfile
-                    );
-                    return (
-                      <button
-                        key={spot.id}
-                        type="button"
-                        onClick={() => handleSelectSpotById(spot.id)}
-                        className="flex w-full items-start gap-3 rounded-2xl border border-amber-200/70 bg-white p-2.5 text-left transition-all hover:border-amber-400 hover:bg-amber-50/40 hover:shadow-sm"
-                      >
-                        <SpotThumbnail
-                          imageUrl={spot.imageUrl}
-                          alt={spot.name}
-                          spot={spot}
-                          className="h-14 w-14 shrink-0 rounded-xl"
-                        />
-                        <div className="min-w-0 flex-1">
-                          <p className="truncate font-display text-xs font-bold text-espresso">
-                            {spot.name}
-                          </p>
-                          <p className="truncate text-[11px] text-slate-500">
-                            {spot.subtitle}
-                          </p>
-                          <div className="mt-1.5 flex flex-wrap items-center gap-1.5 font-accent text-[10px] font-bold">
-                            <span className="inline-flex items-center gap-1 rounded-full bg-amber-100 px-2 py-0.5 text-amber-900">
-                              <Wallet className="h-2.5 w-2.5" />
-                              {previewRoute.totalFareRangePhp}
-                            </span>
-                            <span className="inline-flex items-center gap-1 rounded-full bg-slate-100 px-2 py-0.5 text-slate-700">
-                              <Clock className="h-2.5 w-2.5" />
-                              {previewRoute.totalDurationMin} min
-                            </span>
-                            {previewRoute.distanceKm !== undefined && (
-                              <span className="inline-flex items-center gap-1 rounded-full bg-slate-100 px-2 py-0.5 text-slate-600">
-                                <Route className="h-2.5 w-2.5" />
-                                {previewRoute.distanceKm} km
-                              </span>
-                            )}
-                          </div>
-                        </div>
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-            )}
-          </AnimatePresence>
-        </aside>
-      )}
+      {/* Desktop Google-Maps-Style Attached Left Sidebar */}
+      <MapSidebar
+        panelMode={panelMode}
+        isCollapsed={isSidebarCollapsed}
+        onToggleCollapse={() => setIsSidebarCollapsed((v) => !v)}
+        onChangePanelMode={setPanelMode}
+        onGoLanding={() => setActiveView('landing')}
+        onOpenMotorela={() => setActiveView('motorela')}
+        onOpenSettings={handleOpenSettings}
+        onOpenCredits={() => setIsCreditsOpen(true)}
+        spots={spots}
+        hubs={hubs}
+        origin={origin}
+        destination={destination}
+        activeRoute={activeRoute}
+        fareProfile={settings.fareProfile}
+        tomtomApiKey={settings.tomtomApiKey}
+        isPickingOrigin={isPickingOrigin}
+        onStartPickOnMap={() => setIsPickingOrigin(true)}
+        onSelectPresetHubAsOrigin={handleSelectPresetHub}
+        onUseCustomOrigin={handleUseCustomOrigin}
+        onSelectDestination={handleSelectDestination}
+        onClearDestination={() => setDestination(null)}
+        onSwapOriginDest={handleSwapOriginAndDest}
+      />
 
       <SettingsPanel
         isOpen={isSettingsOpen}

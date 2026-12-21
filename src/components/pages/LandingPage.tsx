@@ -7,6 +7,7 @@ import { EditorialNavbar } from '../ui/EditorialNavbar';
 interface LandingPageProps {
   onExploreMap: () => void;
   onOpenMotorela: () => void;
+  onOpenBlueprint: () => void;
   onExploreSpotOnMap: (spotId: string) => void;
   onOpenCredits: () => void;
 }
@@ -20,28 +21,35 @@ const STAT_LEDGER = [
 
 const HOW_IT_WORKS = [
   {
-    num: '01',
+    num: 'I',
+    kicker: 'SEARCH & GEOCODING',
     title: 'Search Any CDO Street',
     detail:
       'Start from Cogon Market, Macabalan Seaport, Laguindingan Airport, SM, Ayala, or any Cagayan de Oro street, barangay, or school.',
+    spec: '32 Verified Anchors + Live Photon/TomTom',
   },
   {
-    num: '02',
+    num: 'II',
+    kicker: 'LIVE TELEMETRY',
     title: 'Live TomTom Road Flow',
     detail:
-      'Real-time traffic speeds snapped onto 18 OpenStreetMap corridors—paired with official LPTRP jeepney codes and motorela fares.',
+      'Real-time traffic speeds snapped onto 21 continuous OpenStreetMap corridors—paired with official LPTRP jeepney codes and motorela fares.',
+    spec: 'IDW Live-Calibrated Highway Network',
   },
   {
-    num: '03',
+    num: 'III',
+    kicker: 'ON-DEMAND 3D',
     title: '2D, 2.5D & 3D Terrain',
     detail:
       'Begin in fast flat 2D, tilt into 2.5D city buildings, or cache 3D satellite elevation only when you choose to explore.',
+    spec: 'Zero-Preload DEM & Satellite Cache',
   },
 ];
 
 export const LandingPage: React.FC<LandingPageProps> = ({
   onExploreMap,
   onOpenMotorela,
+  onOpenBlueprint,
   onExploreSpotOnMap,
   onOpenCredits,
 }) => {
@@ -87,8 +95,8 @@ export const LandingPage: React.FC<LandingPageProps> = ({
           initial={{ scale: 1.07 }}
           animate={{ scale: 1 }}
           transition={{ duration: 1.25, ease: [0.22, 1, 0.36, 1] }}
-          src="https://thumb.wikimedia.org/wikipedia/commons/thumb/a/ad/CDO_Poblacion%2C_CM_Recto_Avenue-A._Velez%2C_Misamis_Oriental_Provincial_Capitol_drone_%28Cagayan_De_Oro_City%3B_03-21-2026%29.jpg/960px-CDO_Poblacion%2C_CM_Recto_Avenue-A._Velez%2C_Misamis_Oriental_Provincial_Capitol_drone_%28Cagayan_De_Oro_City%3B_03-21-2026%29.jpg"
-          alt="Aerial view of Cagayan de Oro Poblacion"
+          src="/images/places/spot-provincial-capitol.jpg"
+          alt="Aerial view of Cagayan de Oro Poblacion & Misamis Oriental Provincial Capitol"
           className="absolute inset-0 h-full w-full object-cover opacity-55"
         />
         <div
@@ -210,7 +218,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
             <figure>
               <div className="aspect-[4/5] overflow-hidden bg-[#E6DEC8]">
                 <img
-                  src="https://thumb.wikimedia.org/wikipedia/commons/thumb/d/de/Gaston_Park_fountain_sunset_%28Capistrano%2C_Cagayan_De_Oro_City%3B_12-06-2023%29.jpg/960px-Gaston_Park_fountain_sunset_%28Capistrano%2C_Cagayan_De_Oro_City%3B_12-06-2023%29.jpg"
+                  src="/images/places/spot-gaston-park.jpg"
                   alt="Gaston Park Fountain at sunset in Cagayan de Oro"
                   loading="lazy"
                   className="h-full w-full object-cover"
@@ -218,7 +226,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
               </div>
               <figcaption className="mt-3 flex items-baseline justify-between gap-4 border-b border-[#1C1917]/15 pb-3">
                 <span className="font-display text-lg italic text-[#1C1917]">
-                  Fig. 01 — Gaston Park, Cagayan de Misamis
+                  Frontispiece — Gaston Park, Cagayan de Misamis
                 </span>
                 <span className="font-mono text-xs uppercase tracking-[0.16em] text-[#1C1917]/55">
                   ₱10 from Cogon
@@ -238,7 +246,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                 II. Curated Heritage Trail
               </p>
               <h2 className="mt-2 font-display text-4xl font-light tracking-tight sm:text-5xl">
-                Six Landmarks,{' '}
+                Ten Landmarks,{' '}
                 <span className="italic font-normal">Connected by Transit</span>
               </h2>
             </div>
@@ -275,7 +283,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                 </div>
 
                 <div className="mt-4 flex items-center justify-between gap-2 font-mono text-xs uppercase tracking-[0.14em] text-[#7A501C]">
-                  <span>FIG. 0{idx + 1}</span>
+                  <span>PLATE {String(idx + 1).padStart(2, '0')}</span>
                   <span>{spot.category}</span>
                 </div>
 
@@ -341,14 +349,24 @@ export const LandingPage: React.FC<LandingPageProps> = ({
               commuter phrasebook.
             </p>
 
-            <button
-              type="button"
-              onClick={onOpenMotorela}
-              className="mt-8 inline-flex items-center gap-2.5 border border-[#E7C68E]/60 px-6 py-3 text-xs font-semibold uppercase tracking-[0.14em] text-[#E7C68E] transition-colors hover:bg-[#E7C68E] hover:text-[#161412]"
-            >
-              <span>Read the Full Brochure</span>
-              <ArrowRight className="h-3.5 w-3.5" />
-            </button>
+            <div className="mt-8 flex flex-wrap items-center gap-4">
+              <button
+                type="button"
+                onClick={onOpenMotorela}
+                className="inline-flex items-center gap-2.5 border border-[#E7C68E]/60 px-6 py-3 text-xs font-semibold uppercase tracking-[0.14em] text-[#E7C68E] transition-colors hover:bg-[#E7C68E] hover:text-[#161412]"
+              >
+                <span>Read the Full Brochure</span>
+                <ArrowRight className="h-3.5 w-3.5" />
+              </button>
+              <button
+                type="button"
+                onClick={onOpenBlueprint}
+                className="inline-flex items-center gap-2 border-b border-[#E7C68E]/50 pb-1 font-display text-lg italic text-[#E7C68E] transition-colors hover:border-[#E7C68E]"
+              >
+                <span>Inspect 1964 Blueprint</span>
+                <ArrowUpRight className="h-3.5 w-3.5" />
+              </button>
+            </div>
           </div>
         </div>
       </motion.section>
@@ -375,26 +393,32 @@ export const LandingPage: React.FC<LandingPageProps> = ({
           </button>
         </div>
 
-        <div className="mt-10 grid grid-cols-1 gap-8 md:grid-cols-3">
-          {HOW_IT_WORKS.map((item, idx) => (
-            <div
+        <div className="mt-10 grid grid-cols-1 gap-6 md:grid-cols-3">
+          {HOW_IT_WORKS.map((item) => (
+            <article
               key={item.num}
-              className={
-                idx > 0
-                  ? 'border-t border-[#1C1917]/15 pt-6 md:border-l md:border-t-0 md:pl-8 md:pt-0'
-                  : ''
-              }
+              className="flex flex-col justify-between border border-[#1C1917]/15 bg-white/80 p-7 shadow-sm transition-colors hover:border-[#9A6B2F]/60"
             >
-              <p className="font-display text-3xl font-light italic text-[#9A6B2F]">
-                {item.num}
+              <div>
+                <div className="flex items-center justify-between border-b border-[#1C1917]/12 pb-3">
+                  <span className="font-mono text-[11px] font-semibold uppercase tracking-[0.16em] text-[#7A501C]">
+                    {item.kicker}
+                  </span>
+                  <span className="font-display text-3xl italic font-light text-[#9A6B2F]">
+                    {item.num}
+                  </span>
+                </div>
+                <h3 className="mt-5 font-display text-2xl font-normal text-[#1C1917]">
+                  {item.title}
+                </h3>
+                <p className="mt-2.5 text-xs font-light leading-relaxed text-[#1C1917]/75 sm:text-sm">
+                  {item.detail}
+                </p>
+              </div>
+              <p className="mt-6 border-t border-[#1C1917]/10 pt-3 font-mono text-[11px] uppercase tracking-[0.12em] text-[#1C1917]/55">
+                {item.spec}
               </p>
-              <h3 className="mt-2 font-display text-2xl font-normal text-[#1C1917]">
-                {item.title}
-              </h3>
-              <p className="mt-2.5 text-xs font-light leading-relaxed text-[#1C1917]/75 sm:text-sm">
-                {item.detail}
-              </p>
-            </div>
+            </article>
           ))}
         </div>
 

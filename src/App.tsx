@@ -56,15 +56,43 @@ const getInitialSettings = (): AppSettings => ({
 
 type ActiveView = 'landing' | 'map' | 'motorela';
 
-function getViewFromHash(): ActiveView {
-  if (typeof window === 'undefined') return 'landing';
-  if (window.location.hash === '#/map') return 'map';
-  if (window.location.hash === '#/motorela') return 'motorela';
-  return 'landing';
+const MOTORELA_SECTIONS = new Set([
+  'origins',
+  'chronicle',
+  'blueprint',
+  'craft',
+  'routes-rta',
+  'heritage-trail',
+  'higala-guide',
+]);
+
+function parseHashRoute(): { view: ActiveView; sectionId: string | null } {
+  if (typeof window === 'undefined') return { view: 'landing', sectionId: null };
+  const raw = window.location.hash.replace(/^#\/?/, '').toLowerCase().trim();
+  if (raw === 'map') return { view: 'map', sectionId: null };
+  if (raw === 'blueprint' || raw === 'motorela/blueprint') {
+    return { view: 'motorela', sectionId: 'blueprint' };
+  }
+  if (raw === 'motorela') return { view: 'motorela', sectionId: null };
+  if (raw.startsWith('motorela/')) {
+    const sec = raw.slice('motorela/'.length);
+    return {
+      view: 'motorela',
+      sectionId: MOTORELA_SECTIONS.has(sec) ? sec : null,
+    };
+  }
+  if (MOTORELA_SECTIONS.has(raw)) {
+    return { view: 'motorela', sectionId: raw };
+  }
+  return { view: 'landing', sectionId: null };
 }
 
 export function App() {
-  const [activeView, setActiveView] = useState<ActiveView>(getViewFromHash);
+  const initialRoute = useMemo(() => parseHashRoute(), []);
+  const [activeView, setActiveView] = useState<ActiveView>(initialRoute.view);
+  const [activeSection, setActiveSection] = useState<string | null>(
+    initialRoute.sectionId
+  );
   const [origin, setOrigin] = useState<OriginPoint>({
     type: 'preset',
     hub: hubs[0],
@@ -94,20 +122,30 @@ export function App() {
   useEffect(() => {
     if (typeof window === 'undefined') return;
     const targetHash =
-      activeView === 'motorela'
-        ? '#/motorela'
-        : activeView === 'map'
+      activeView === 'map'
         ? '#/map'
-        : '';
-    if (window.location.hash !== targetHash) {
+        : activeView === 'motorela'
+          ? activeSection === 'blueprint'
+            ? '#/blueprint'
+            : activeSection
+              ? `#/motorela/${activeSection}`
+              : '#/motorela'
+          : '#/';
+    const current = parseHashRoute();
+    if (
+      current.view !== activeView ||
+      current.sectionId !== activeSection
+    ) {
       window.location.hash = targetHash;
     }
-  }, [activeView]);
+  }, [activeSection, activeView]);
 
   useEffect(() => {
     if (typeof window === 'undefined') return;
     const onHashChange = () => {
-      setActiveView(getViewFromHash());
+      const next = parseHashRoute();
+      setActiveView(next.view);
+      setActiveSection(next.sectionId);
     };
     window.addEventListener('hashchange', onHashChange);
     return () => window.removeEventListener('hashchange', onHashChange);
@@ -310,8 +348,18 @@ export function App() {
     return (
       <>
         <LandingPage
-          onExploreMap={() => setActiveView('map')}
-          onOpenMotorela={() => setActiveView('motorela')}
+          onExploreMap={() => {
+            setActiveSection(null);
+            setActiveView('map');
+          }}
+          onOpenMotorela={() => {
+            setActiveSection(null);
+            setActiveView('motorela');
+          }}
+          onOpenBlueprint={() => {
+            setActiveSection('blueprint');
+            setActiveView('motorela');
+          }}
           onExploreSpotOnMap={handleExploreSpotOnMap}
           onOpenCredits={() => setIsCreditsOpen(true)}
         />
@@ -327,8 +375,19 @@ export function App() {
     return (
       <>
         <MotorelaPage
-          onGoLanding={() => setActiveView('landing')}
-          onBackToMap={() => setActiveView('map')}
+          targetSection={activeSection}
+          onNavigateSection={(sec) => {
+            setActiveView('motorela');
+            setActiveSection(sec);
+          }}
+          onGoLanding={() => {
+            setActiveSection(null);
+            setActiveView('landing');
+          }}
+          onBackToMap={() => {
+            setActiveSection(null);
+            setActiveView('map');
+          }}
           onExploreSpotOnMap={handleExploreSpotOnMap}
           onOpenCredits={() => setIsCreditsOpen(true)}
         />

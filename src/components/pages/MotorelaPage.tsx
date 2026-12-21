@@ -1,4 +1,4 @@
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   AnimatePresence,
   motion,
@@ -18,6 +18,8 @@ import { EditorialNavbar } from '../ui/EditorialNavbar';
 import { MotorelaBlueprint } from './MotorelaBlueprint';
 
 interface MotorelaPageProps {
+  targetSection?: string | null;
+  onNavigateSection?: (sectionId: string) => void;
   onGoLanding: () => void;
   onBackToMap: () => void;
   onExploreSpotOnMap: (spotId: string) => void;
@@ -34,13 +36,13 @@ const ARCHIVAL_SPECS = [
 ];
 
 const CHAPTER_LINKS = [
-  { href: '#origins', label: 'I. Origins' },
-  { href: '#chronicle', label: 'II. Chronicle' },
-  { href: '#blueprint', label: 'III. Blueprint' },
-  { href: '#craft', label: 'IV. Folk Craft' },
-  { href: '#routes-rta', label: 'V. Routes & RTA' },
-  { href: '#heritage-trail', label: 'VI. Landmarks' },
-  { href: '#higala-guide', label: 'VII. Phrasebook' },
+  { id: 'origins', label: 'I. Origins' },
+  { id: 'chronicle', label: 'II. Chronicle' },
+  { id: 'blueprint', label: 'III. Blueprint' },
+  { id: 'craft', label: 'IV. Folk Craft' },
+  { id: 'routes-rta', label: 'V. Routes & RTA' },
+  { id: 'heritage-trail', label: 'VI. Landmarks' },
+  { id: 'higala-guide', label: 'VII. Phrasebook' },
 ];
 
 const COMPARISON_ROWS = [
@@ -206,6 +208,8 @@ const BISAYA_PHRASES = [
 ];
 
 export const MotorelaPage: React.FC<MotorelaPageProps> = ({
+  targetSection,
+  onNavigateSection,
   onGoLanding,
   onBackToMap,
   onExploreSpotOnMap,
@@ -221,6 +225,25 @@ export const MotorelaPage: React.FC<MotorelaPageProps> = ({
   });
 
   const [openPhraseIndex, setOpenPhraseIndex] = useState<number>(0);
+
+  const handleJumpToSection = (sectionId: string) => {
+    onNavigateSection?.(sectionId);
+    const el = document.getElementById(sectionId);
+    if (el) {
+      el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  };
+
+  useEffect(() => {
+    if (!targetSection) return;
+    const timer = window.setTimeout(() => {
+      const el = document.getElementById(targetSection);
+      if (el) {
+        el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    }, 80);
+    return () => window.clearTimeout(timer);
+  }, [targetSection]);
 
   const handleScroll = (e: React.UIEvent<HTMLDivElement>) => {
     setIsScrolled(e.currentTarget.scrollTop > 56);
@@ -249,73 +272,92 @@ export const MotorelaPage: React.FC<MotorelaPageProps> = ({
         onOpenCredits={onOpenCredits}
       />
 
-      {/* 1. FULL-BLEED ARCHIVAL COVER HERO */}
-      <section className="relative flex min-h-[82dvh] w-full flex-col justify-end overflow-hidden bg-[#161412] text-[#F5F0E6]">
-        <motion.img
-          initial={{ scale: 1.05 }}
-          animate={{ scale: 1 }}
-          transition={{ duration: 1.15, ease: [0.22, 1, 0.36, 1] }}
-          src="https://thumb.wikimedia.org/wikipedia/commons/thumb/a/ad/CDO_Poblacion%2C_CM_Recto_Avenue-A._Velez%2C_Misamis_Oriental_Provincial_Capitol_drone_%28Cagayan_De_Oro_City%3B_03-21-2026%29.jpg/960px-CDO_Poblacion%2C_CM_Recto_Avenue-A._Velez%2C_Misamis_Oriental_Provincial_Capitol_drone_%28Cagayan_De_Oro_City%3B_03-21-2026%29.jpg"
-          alt="Aerial view of Cagayan de Oro Poblacion heritage streets"
-          className="absolute inset-0 h-full w-full object-cover opacity-45"
-        />
-        <div
-          aria-hidden="true"
-          className="absolute inset-0 bg-gradient-to-t from-[#14110E] via-[#14110E]/65 to-[#14110E]/45"
-        />
-
-        <div className="relative mx-auto w-full max-w-7xl px-5 pb-10 pt-28 sm:px-8 lg:px-12">
+      {/* 1. MUSEUM MONOGRAPH SPLIT COVER HERO (Distinct from Overview Page) */}
+      <section className="relative overflow-hidden border-b border-[#1C1917]/20 bg-[#1B1815] text-[#F5F0E6]">
+        <div className="mx-auto max-w-7xl px-5 pb-10 pt-24 sm:px-8 sm:pt-28 lg:px-12">
           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/15 pb-3 font-mono text-xs uppercase tracking-[0.14em] text-[#D7B377]">
-            <span>Visit Cagayan de Oro • Cultural Heritage Folio</span>
+            <span>Monograph No. 01 • Cagayan de Oro Cultural Archive</span>
             <span>Established 1964 • Philippine Patent No. 2243</span>
           </div>
 
-          <motion.div
-            initial={{ opacity: 0, y: 16 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.65, delay: 0.1 }}
-            className="mt-7"
-          >
-            <h1 className="max-w-4xl font-display text-5xl font-light leading-[0.98] tracking-tight sm:text-7xl lg:text-[5.25rem]">
-              The 1964{' '}
-              <span className="italic font-normal text-[#E7C68E]">
-                Motorela
+          <div className="mt-8 grid grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-12">
+            <motion.div
+              initial={{ opacity: 0, y: 16 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.6, delay: 0.08 }}
+              className="lg:col-span-6"
+            >
+              <span className="inline-block border border-[#E7C68E]/40 bg-[#E7C68E]/10 px-3 py-1 font-mono text-[11px] uppercase tracking-[0.18em] text-[#E7C68E]">
+                Vernacular Paratransit Dossier
               </span>
-              <br />
-              of Kagay-an.
-            </h1>
+              <h1 className="mt-4 font-display text-5xl font-light leading-[0.98] tracking-tight sm:text-6xl lg:text-[4.6rem]">
+                The 1964{' '}
+                <span className="italic font-normal text-[#E7C68E]">
+                  Motorela
+                </span>
+                <br />
+                of Kagay-an.
+              </h1>
 
-            <p className="mt-5 max-w-2xl text-sm font-light leading-relaxed text-[#F5F0E6]/85 sm:text-base">
-              Invented in Cagayan de Oro in 1964 by{' '}
-              <strong className="font-medium text-[#E7C68E]">
-                Rafael D. Floirendo Sr.
-              </strong>{' '}
-              and patented in 1965, the symmetrical four-wheeled{' '}
-              <em>motorela</em> blends “motorized” and “caritela” into
-              Northern Mindanao’s enduring rolling sala.
-            </p>
+              <p className="mt-5 max-w-xl text-sm font-light leading-relaxed text-[#F5F0E6]/85 sm:text-base">
+                Invented in Cagayan de Oro in 1964 by{' '}
+                <strong className="font-medium text-[#E7C68E]">
+                  Rafael D. Floirendo Sr.
+                </strong>{' '}
+                and patented in 1965, the symmetrical four-wheeled{' '}
+                <em>motorela</em> blends “motorized” and “caritela” into
+                Northern Mindanao’s enduring rolling sala.
+              </p>
 
-            <div className="mt-8 flex flex-wrap items-center gap-6">
-              <button
-                type="button"
-                onClick={onBackToMap}
-                className="inline-flex items-center gap-2 bg-[#F5F0E6] px-6 py-3 text-xs font-semibold uppercase tracking-[0.14em] text-[#1C1917] transition-colors hover:bg-[#E7C68E]"
-              >
-                <Compass className="h-4 w-4" />
-                <span>Plan Your Heritage Commute</span>
-              </button>
-              <a
-                href="#blueprint"
-                className="inline-flex items-center gap-2 border-b border-[#F5F0E6]/50 pb-1 font-display text-xl italic text-[#F5F0E6] transition-colors hover:border-[#E7C68E] hover:text-[#E7C68E]"
-              >
-                <span>Inspect 1964 Blueprint</span>
-                <ArrowRight className="h-4 w-4" />
-              </a>
-            </div>
-          </motion.div>
+              <div className="mt-8 flex flex-wrap items-center gap-5">
+                <button
+                  type="button"
+                  onClick={() => handleJumpToSection('blueprint')}
+                  className="inline-flex items-center gap-2 bg-[#E7C68E] px-6 py-3 text-xs font-semibold uppercase tracking-[0.14em] text-[#1C1917] transition-colors hover:bg-[#F5F0E6]"
+                >
+                  <span>Inspect 1964 Blueprint</span>
+                  <ArrowRight className="h-4 w-4" />
+                </button>
+                <button
+                  type="button"
+                  onClick={onBackToMap}
+                  className="inline-flex items-center gap-2 border-b border-[#F5F0E6]/50 pb-1 font-display text-xl italic text-[#F5F0E6] transition-colors hover:border-[#E7C68E] hover:text-[#E7C68E]"
+                >
+                  <Compass className="h-4 w-4" />
+                  <span>Plan Your Heritage Commute</span>
+                </button>
+              </div>
+            </motion.div>
+
+            {/* Right: Real Motorela Archival Photograph Plate */}
+            <motion.figure
+              initial={{ opacity: 0, y: 18 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.7, delay: 0.15 }}
+              className="lg:col-span-6"
+            >
+              <div className="border border-[#E7C68E]/30 bg-[#F5F0E6] p-2.5 shadow-2xl">
+                <div className="aspect-[16/10] overflow-hidden bg-[#2A2520]">
+                  <img
+                    src="/images/motorela/motorela-profile.jpg"
+                    alt="Symmetrical four-wheeled Northern Mindanao motorela beside a sidecar tricycle"
+                    className="h-full w-full object-cover"
+                  />
+                </div>
+                <figcaption className="mt-2.5 flex flex-wrap items-center justify-between gap-2 px-1 text-[#1C1917]">
+                  <span className="font-display text-base italic font-medium">
+                    Archival Field Plate — Symmetrical 4-Wheel Motorela (right) vs. Sidecar Tricycle
+                  </span>
+                  <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#7A501C]">
+                    Patent No. 2243
+                  </span>
+                </figcaption>
+              </div>
+            </motion.figure>
+          </div>
 
           {/* 6-Column Archival Spec Strip */}
-          <div className="mt-12 grid grid-cols-2 border-t border-white/15 pt-5 sm:grid-cols-3 lg:grid-cols-6">
+          <div className="mt-10 grid grid-cols-2 border-t border-white/15 pt-5 sm:grid-cols-3 lg:grid-cols-6">
             {ARCHIVAL_SPECS.map((item, idx) => (
               <div
                 key={item.label}
@@ -338,17 +380,22 @@ export const MotorelaPage: React.FC<MotorelaPageProps> = ({
       {/* SUB-NAV CHAPTER BAR (Single-line scrollable) */}
       <nav
         aria-label="Folio chapters"
-        className="border-b border-[#1C1917]/15 bg-[#EFE8DA]/75"
+        className="border-b border-[#1C1917]/15 bg-[#EFE8DA]/85"
       >
         <div className="no-scrollbar mx-auto flex max-w-7xl items-center gap-7 overflow-x-auto px-5 py-3.5 sm:px-8 lg:px-12">
           {CHAPTER_LINKS.map((link) => (
-            <a
-              key={link.href}
-              href={link.href}
-              className="shrink-0 whitespace-nowrap font-mono text-xs font-medium uppercase tracking-[0.14em] text-[#1C1917]/70 transition-colors hover:text-[#9A6B2F]"
+            <button
+              key={link.id}
+              type="button"
+              onClick={() => handleJumpToSection(link.id)}
+              className={`shrink-0 whitespace-nowrap font-mono text-xs font-medium uppercase tracking-[0.14em] transition-colors hover:text-[#9A6B2F] ${
+                targetSection === link.id
+                  ? 'text-[#9A6B2F] underline underline-offset-4'
+                  : 'text-[#1C1917]/70'
+              }`}
             >
               {link.label}
-            </a>
+            </button>
           ))}
         </div>
       </nav>
@@ -433,6 +480,20 @@ export const MotorelaPage: React.FC<MotorelaPageProps> = ({
                   passenger carriage) = <strong>Motorela</strong>.
                 </p>
               </div>
+
+              <figure className="border border-[#1C1917]/15 bg-white p-2 shadow-sm">
+                <div className="aspect-[16/10] overflow-hidden bg-[#E2D9C7]">
+                  <img
+                    src="/images/motorela/motorela-comparison.jpg"
+                    alt="Real comparison between a four-wheeled motorela (left) and a three-wheeled sidecar tricycle (right)"
+                    loading="lazy"
+                    className="h-full w-full object-cover"
+                  />
+                </div>
+                <figcaption className="mt-2 px-1 font-mono text-[11px] uppercase tracking-[0.1em] text-[#1C1917]/70">
+                  Side-by-side: 4-wheel symmetrical Motorela (left) vs. 3-wheel sidecar tricycle (right)
+                </figcaption>
+              </figure>
             </aside>
           </div>
 
@@ -574,38 +635,56 @@ export const MotorelaPage: React.FC<MotorelaPageProps> = ({
           transition={{ duration: 0.45 }}
           className="scroll-mt-24"
         >
-          <div className="mb-8 border-b border-[#1C1917]/20 pb-4">
-            <p className="font-mono text-xs uppercase tracking-[0.14em] text-[#7A501C]">
-              Chapter IV • Culture, Aesthetics &amp; Social Space
-            </p>
-            <h2 className="mt-2 font-display text-4xl font-light tracking-tight sm:text-5xl">
-              The “Rolling Sala” &amp;{' '}
-              <span className="italic font-normal">Vernacular Folk Craft</span>
-            </h2>
+          <div className="mb-8 grid grid-cols-1 items-end gap-8 border-b border-[#1C1917]/20 pb-8 lg:grid-cols-12">
+            <div className="lg:col-span-7">
+              <p className="font-mono text-xs uppercase tracking-[0.14em] text-[#7A501C]">
+                Chapter IV • Culture, Aesthetics &amp; Social Space
+              </p>
+              <h2 className="mt-2 font-display text-4xl font-light tracking-tight sm:text-5xl">
+                The “Rolling Sala” &amp;{' '}
+                <span className="italic font-normal">Vernacular Folk Craft</span>
+              </h2>
+              <p className="mt-3 max-w-2xl text-xs font-light leading-relaxed text-[#1C1917]/75 sm:text-sm">
+                Beyond mechanical ingenuity, every motorela is hand-finished by neighborhood welders, tinsmiths, and upholsterers—turning daily transit into a moving gallery of Cagayan de Oro civic identity.
+              </p>
+            </div>
+            <figure className="border border-[#1C1917]/15 bg-white p-2 shadow-sm lg:col-span-5">
+              <div className="aspect-[16/9] overflow-hidden bg-[#E2D9C7]">
+                <img
+                  src="/images/motorela/motorela-street.jpg"
+                  alt="Motorelas operating along a Northern Mindanao street"
+                  loading="lazy"
+                  className="h-full w-full object-cover"
+                />
+              </div>
+              <figcaption className="mt-1.5 px-1 font-mono text-[10px] uppercase tracking-[0.12em] text-[#1C1917]/65">
+                Northern Mindanao streetscape — active motorelas in daily commuter service
+              </figcaption>
+            </figure>
           </div>
 
-          <div className="grid grid-cols-1 border-b border-[#1C1917]/15 md:grid-cols-2">
-            {CRAFT_PILLARS.map((pillar, idx) => (
+          <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+            {CRAFT_PILLARS.map((pillar) => (
               <article
                 key={pillar.title}
-                className={`border-t border-[#1C1917]/15 py-8 md:px-8 ${
-                  idx % 2 === 0 ? 'md:pl-0' : 'md:border-l md:pr-0'
-                }`}
+                className="flex flex-col justify-between border border-[#1C1917]/15 bg-white/85 p-7 shadow-sm transition-colors hover:border-[#9A6B2F]/60"
               >
-                <div className="flex items-baseline gap-3">
-                  <span className="font-display text-2xl italic text-[#9A6B2F]">
-                    {pillar.roman}
-                  </span>
-                  <span className="font-mono text-xs uppercase tracking-[0.14em] text-[#1C1917]/55">
-                    {pillar.subtitle}
-                  </span>
+                <div>
+                  <div className="flex items-center justify-between border-b border-[#1C1917]/12 pb-3">
+                    <span className="font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-[#7A501C]">
+                      {pillar.subtitle}
+                    </span>
+                    <span className="font-display text-3xl italic font-light text-[#9A6B2F]">
+                      {pillar.roman}
+                    </span>
+                  </div>
+                  <h3 className="mt-4 font-display text-2xl font-normal text-[#1C1917]">
+                    {pillar.title}
+                  </h3>
+                  <p className="mt-2.5 text-xs font-light leading-relaxed text-[#1C1917]/75 sm:text-sm">
+                    {pillar.body}
+                  </p>
                 </div>
-                <h3 className="mt-2 font-display text-2xl font-normal text-[#1C1917]">
-                  {pillar.title}
-                </h3>
-                <p className="mt-3 text-xs font-light leading-relaxed text-[#1C1917]/75 sm:text-sm">
-                  {pillar.body}
-                </p>
               </article>
             ))}
           </div>
@@ -630,55 +709,85 @@ export const MotorelaPage: React.FC<MotorelaPageProps> = ({
             </h2>
           </div>
 
-          <div className="grid grid-cols-1 gap-8 border-b border-[#1C1917]/15 pb-10 lg:grid-cols-3">
-            <div>
-              <p className="font-mono text-xs uppercase tracking-[0.14em] text-[#7A501C]">
-                01 • Network Structure
-              </p>
-              <h3 className="mt-2 font-display text-2xl font-normal text-[#1C1917]">
-                Inner-City Loops &amp; LPTRP
-              </h3>
-              <p className="mt-2.5 text-xs font-light leading-relaxed text-[#1C1917]/75 sm:text-sm">
-                Under Cagayan de Oro’s Local Public Transport Route Plan
-                (LPTRP), <strong>motorelas</strong> serve dense inner-city
-                neighborhoods (Poblacion, Cogon, Divisoria, Gaston, Carmen,
-                Macabalan, Nazareth), while <strong>Jeepneys (R1–R5)</strong>{' '}
-                handle long corridors along C.M. Recto, Masterson Uptown, Bulua,
-                and Puerto.
-              </p>
-            </div>
+          <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
+            <article className="flex flex-col border border-[#1C1917]/15 bg-white shadow-sm">
+              <div className="flex items-center justify-between bg-[#1C1917] px-5 py-3 text-[#F5F0E6]">
+                <span className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#E7C68E]">
+                  Network Structure
+                </span>
+                <span className="font-display text-2xl italic text-[#E7C68E]">I</span>
+              </div>
+              <div className="flex flex-1 flex-col justify-between p-6">
+                <div>
+                  <h3 className="font-display text-2xl font-normal text-[#1C1917]">
+                    Inner-City Loops &amp; LPTRP
+                  </h3>
+                  <p className="mt-2.5 text-xs font-light leading-relaxed text-[#1C1917]/75 sm:text-sm">
+                    Under Cagayan de Oro’s Local Public Transport Route Plan
+                    (LPTRP), <strong>motorelas</strong> serve dense inner-city
+                    neighborhoods (Poblacion, Cogon, Divisoria, Gaston, Carmen,
+                    Macabalan, Nazareth), while <strong>Jeepneys (R1–R5)</strong>{' '}
+                    handle long corridors along C.M. Recto, Masterson Uptown, Bulua,
+                    and Puerto.
+                  </p>
+                </div>
+                <p className="mt-5 border-t border-[#1C1917]/10 pt-3 font-mono text-[11px] uppercase tracking-[0.12em] text-[#7A501C]">
+                  Routes: Rela-1..4 · Jeepney R1–R5
+                </p>
+              </div>
+            </article>
 
-            <div className="border-t border-[#1C1917]/15 pt-6 lg:border-l lg:border-t-0 lg:pl-8 lg:pt-0">
-              <p className="font-mono text-xs uppercase tracking-[0.14em] text-[#7A501C]">
-                02 • Municipal Enforcement
-              </p>
-              <h3 className="mt-2 font-display text-2xl font-normal text-[#1C1917]">
-                RTA Regulation &amp; Safety
-              </h3>
-              <p className="mt-2.5 text-xs font-light leading-relaxed text-[#1C1917]/75 sm:text-sm">
-                The <strong>Roads and Traffic Administration (RTA)</strong>{' '}
-                enforces city franchises, color-coded zone markings, anti-colorum
-                checks, and arterial highway restrictions. Look for the{' '}
-                <strong>displayed cabin fare matrix</strong> and official body
-                number on every licensed unit.
-              </p>
-            </div>
+            <article className="flex flex-col border border-[#1C1917]/15 bg-white shadow-sm">
+              <div className="flex items-center justify-between bg-[#1C1917] px-5 py-3 text-[#F5F0E6]">
+                <span className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#E7C68E]">
+                  Municipal Enforcement
+                </span>
+                <span className="font-display text-2xl italic text-[#E7C68E]">II</span>
+              </div>
+              <div className="flex flex-1 flex-col justify-between p-6">
+                <div>
+                  <h3 className="font-display text-2xl font-normal text-[#1C1917]">
+                    RTA Regulation &amp; Safety
+                  </h3>
+                  <p className="mt-2.5 text-xs font-light leading-relaxed text-[#1C1917]/75 sm:text-sm">
+                    The <strong>Roads and Traffic Administration (RTA)</strong>{' '}
+                    enforces city franchises, color-coded zone markings, anti-colorum
+                    checks, and arterial highway restrictions. Look for the{' '}
+                    <strong>displayed cabin fare matrix</strong> and official body
+                    number on every licensed unit.
+                  </p>
+                </div>
+                <p className="mt-5 border-t border-[#1C1917]/10 pt-3 font-mono text-[11px] uppercase tracking-[0.12em] text-[#7A501C]">
+                  RTA Franchise &amp; Zone Markings
+                </p>
+              </div>
+            </article>
 
-            <div className="border-t border-[#1C1917]/15 pt-6 lg:border-l lg:border-t-0 lg:pl-8 lg:pt-0">
-              <p className="font-mono text-xs uppercase tracking-[0.14em] text-[#7A501C]">
-                03 • Statutory Discounts
-              </p>
-              <h3 className="mt-2 font-display text-2xl font-normal text-[#1C1917]">
-                Fares &amp; 20% Discounts
-              </h3>
-              <p className="mt-2.5 text-xs font-light leading-relaxed text-[#1C1917]/75 sm:text-sm">
-                Standard downtown motorela trips cost <strong>₱10–₱13</strong>;
-                jeepneys start at <strong>₱13</strong>. Students (RA 11314),
-                Senior Citizens (RA 9994), and PWDs (RA 10754) receive a
-                mandatory <strong>20% discount</strong>—toggle this in Map
-                Settings to auto-compute discounted fares.
-              </p>
-            </div>
+            <article className="flex flex-col border border-[#1C1917]/15 bg-white shadow-sm">
+              <div className="flex items-center justify-between bg-[#1C1917] px-5 py-3 text-[#F5F0E6]">
+                <span className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#E7C68E]">
+                  Statutory Discounts
+                </span>
+                <span className="font-display text-2xl italic text-[#E7C68E]">III</span>
+              </div>
+              <div className="flex flex-1 flex-col justify-between p-6">
+                <div>
+                  <h3 className="font-display text-2xl font-normal text-[#1C1917]">
+                    Fares &amp; 20% Discounts
+                  </h3>
+                  <p className="mt-2.5 text-xs font-light leading-relaxed text-[#1C1917]/75 sm:text-sm">
+                    Standard downtown motorela trips cost <strong>₱10–₱13</strong>;
+                    jeepneys start at <strong>₱13</strong>. Students (RA 11314),
+                    Senior Citizens (RA 9994), and PWDs (RA 10754) receive a
+                    mandatory <strong>20% discount</strong>—toggle this in Map
+                    Settings to auto-compute discounted fares.
+                  </p>
+                </div>
+                <p className="mt-5 border-t border-[#1C1917]/10 pt-3 font-mono text-[11px] uppercase tracking-[0.12em] text-[#7A501C]">
+                  ₱10–₱13 Base · -20% RA 11314 / 9994 / 10754
+                </p>
+              </div>
+            </article>
           </div>
         </motion.section>
 
@@ -697,7 +806,7 @@ export const MotorelaPage: React.FC<MotorelaPageProps> = ({
                 Chapter VI • Car-Free Postcard Trail
               </p>
               <h2 className="mt-2 font-display text-4xl font-light tracking-tight sm:text-5xl">
-                Six Landmarks{' '}
+                Ten Landmarks{' '}
                 <span className="italic font-normal">
                   Reached by Public Transit
                 </span>
@@ -730,7 +839,7 @@ export const MotorelaPage: React.FC<MotorelaPageProps> = ({
                 <figcaption className="mt-4 flex flex-1 flex-col justify-between">
                   <div>
                     <div className="flex items-center justify-between font-mono text-xs uppercase tracking-[0.14em] text-[#7A501C]">
-                      <span>FIG. 0{idx + 1}</span>
+                      <span>PLATE {String(idx + 1).padStart(2, '0')}</span>
                       <span>{spot.category}</span>
                     </div>
                     <h3 className="mt-1.5 font-display text-2xl font-normal text-[#1C1917]">

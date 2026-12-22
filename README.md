@@ -25,17 +25,29 @@
 ### Overview & Cultural Heritage Plates
 ![Sakay Kagay-an Overview Page](docs/screenshots/overview-hero.png)
 
+### Interactive Cagayan de Oro Transit Atlas, CDO Boundary & Live Traffic
+![Interactive Transit Map, CDO Boundary, Greenery and Live Traffic](docs/screenshots/interactive-map.png)
+
+### Interactive Layers, OSRM-Snapped Biking Network & Air Quality
+![Map Layers Popover with Road-Snapped Biking Routes and AQI Stations](docs/screenshots/map-layers-biking.png)
+
+### Church Dossier, Holy Mass Schedules & Route Preview
+![St. Augustine Metropolitan Cathedral Mass Schedule and Map Preview](docs/screenshots/cathedral-mass-route.png)
+
+### Mobile Peek Drawer & Route-First UX
+![Mobile Compact Peek Drawer Leaving Route Polyline Clear](docs/screenshots/mobile-peek-ux.png)
+
 ### 1964 Motorela Cultural Monograph
-![1964 Motorela Monograph Hero](docs/screenshots/motorela-monograph.png)
+![1964 Motorela Monograph Hero and Centered Chapter TOC](docs/screenshots/motorela-monograph.png)
 
 ### Interactive Architectural Blueprint (Patent No. 2243)
 ![1964 Motorela Architectural Blueprint](docs/screenshots/blueprint.png)
 
-### Interactive Cagayan de Oro Transit Atlas & Live Traffic
-![Interactive Transit Map and Live Traffic](docs/screenshots/interactive-map.png)
+### 2026 CDO Motorela & LTFRB Jeepney Fare Matrices
+![2026 Official CDO Motorela Tiered Fare Matrix and LTFRB Jeepney Reference](docs/screenshots/civic-chapters.png)
 
-### Folk Craftsmanship, LPTRP Routes & RTA Civic Guide
-![Motorela Folk Craft and RTA Chapters](docs/screenshots/civic-chapters.png)
+### Dedicated About & Credits Dossier
+![Dedicated About and Credits Page](docs/screenshots/about-page.png)
 
 ---
 

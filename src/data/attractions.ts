@@ -225,7 +225,7 @@ export const attractions: CommercialAttraction[] = [
     },
     admissionNote: 'Free admission (donations welcome)',
     commuteNote:
-      'From Bulua Westbound Terminal or Gaisano Bulua, ride an El Salvador / Iligan jeepney or bus and alight at Divine Mercy Hills junction (~25 min west), then walk or ride a motorela uphill.',
+      'From Bulua Westbound Terminal, ride an El Salvador / Iligan highway bus or van and alight at Divine Mercy Hills junction (Ulaliman, ~25 min west), then take a habal-habal or walk uphill. (No CDO jeepney or e-bus goes directly to the shrine.)',
     highlights: [
       '50-foot statue overlooking Macajalar Bay',
       '200-step Stairway to Heaven into the Heart Chamber',

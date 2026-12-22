@@ -465,6 +465,170 @@ export function resolveAnyToAnyRoute(
     );
   }
 
+  // Case B-2: Specialized Realistic Routes for Outside-CDO & Hilltop Destinations
+  if (destMeta.id === 'hub-laguindingan' && dKm > 2.0) {
+    const legs: RouteLeg[] = [
+      {
+        mode: 'shuttle',
+        instruction: `From ${originLabel} (or Limketkai / Bulua Terminal), board a Magnum Express Van or Airport Bus bound directly for Laguindingan International Airport. (No city jeepneys serve the airport.)`,
+        routeCodeOrSign: 'Magnum Express / Airport Shuttle',
+        fareEstimatePhp: 200,
+        durationMinutes: 50,
+        path: mainPath,
+      },
+    ];
+    return applyDiscount(
+      {
+        id: `route-${originId}-${destMeta.id}`,
+        fromHubId: originId,
+        toSpotId: destMeta.id,
+        totalFareRangePhp: '₱200',
+        totalDurationMin: 50,
+        commuterTip:
+          'City jeepneys do not enter Laguindingan Airport. Magnum Express vans depart regularly from Limketkai Center and Bulua Westbound Terminal.',
+        legs,
+      },
+      fareProfile
+    );
+  }
+
+  if (destMeta.id === 'attr-divine-mercy' && dKm > 1.5) {
+    const junctionCoords: LngLat = [124.5305, 8.554];
+    const isAlreadyWest = originCoords[0] < 124.615;
+    const legs: RouteLeg[] = isAlreadyWest
+      ? [
+          {
+            mode: 'shuttle',
+            instruction: `From ${originLabel}, board an El Salvador / Iligan-bound rural bus or highway van and alight at Divine Mercy Hills Junction (Brgy. Ulaliman).`,
+            routeCodeOrSign: 'Westbound Bus / Van (Ulaliman)',
+            fareEstimatePhp: 30,
+            durationMinutes: 20,
+            path: mainPath.slice(0, Math.max(2, mainPath.length - 1)),
+          },
+          {
+            mode: 'walk',
+            instruction:
+              'From the highway junction, ride a local habal-habal (₱20–₱30) or walk uphill (~12 min) to Divine Mercy Shrine. No jeepney or e-bus climbs up to the shrine.',
+            routeCodeOrSign: 'Habal-habal / Uphill Approach',
+            fareEstimatePhp: 0,
+            durationMinutes: 12,
+            path: [junctionCoords, destCoords],
+          },
+        ]
+      : [
+          {
+            mode: 'jeepney',
+            instruction: `From ${originLabel}, ride a Bulua (R4/R5) jeepney to Bulua Westbound Terminal.`,
+            routeCodeOrSign: 'Bulua (R4/R5) Jeepney',
+            fareEstimatePhp: 17,
+            durationMinutes: 18,
+            path: mainPath.slice(0, Math.max(2, Math.floor(mainPath.length / 3))),
+          },
+          {
+            mode: 'shuttle',
+            instruction:
+              'At Bulua Westbound Terminal, board an Iligan / El Salvador highway bus or van and ask the conductor to drop you at Divine Mercy Hills Junction (Ulaliman).',
+            routeCodeOrSign: 'Westbound Bus / Van (No direct jeepney)',
+            fareEstimatePhp: 35,
+            durationMinutes: 25,
+            path: mainPath.slice(Math.max(0, Math.floor(mainPath.length / 3) - 1)),
+          },
+          {
+            mode: 'walk',
+            instruction:
+              'From the Ulaliman highway junction, take a habal-habal (₱20–₱30) or walk uphill (~12 min) to Divine Mercy Shrine. No jeepney or e-bus goes directly to the shrine.',
+            routeCodeOrSign: 'Habal-habal / Uphill Walk',
+            fareEstimatePhp: 0,
+            durationMinutes: 12,
+            path: [junctionCoords, destCoords],
+          },
+        ];
+    return applyDiscount(
+      {
+        id: `route-${originId}-${destMeta.id}`,
+        fromHubId: originId,
+        toSpotId: destMeta.id,
+        totalFareRangePhp: isAlreadyWest ? '₱30 – ₱60' : '₱52 – ₱85',
+        totalDurationMin: legs.reduce((s, l) => s + l.durationMinutes, 0),
+        commuterTip:
+          'Important: No CDO jeepney or e-bus goes directly up to Divine Mercy Shrine. Take a westbound bus/van to Ulaliman Junction, then transfer via habal-habal or walk uphill.',
+        legs,
+      },
+      fareProfile
+    );
+  }
+
+  if (
+    (destMeta.id === 'attr-amaya-view' || destMeta.id === 'attr-ultra-winds') &&
+    dKm > 2.0
+  ) {
+    const legs: RouteLeg[] = [
+      {
+        mode: 'jeepney',
+        instruction: `From ${originLabel} (or Cogon Market), board an Indahag / Talakag-bound jeepney or multicab up the ridge highway and alight at the ${destMeta.name} junction.`,
+        routeCodeOrSign: 'Indahag / Talakag Jeepney',
+        fareEstimatePhp: 22,
+        durationMinutes: 22,
+        path: mainPath,
+      },
+      {
+        mode: 'walk',
+        instruction: `From the Indahag/Pualas highway junction, transfer via local habal-habal or resort shuttle (₱30–₱50) up the steep access road to ${destMeta.name}.`,
+        routeCodeOrSign: 'Habal-habal / Hilltop Transfer',
+        fareEstimatePhp: 0,
+        durationMinutes: 8,
+        path: [mainPath[mainPath.length - 1] ?? destCoords, destCoords],
+      },
+    ];
+    return applyDiscount(
+      {
+        id: `route-${originId}-${destMeta.id}`,
+        fromHubId: originId,
+        toSpotId: destMeta.id,
+        totalFareRangePhp: '₱52 – ₱75 (incl. transfer)',
+        totalDurationMin: 30,
+        commuterTip: `Standard jeepneys drop off along the Indahag highway; arrange a habal-habal or Grab/taxi at the junction for the final uphill climb to ${destMeta.name}.`,
+        legs,
+      },
+      fareProfile
+    );
+  }
+
+  if (destMeta.id === 'attr-seven-seas' && dKm > 2.0) {
+    const legs: RouteLeg[] = [
+      {
+        mode: 'jeepney',
+        instruction: `From ${originLabel} (or Cogon / Bulua), ride an Opol or Barra-bound jeepney west along the National Highway and alight at Barra Junction (Opol).`,
+        routeCodeOrSign: 'Opol / Barra Jeepney',
+        fareEstimatePhp: 18,
+        durationMinutes: 22,
+        path: mainPath,
+      },
+      {
+        mode: 'motorela',
+        instruction:
+          'From Barra highway junction, ride a local tricab or motorela (₱10) ~600m coastal-side to the Seven Seas Waterpark gate.',
+        routeCodeOrSign: 'Barra Local Tricab / Motorela',
+        fareEstimatePhp: 10,
+        durationMinutes: 4,
+        path: [mainPath[mainPath.length - 1] ?? destCoords, destCoords],
+      },
+    ];
+    return applyDiscount(
+      {
+        id: `route-${originId}-${destMeta.id}`,
+        fromHubId: originId,
+        toSpotId: destMeta.id,
+        totalFareRangePhp: formatFareRange(legs),
+        totalDurationMin: 26,
+        commuterTip:
+          'Ask the Opol/Barra jeepney driver to drop you at Barra / Seven Seas junction; tricabs wait right at the corner.',
+        legs,
+      },
+      fareProfile
+    );
+  }
+
   // Case C: Urban Motorela hop (<= 3.8 km)
   if (dKm <= 3.8) {
     const mins = Math.max(6, Math.round((dKm / 14) * 60));

@@ -493,56 +493,70 @@ export function resolveAnyToAnyRoute(
   }
 
   if (destMeta.id === 'attr-divine-mercy' && dKm > 1.5) {
-    const junctionCoords: LngLat = [124.5305, 8.554];
+    const junctionCoords: LngLat = [124.5305, 8.552];
+    const buluaCoords: LngLat = [124.6194, 8.5048];
+    const [highwayPath, uphillPath] = splitPathAtNearest(
+      mainPath,
+      junctionCoords
+    );
     const isAlreadyWest = originCoords[0] < 124.615;
-    const legs: RouteLeg[] = isAlreadyWest
-      ? [
-          {
-            mode: 'shuttle',
-            instruction: `From ${originLabel}, board an El Salvador / Iligan-bound rural bus or highway van and alight at Divine Mercy Hills Junction (Brgy. Ulaliman).`,
-            routeCodeOrSign: 'Westbound Bus / Van (Ulaliman)',
-            fareEstimatePhp: 30,
-            durationMinutes: 20,
-            path: mainPath.slice(0, Math.max(2, mainPath.length - 1)),
-          },
-          {
-            mode: 'walk',
-            instruction:
-              'From the highway junction, ride a local habal-habal (₱20–₱30) or walk uphill (~12 min) to Divine Mercy Shrine. No jeepney or e-bus climbs up to the shrine.',
-            routeCodeOrSign: 'Habal-habal / Uphill Approach',
-            fareEstimatePhp: 0,
-            durationMinutes: 12,
-            path: [junctionCoords, destCoords],
-          },
-        ]
-      : [
-          {
-            mode: 'jeepney',
-            instruction: `From ${originLabel}, ride a Bulua (R4/R5) jeepney to Bulua Westbound Terminal.`,
-            routeCodeOrSign: 'Bulua (R4/R5) Jeepney',
-            fareEstimatePhp: 17,
-            durationMinutes: 18,
-            path: mainPath.slice(0, Math.max(2, Math.floor(mainPath.length / 3))),
-          },
-          {
-            mode: 'shuttle',
-            instruction:
-              'At Bulua Westbound Terminal, board an Iligan / El Salvador highway bus or van and ask the conductor to drop you at Divine Mercy Hills Junction (Ulaliman).',
-            routeCodeOrSign: 'Westbound Bus / Van (No direct jeepney)',
-            fareEstimatePhp: 35,
-            durationMinutes: 25,
-            path: mainPath.slice(Math.max(0, Math.floor(mainPath.length / 3) - 1)),
-          },
-          {
-            mode: 'walk',
-            instruction:
-              'From the Ulaliman highway junction, take a habal-habal (₱20–₱30) or walk uphill (~12 min) to Divine Mercy Shrine. No jeepney or e-bus goes directly to the shrine.',
-            routeCodeOrSign: 'Habal-habal / Uphill Walk',
-            fareEstimatePhp: 0,
-            durationMinutes: 12,
-            path: [junctionCoords, destCoords],
-          },
-        ];
+    let legs: RouteLeg[];
+    if (isAlreadyWest) {
+      legs = [
+        {
+          mode: 'shuttle',
+          instruction: `From ${originLabel}, board an El Salvador / Iligan-bound rural bus or highway van and alight at Divine Mercy Hills Junction (Brgy. Ulaliman).`,
+          routeCodeOrSign: 'Westbound Bus / Van (Ulaliman)',
+          fareEstimatePhp: 30,
+          durationMinutes: 20,
+          path: highwayPath,
+        },
+        {
+          mode: 'walk',
+          instruction:
+            'From the highway junction, ride a local habal-habal (₱20–₱30) or walk uphill (~12 min) to Divine Mercy Shrine. No jeepney or e-bus climbs up to the shrine.',
+          routeCodeOrSign: 'Habal-habal / Uphill Approach',
+          fareEstimatePhp: 0,
+          durationMinutes: 12,
+          path: uphillPath,
+        },
+      ];
+    } else {
+      const [jeepneyPath, busPath] = splitPathAtNearest(
+        highwayPath,
+        buluaCoords,
+        1,
+        2
+      );
+      legs = [
+        {
+          mode: 'jeepney',
+          instruction: `From ${originLabel}, ride a Bulua (R4/R5) jeepney to Bulua Westbound Terminal.`,
+          routeCodeOrSign: 'Bulua (R4/R5) Jeepney',
+          fareEstimatePhp: 17,
+          durationMinutes: 18,
+          path: jeepneyPath,
+        },
+        {
+          mode: 'shuttle',
+          instruction:
+            'At Bulua Westbound Terminal, board an Iligan / El Salvador highway bus or van and ask the conductor to drop you at Divine Mercy Hills Junction (Ulaliman).',
+          routeCodeOrSign: 'Westbound Bus / Van (No direct jeepney)',
+          fareEstimatePhp: 35,
+          durationMinutes: 25,
+          path: busPath,
+        },
+        {
+          mode: 'walk',
+          instruction:
+            'From the Ulaliman highway junction, take a habal-habal (₱20–₱30) or walk uphill (~12 min) to Divine Mercy Shrine. No jeepney or e-bus goes directly to the shrine.',
+          routeCodeOrSign: 'Habal-habal / Uphill Walk',
+          fareEstimatePhp: 0,
+          durationMinutes: 12,
+          path: uphillPath,
+        },
+      ];
+    }
     return applyDiscount(
       {
         id: `route-${originId}-${destMeta.id}`,
@@ -562,6 +576,14 @@ export function resolveAnyToAnyRoute(
     (destMeta.id === 'attr-amaya-view' || destMeta.id === 'attr-ultra-winds') &&
     dKm > 2.0
   ) {
+    const junctionCoords: LngLat =
+      destMeta.id === 'attr-amaya-view'
+        ? [124.6565, 8.431]
+        : [124.6455, 8.422];
+    const [highwayPath, uphillPath] = splitPathAtNearest(
+      mainPath,
+      junctionCoords
+    );
     const legs: RouteLeg[] = [
       {
         mode: 'jeepney',
@@ -569,7 +591,7 @@ export function resolveAnyToAnyRoute(
         routeCodeOrSign: 'Indahag / Talakag Jeepney',
         fareEstimatePhp: 22,
         durationMinutes: 22,
-        path: mainPath,
+        path: highwayPath,
       },
       {
         mode: 'walk',
@@ -577,7 +599,7 @@ export function resolveAnyToAnyRoute(
         routeCodeOrSign: 'Habal-habal / Hilltop Transfer',
         fareEstimatePhp: 0,
         durationMinutes: 8,
-        path: [mainPath[mainPath.length - 1] ?? destCoords, destCoords],
+        path: uphillPath,
       },
     ];
     return applyDiscount(
@@ -595,6 +617,11 @@ export function resolveAnyToAnyRoute(
   }
 
   if (destMeta.id === 'attr-seven-seas' && dKm > 2.0) {
+    const barraJunction: LngLat = [124.6085, 8.5145];
+    const [highwayPath, localPath] = splitPathAtNearest(
+      mainPath,
+      barraJunction
+    );
     const legs: RouteLeg[] = [
       {
         mode: 'jeepney',
@@ -602,7 +629,7 @@ export function resolveAnyToAnyRoute(
         routeCodeOrSign: 'Opol / Barra Jeepney',
         fareEstimatePhp: 18,
         durationMinutes: 22,
-        path: mainPath,
+        path: highwayPath,
       },
       {
         mode: 'motorela',
@@ -611,7 +638,7 @@ export function resolveAnyToAnyRoute(
         routeCodeOrSign: 'Barra Local Tricab / Motorela',
         fareEstimatePhp: 10,
         durationMinutes: 4,
-        path: [mainPath[mainPath.length - 1] ?? destCoords, destCoords],
+        path: localPath,
       },
     ];
     return applyDiscount(
@@ -713,6 +740,28 @@ async function fetchOsrmRoadPath(
     window.clearTimeout(timeout);
     signal?.removeEventListener('abort', onAbort);
   }
+}
+
+function splitPathAtNearest(
+  path: LngLat[],
+  target: LngLat,
+  minIndex = 1,
+  maxIndexOffset = 1
+): [LngLat[], LngLat[]] {
+  if (path.length < 3) {
+    return [path, [path[path.length - 1] ?? target, target]];
+  }
+  const maxIdx = Math.max(minIndex, path.length - 1 - maxIndexOffset);
+  let bestIdx = minIndex;
+  let bestDist = Infinity;
+  for (let i = minIndex; i <= maxIdx; i += 1) {
+    const d = haversineKm(path[i], target);
+    if (d < bestDist) {
+      bestDist = d;
+      bestIdx = i;
+    }
+  }
+  return [path.slice(0, bestIdx + 1), path.slice(bestIdx)];
 }
 
 export async function snapDestinationRouteToRoad(

@@ -1376,7 +1376,6 @@ export const CityMap: React.FC<CityMapProps> = ({
   }, [destCoords, isDirectionsActive, originCoords, settings.contrastPreset]);
 
   useEffect(() => {
-    if (typeof window !== 'undefined' && window.innerWidth < 768) return;
     const map = mapRef.current;
     const marker = customDestMarkerRef.current;
     if (!map || !marker) return;
@@ -1423,8 +1422,7 @@ export const CityMap: React.FC<CityMapProps> = ({
     const start = performance.now();
 
     const animate = (now: number) => {
-      if (typeof window !== 'undefined' && window.innerWidth < 768) return;
-    const map = mapRef.current;
+      const map = mapRef.current;
       if (map && isLoadedRef.current) {
         const t = (now - start) / 1000;
         const opacity = 0.2 + 0.16 * (0.5 + 0.5 * Math.sin(t * 2.8));
@@ -1446,7 +1444,6 @@ export const CityMap: React.FC<CityMapProps> = ({
   }, [activeRoute, settings.animateRouteGlow, settings.mapMode]);
 
   useEffect(() => {
-    if (typeof window !== 'undefined' && window.innerWidth < 768) return;
     const map = mapRef.current;
     if (!map || !isLoadedRef.current) return;
 
@@ -1482,7 +1479,6 @@ export const CityMap: React.FC<CityMapProps> = ({
   ]);
 
   useEffect(() => {
-    if (typeof window !== 'undefined' && window.innerWidth < 768) return;
     const map = mapRef.current;
     if (!map || !isLoadedRef.current) return;
     const modeChanged = prevMapModeRef.current !== settings.mapMode;
@@ -1503,7 +1499,6 @@ export const CityMap: React.FC<CityMapProps> = ({
   ]);
 
   useEffect(() => {
-    if (typeof window !== 'undefined' && window.innerWidth < 768) return;
     const map = mapRef.current;
     if (!map || !isLoadedRef.current) return;
     syncTrafficLayers(map, settings.showTraffic, settings.tomtomApiKey);
@@ -1512,8 +1507,7 @@ export const CityMap: React.FC<CityMapProps> = ({
   useEffect(() => {
     if (!settings.showTraffic || !settings.tomtomApiKey.trim()) return;
     const intervalId = window.setInterval(() => {
-      if (typeof window !== 'undefined' && window.innerWidth < 768) return;
-    const map = mapRef.current;
+      const map = mapRef.current;
       if (map && isLoadedRef.current) {
         syncTrafficLayers(map, true, settings.tomtomApiKey);
       }
@@ -1522,7 +1516,6 @@ export const CityMap: React.FC<CityMapProps> = ({
   }, [settings.showTraffic, settings.tomtomApiKey, syncTrafficLayers]);
 
   useEffect(() => {
-    if (typeof window !== 'undefined' && window.innerWidth < 768) return;
     const map = mapRef.current;
     if (!map || !isLoadedRef.current || !activeCategoryFilter) return;
 
@@ -1570,7 +1563,6 @@ export const CityMap: React.FC<CityMapProps> = ({
   }, []);
 
   const handleRecenter = useCallback(() => {
-    if (typeof window !== 'undefined' && window.innerWidth < 768) return;
     const map = mapRef.current;
     if (!map) return;
     if (activeCategoryFilter) {

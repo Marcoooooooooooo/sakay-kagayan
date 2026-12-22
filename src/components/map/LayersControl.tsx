@@ -64,16 +64,18 @@ export const LayersControl: React.FC<LayersControlProps> = ({
 
   return (
     <div
-      className={`pointer-events-auto fixed left-3 z-20 transition-all duration-300 md:bottom-5 ${mobileBottomClass} ${desktopLeftClass}`}
+      className={`pointer-events-auto fixed left-3 transition-all duration-300 md:bottom-5 ${
+        isOpen ? 'z-40' : 'z-20'
+      } ${mobileBottomClass} ${desktopLeftClass}`}
     >
       {isOpen && (
         <div
           role="dialog"
           aria-label="Map layers and tools"
-          className="mb-2.5 w-72 border border-[#1C1917]/25 bg-[#F5F0E6] text-[#1C1917] shadow-2xl sm:w-80"
+          className="mb-2.5 flex max-h-[46dvh] w-[min(19.5rem,calc(100vw-1.5rem))] flex-col border border-[#1C1917]/25 bg-[#F5F0E6] text-[#1C1917] shadow-2xl md:max-h-[68dvh] md:w-80"
         >
           {/* Header */}
-          <div className="flex items-center justify-between border-b border-[#1C1917]/15 bg-[#1C1917] px-3.5 py-2.5 text-[#F5F0E6]">
+          <div className="flex shrink-0 items-center justify-between border-b border-[#1C1917]/15 bg-[#1C1917] px-3.5 py-2.5 text-[#F5F0E6]">
             <div className="flex items-center gap-2">
               <Layers className="h-3.5 w-3.5 text-[#E7C68E]" />
               <span className="font-mono text-xs font-semibold uppercase tracking-[0.14em] text-[#E7C68E]">
@@ -90,7 +92,7 @@ export const LayersControl: React.FC<LayersControlProps> = ({
             </button>
           </div>
 
-          <div className="max-h-[60dvh] space-y-3.5 overflow-y-auto p-3.5 text-xs">
+          <div className="min-h-0 flex-1 space-y-3.5 overflow-y-auto p-3.5 text-xs">
             {/* Map Type (Default vs Terrain — NO Satellite) */}
             <div>
               <p className="mb-2 font-mono text-[11px] font-semibold uppercase tracking-[0.12em] text-[#7A501C]">
@@ -99,7 +101,12 @@ export const LayersControl: React.FC<LayersControlProps> = ({
               <div className="grid grid-cols-2 gap-2">
                 <button
                   type="button"
-                  onClick={() => onChangeBaseLayer('default')}
+                  onClick={() => {
+                    onChangeBaseLayer('default');
+                    if (typeof window !== 'undefined' && window.innerWidth < 768) {
+                      setIsOpen(false);
+                    }
+                  }}
                   aria-pressed={baseLayer === 'default'}
                   className={`flex items-center gap-2 border px-3 py-2.5 text-left transition-colors ${
                     baseLayer === 'default'
@@ -128,7 +135,12 @@ export const LayersControl: React.FC<LayersControlProps> = ({
 
                 <button
                   type="button"
-                  onClick={() => onChangeBaseLayer('terrain')}
+                  onClick={() => {
+                    onChangeBaseLayer('terrain');
+                    if (typeof window !== 'undefined' && window.innerWidth < 768) {
+                      setIsOpen(false);
+                    }
+                  }}
                   aria-pressed={baseLayer === 'terrain'}
                   className={`flex items-center gap-2 border px-3 py-2.5 text-left transition-colors ${
                     baseLayer === 'terrain'
@@ -165,7 +177,12 @@ export const LayersControl: React.FC<LayersControlProps> = ({
               <div className="grid grid-cols-2 gap-2">
                 <button
                   type="button"
-                  onClick={onToggleTraffic}
+                  onClick={() => {
+                    onToggleTraffic();
+                    if (typeof window !== 'undefined' && window.innerWidth < 768) {
+                      setIsOpen(false);
+                    }
+                  }}
                   aria-pressed={showTraffic}
                   className={`flex items-center gap-2 border px-2.5 py-2 text-left transition-colors ${
                     showTraffic
@@ -179,7 +196,12 @@ export const LayersControl: React.FC<LayersControlProps> = ({
 
                 <button
                   type="button"
-                  onClick={onToggleBiking}
+                  onClick={() => {
+                    onToggleBiking();
+                    if (typeof window !== 'undefined' && window.innerWidth < 768) {
+                      setIsOpen(false);
+                    }
+                  }}
                   aria-pressed={showBiking}
                   className={`flex items-center gap-2 border px-2.5 py-2 text-left transition-colors ${
                     showBiking
@@ -193,7 +215,12 @@ export const LayersControl: React.FC<LayersControlProps> = ({
 
                 <button
                   type="button"
-                  onClick={onToggleAirQuality}
+                  onClick={() => {
+                    onToggleAirQuality();
+                    if (typeof window !== 'undefined' && window.innerWidth < 768) {
+                      setIsOpen(false);
+                    }
+                  }}
                   aria-pressed={showAirQuality}
                   className={`flex items-center gap-2 border px-2.5 py-2 text-left transition-colors ${
                     showAirQuality
@@ -207,7 +234,12 @@ export const LayersControl: React.FC<LayersControlProps> = ({
 
                 <button
                   type="button"
-                  onClick={onToggleEnvHazards}
+                  onClick={() => {
+                    onToggleEnvHazards();
+                    if (typeof window !== 'undefined' && window.innerWidth < 768) {
+                      setIsOpen(false);
+                    }
+                  }}
                   aria-pressed={showEnvHazards}
                   className={`flex items-center gap-2 border px-2.5 py-2 text-left transition-colors ${
                     showEnvHazards

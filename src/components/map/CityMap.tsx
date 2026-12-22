@@ -302,12 +302,15 @@ export const CityMap: React.FC<CityMapProps> = ({
         | maplibregl.GeoJSONSource
         | undefined;
 
+      // Always render immediate PHT-calibrated traffic on toggle so mobile/slow LTE
+      // shows corridors instantly while live TomTom readings load asynchronously.
+      if (source) {
+        source.setData(
+          buildTrafficFeatureCollection(new Date()) as unknown as GeoJSON.GeoJSON
+        );
+      }
+
       if (!cleanKey) {
-        if (source) {
-          source.setData(
-            buildTrafficFeatureCollection(new Date()) as unknown as GeoJSON.GeoJSON
-          );
-        }
         return;
       }
 
@@ -695,7 +698,7 @@ export const CityMap: React.FC<CityMapProps> = ({
           layout: { visibility: 'none' },
           paint: {
             'fill-color': ['get', 'color'],
-            'fill-opacity': 0.22,
+            'fill-opacity': 0.32,
           },
         },
         overlayBeforeId
@@ -708,9 +711,9 @@ export const CityMap: React.FC<CityMapProps> = ({
           layout: { visibility: 'none' },
           paint: {
             'line-color': ['get', 'color'],
-            'line-width': 1.6,
+            'line-width': 2.2,
             'line-dasharray': [3, 2],
-            'line-opacity': 0.85,
+            'line-opacity': 0.92,
           },
         },
         overlayBeforeId
@@ -720,6 +723,24 @@ export const CityMap: React.FC<CityMapProps> = ({
         type: 'geojson',
         data: buildBikingLayerCollection() as unknown as GeoJSON.GeoJSON,
       });
+      map.addLayer(
+        {
+          id: 'cdo-biking-casing',
+          type: 'line',
+          source: 'cdo-biking',
+          layout: {
+            visibility: 'none',
+            'line-join': 'round',
+            'line-cap': 'round',
+          },
+          paint: {
+            'line-color': '#FFFFFF',
+            'line-width': ['interpolate', ['linear'], ['zoom'], 11, 5.5, 15, 8.5],
+            'line-opacity': 0.92,
+          },
+        },
+        overlayBeforeId
+      );
       map.addLayer(
         {
           id: 'cdo-biking-lines',
@@ -732,8 +753,8 @@ export const CityMap: React.FC<CityMapProps> = ({
           },
           paint: {
             'line-color': ['get', 'color'],
-            'line-width': ['interpolate', ['linear'], ['zoom'], 11, 2.5, 15, 4.8],
-            'line-opacity': 0.9,
+            'line-width': ['interpolate', ['linear'], ['zoom'], 11, 3.6, 15, 6.2],
+            'line-opacity': 0.96,
           },
         },
         overlayBeforeId
@@ -923,20 +944,20 @@ export const CityMap: React.FC<CityMapProps> = ({
                 'match',
                 ['get', 'roadClass'],
                 'highway',
-                4,
+                5.5,
                 'primary',
-                3.6,
-                3.2,
+                4.8,
+                4.2,
               ],
               14,
               [
                 'match',
                 ['get', 'roadClass'],
                 'highway',
-                6.2,
+                7.6,
                 'primary',
-                5.4,
-                4.8,
+                6.6,
+                5.8,
               ],
               16,
               [
@@ -982,20 +1003,20 @@ export const CityMap: React.FC<CityMapProps> = ({
                 'match',
                 ['get', 'roadClass'],
                 'highway',
-                2.4,
+                3.8,
                 'primary',
-                2.0,
-                1.8,
+                3.2,
+                2.8,
               ],
               14,
               [
                 'match',
                 ['get', 'roadClass'],
                 'highway',
-                4.2,
+                5.4,
                 'primary',
-                3.5,
-                3.0,
+                4.6,
+                4.0,
               ],
               16,
               [
@@ -1300,12 +1321,9 @@ export const CityMap: React.FC<CityMapProps> = ({
   useEffect(() => {
     const map = mapRef.current;
     if (!map || !isLoadedRef.current) return;
-    if (map.getLayer('cdo-biking-lines')) {
-      map.setLayoutProperty(
-        'cdo-biking-lines',
-        'visibility',
-        settings.showBiking ? 'visible' : 'none'
-      );
+    const bikeVis = settings.showBiking ? 'visible' : 'none';
+    for (const id of ['cdo-biking-casing', 'cdo-biking-lines']) {
+      if (map.getLayer(id)) map.setLayoutProperty(id, 'visibility', bikeVis);
     }
     const aqiVis = settings.showAirQuality ? 'visible' : 'none';
     for (const id of ['cdo-air-quality-circles', 'cdo-air-quality-labels']) {

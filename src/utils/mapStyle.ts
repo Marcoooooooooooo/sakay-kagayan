@@ -252,7 +252,7 @@ export function ensureTerrainDemSource(map: maplibregl.Map): void {
       ],
       encoding: 'terrarium',
       tileSize: 256,
-      maxzoom: 11,
+      maxzoom: 12,
     });
   }
 }
@@ -275,7 +275,7 @@ export function applyTerrainHillshade(
           type: 'hillshade',
           source: 'cdo-terrain-dem',
           paint: {
-            'hillshade-exaggeration': 0.44,
+            'hillshade-exaggeration': 0.65,
             'hillshade-highlight-color': '#FFFDF5',
             'hillshade-shadow-color': '#3A4D3E',
             'hillshade-accent-color': '#526B56',

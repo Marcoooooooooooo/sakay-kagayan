@@ -1,75 +1,56 @@
 import type { LngLat } from '../types';
+import { BIKING_CORRIDORS } from './bikingCorridors';
 
-export interface BikingCorridor {
+export interface BikeAmenityStop {
   id: string;
   name: string;
-  laneType: 'Protected Bikeway' | 'Shared Road' | 'Scenic Trail';
-  lengthKm: number;
+  kind: 'Trailhead' | 'Bike Rack' | 'Repair & Hydration';
   notes: string;
-  path: LngLat[];
+  coordinates: LngLat;
 }
 
-export const BIKING_CORRIDORS: BikingCorridor[] = [
+export const BIKE_AMENITY_STOPS: BikeAmenityStop[] = [
   {
-    id: 'bike-rio-de-oro',
-    name: 'Rio de Oro Boulevard Riverfront Bikeway',
-    laneType: 'Protected Bikeway',
-    lengthKm: 2.1,
-    notes: 'Dedicated riverside cycling & jogging path from City Hall past Ysalina Bridge to Puntod.',
-    path: [
-      [124.6416, 8.4758],
-      [124.6412, 8.4792],
-      [124.6409, 8.4828],
-      [124.6411, 8.4864],
-      [124.6419, 8.4902],
-      [124.6438, 8.4944],
-    ],
+    id: 'bike-stop-gaston',
+    name: 'Gaston Park Heritage Trailhead',
+    kind: 'Trailhead',
+    notes: 'Shaded riverside plaza start point for the Rio de Oro Esplanade and Poblacion Heritage Loop.',
+    coordinates: [124.6421, 8.4755],
   },
   {
-    id: 'bike-coastal-road',
-    name: 'CDO Coastal Road Cycling Corridor',
-    laneType: 'Protected Bikeway',
-    lengthKm: 6.4,
-    notes: 'Flat Macajalar Bay waterfront route connecting Puntod, Agora–Lapasan, and Gusa.',
-    path: [
-      [124.6442, 8.4945],
-      [124.6518, 8.4926],
-      [124.6612, 8.4906],
-      [124.6695, 8.4875],
-      [124.6778, 8.4852],
-      [124.6876, 8.4828],
-    ],
+    id: 'bike-stop-rio-puntod',
+    name: 'Rio de Oro – Puntod North Trailhead',
+    kind: 'Trailhead',
+    notes: 'Direct link between the Rio de Oro Boulevard Bikeway and the Coastal Road cycling corridor.',
+    coordinates: [124.6435, 8.4932],
   },
   {
-    id: 'bike-masterson-uptown',
-    name: 'Masterson Avenue Uptown Bike Lane',
-    laneType: 'Shared Road',
-    lengthKm: 4.5,
-    notes: 'Wide arterial shoulder climbing from Carmen–Rodelsa Circle past SM Uptown to Pueblo de Oro.',
-    path: [
-      [124.6366, 8.4712],
-      [124.6345, 8.4662],
-      [124.6295, 8.4605],
-      [124.6242, 8.4548],
-      [124.6202, 8.4488],
-      [124.6168, 8.4426],
-    ],
+    id: 'bike-stop-rodelsa',
+    name: 'Rodelsa Circle Uptown Gateway',
+    kind: 'Repair & Hydration',
+    notes: 'Popular morning meetup & hydration stop before climbing Masterson Avenue toward Uptown.',
+    coordinates: [124.6366, 8.4706],
   },
   {
-    id: 'bike-poblacion-heritage',
-    name: 'Divisoria – Gaston – Capitol Heritage Loop',
-    laneType: 'Scenic Trail',
-    lengthKm: 2.4,
-    notes: 'Low-speed historic Poblacion loop linking Gaston Park, Plaza Divisoria, and Vicente de Lara Park.',
-    path: [
-      [124.6421, 8.4754],
-      [124.6458, 8.4765],
-      [124.6488, 8.4774],
-      [124.6494, 8.4812],
-      [124.6462, 8.4815],
-      [124.6421, 8.4792],
-      [124.6421, 8.4754],
-    ],
+    id: 'bike-stop-sm-uptown',
+    name: 'SM City CDO Uptown Bike Racks',
+    kind: 'Bike Rack',
+    notes: 'Dedicated cyclist parking near the Masterson Avenue entrance.',
+    coordinates: [124.6203, 8.4494],
+  },
+  {
+    id: 'bike-stop-divisoria',
+    name: 'Plaza Divisoria Cyclist Rest Stop',
+    kind: 'Bike Rack',
+    notes: 'Central downtown rest point with cafés, water stations, and shaded benches.',
+    coordinates: [124.6462, 8.4769],
+  },
+  {
+    id: 'bike-stop-lapasan-coastal',
+    name: 'Coastal Road – Lapasan Baywalk',
+    kind: 'Repair & Hydration',
+    notes: 'Flat waterfront stretch with sea breeze and weekend cyclist groups.',
+    coordinates: [124.6615, 8.4906],
   },
 ];
 
@@ -82,6 +63,8 @@ export function buildBikingLayerCollection() {
         id: c.id,
         name: c.name,
         laneType: c.laneType,
+        difficulty: c.difficulty,
+        surface: c.surface,
         lengthKm: c.lengthKm,
         notes: c.notes,
         color:
@@ -94,6 +77,25 @@ export function buildBikingLayerCollection() {
       geometry: {
         type: 'LineString' as const,
         coordinates: c.path,
+      },
+    })),
+  };
+}
+
+export function buildBikeStopsCollection() {
+  return {
+    type: 'FeatureCollection' as const,
+    features: BIKE_AMENITY_STOPS.map((s) => ({
+      type: 'Feature' as const,
+      properties: {
+        id: s.id,
+        name: s.name,
+        kind: s.kind,
+        notes: s.notes,
+      },
+      geometry: {
+        type: 'Point' as const,
+        coordinates: s.coordinates,
       },
     })),
   };

@@ -24,6 +24,7 @@ import {
 } from '../../data/cdoBoundary';
 import {
   buildAirQualityCollection,
+  buildBikeStopsCollection,
   buildBikingLayerCollection,
   buildEnvHazardsCollection,
 } from '../../data/mapOverlays';
@@ -760,6 +761,23 @@ export const CityMap: React.FC<CityMapProps> = ({
         overlayBeforeId
       );
 
+      map.addSource('cdo-bike-stops', {
+        type: 'geojson',
+        data: buildBikeStopsCollection() as unknown as GeoJSON.GeoJSON,
+      });
+      map.addLayer({
+        id: 'cdo-bike-stops-circles',
+        type: 'circle',
+        source: 'cdo-bike-stops',
+        layout: { visibility: 'none' },
+        paint: {
+          'circle-radius': ['interpolate', ['linear'], ['zoom'], 11, 5.5, 15, 8],
+          'circle-color': '#0F766E',
+          'circle-stroke-width': 2.5,
+          'circle-stroke-color': '#FFFFFF',
+        },
+      });
+
       map.addSource('cdo-air-quality', {
         type: 'geojson',
         data: buildAirQualityCollection() as unknown as GeoJSON.GeoJSON,
@@ -831,7 +849,19 @@ export const CityMap: React.FC<CityMapProps> = ({
         openOverlayPopup(
           e.lngLat,
           String(props.name ?? 'Bike Corridor'),
-          `${String(props.laneType ?? 'Bikeway')} · ${String(props.lengthKm ?? '')} km`,
+          `${String(props.laneType ?? 'Bikeway')} · ${String(props.lengthKm ?? '')} km · ${String(props.difficulty ?? '')}`,
+          `${String(props.notes ?? '')} Surface: ${String(props.surface ?? 'Paved')}.`
+        );
+      });
+
+      map.on('click', 'cdo-bike-stops-circles', (e) => {
+        if (activeToolRef.current !== 'none' || isPickingRef.current) return;
+        const props = e.features?.[0]?.properties as Record<string, unknown> | undefined;
+        if (!props) return;
+        openOverlayPopup(
+          e.lngLat,
+          String(props.name ?? 'Bike Stop'),
+          String(props.kind ?? 'Cyclist Stop'),
           String(props.notes ?? '')
         );
       });
@@ -862,6 +892,7 @@ export const CityMap: React.FC<CityMapProps> = ({
 
       for (const layerId of [
         'cdo-biking-lines',
+        'cdo-bike-stops-circles',
         'cdo-air-quality-circles',
         'cdo-env-hazards-fill',
       ]) {
@@ -1322,7 +1353,11 @@ export const CityMap: React.FC<CityMapProps> = ({
     const map = mapRef.current;
     if (!map || !isLoadedRef.current) return;
     const bikeVis = settings.showBiking ? 'visible' : 'none';
-    for (const id of ['cdo-biking-casing', 'cdo-biking-lines']) {
+    for (const id of [
+      'cdo-biking-casing',
+      'cdo-biking-lines',
+      'cdo-bike-stops-circles',
+    ]) {
       if (map.getLayer(id)) map.setLayoutProperty(id, 'visibility', bikeVis);
     }
     const aqiVis = settings.showAirQuality ? 'visible' : 'none';
